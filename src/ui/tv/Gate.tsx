@@ -1,0 +1,56 @@
+'use client'
+/** The first page on the laptop: what to check before the party, and the button that opens the show. */
+import { useEffect, useState } from 'react'
+import { api } from '../live/client'
+import { BackdropHost, Backdrop, Board, Knit, ready, Rope } from '../snow'
+import w from '../snow/snow.module.css'
+import { sound } from '../sound'
+import { beirutMidnight, useStageFit, wakeUp } from './stage'
+import s from './gate.module.css'
+
+const LIST = [
+  ['cable', 'Connect the laptop to the TV with a cable'],
+  ['power', 'Plug the laptop into the wall'],
+  ['sleep', 'Tell the laptop never to sleep tonight'],
+  ['loud', 'Turn the TV up, then try the sound'],
+  ['wifi', 'Check that the internet works in the living room'],
+] as const
+const KEY = 'show-checklist'
+
+export function Gate({ onOpen }: { onOpen: (pass: string) => void }) {
+  const ref = useStageFit()
+  const [busy, setBusy] = useState<'show' | 'rehearsal' | null>(null), [err, setErr] = useState<string | null>(null), [left, setLeft] = useState(''), [on, setOn] = useState(false)
+  const [done, setDone] = useState<string[]>([])
+  useEffect(() => { void ready().then(() => setOn(true)); try { const k = JSON.parse(localStorage.getItem(KEY) ?? '{}'); if (Date.now() - k.at < 20 * 3600_000) setDone(k.done) } catch { /* start with an empty list */ } }, [])
+  useEffect(() => { const f = () => { const m = Math.round((beirutMidnight(Date.now()) - Date.now()) / 60_000); setLeft(m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`) }; f(); const t = setInterval(f, 20_000); return () => clearInterval(t) }, [])
+  const tick = (k: string, set?: boolean) => setDone(d => { const n = set || !d.includes(k) ? [...new Set([...d, k])] : d.filter(x => x !== k); try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), done: n })) } catch { /* private window */ } return n })
+  const open = async (rehearsal: boolean) => {
+    setBusy(rehearsal ? 'rehearsal' : 'show'); setErr(null)
+    void wakeUp()
+    try { const r = await api('create', { rehearsal }, 10_000); onOpen(r.pass) } catch (e) { setErr((e as Error).message); setBusy(null) }
+  }
+  const ring = async () => { await sound.unlock(); sound.fx('tada'); tick('loud', true) }
+  return (
+    <main className={s.gate}>
+      <div ref={ref} className={s.stage} data-on={on}>
+        <BackdropHost fallback="wide">
+          <Backdrop n="wide" dim={0.12} />
+          <div className={w.swing} style={{ position: 'absolute', left: 60, top: 0, width: 860, height: 380, transformOrigin: '50% -160px' }}>
+            <Rope x={140} y2={90} /><Rope x={720} y2={90} /><Knit lines={['The Countdown', 'Show']} w={860} h={290} fringe={38} trim="#ffc24d" x={0} y={62} />
+          </div>
+          <button type="button" className={s.go} style={{ left: 60, top: 410 }} disabled={!!busy} onClick={() => void open(false)}><Board kind="arrow" w={860} h={210} font="display" size={84} tone="amber" lines={1}>{busy === 'show' ? 'Opening…' : "Start tonight's show"}</Board></button>
+          <button type="button" className={s.go} style={{ left: 60, top: 640 }} disabled={!!busy} onClick={() => void open(true)}><Board kind="arrow" w={860} h={160} size={56} lines={1}>{busy === 'rehearsal' ? 'Opening…' : 'Rehearse with pretend guests'}</Board></button>
+          <Board kind="plank" x={60} y={860} w={860} h={150} size={52} lines={2}>{err ?? <>Midnight in Beirut is in <span style={{ color: 'var(--amber)' }}>{left}</span></>}</Board>
+          <Board kind="panel" className={w.up} x={990} y={70} w={870} h={940} fit={false}>
+            <div className={s.list}>
+              <h1>Before the party</h1>
+              {LIST.map(([k, t]) => <label key={k}><input type="checkbox" checked={done.includes(k)} onChange={() => tick(k)} /><i aria-hidden><svg viewBox="0 0 24 24"><path d="M5 12.5l5 5 9-11" /></svg></i><span>{t}</span></label>)}
+              <button type="button" onClick={() => void ring()}>Try the sound</button>
+              <p>This page belongs on the TV. The phones join by scanning the code that comes next.</p>
+            </div>
+          </Board>
+        </BackdropHost>
+      </div>
+    </main>
+  )
+}

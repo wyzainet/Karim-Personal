@@ -1,0 +1,28 @@
+.page { min-height: 100dvh; background: #131f49; color: #fff3dc; padding: 48px 20px 80px; display: grid; gap: 20px; justify-items: center; align-content: start; font-size: 1.1rem; line-height: 1.5; overflow: auto }
+.page > * { width: min(640px, 100%); margin: 0 }
+.page h1 { font-family: var(--display); font-size: 2.6rem; font-weight: 400; line-height: 1.1 }
+.page h2 { font-family: var(--display); font-size: 1.5rem; font-weight: 400; margin: 0 0 6px }
+.page p { margin: 0 0 12px }
+.lead { opacity: .9 }
+.go, .soft { font: inherit; font-weight: 700; border: 0; border-radius: 14px; padding: 16px 24px; cursor: pointer; width: fit-content !important; justify-self: start }
+.go { background: #c2352b; color: #fff; font-size: 1.25rem; box-shadow: 0 5px 0 #7d1f18 }
+.go:active { transform: translateY(3px); box-shadow: 0 2px 0 #7d1f18 }
+.go:disabled { opacity: .6; cursor: default }
+.soft { background: #fff3dc; color: #131f49; margin-bottom: 18px }
+.go:focus-visible, .soft:focus-visible { outline: 4px solid #ffc24d; outline-offset: 3px }
+.bar { height: 14px; border-radius: 7px; background: #0b1433; overflow: hidden }
+.bar i { display: block; height: 100%; background: #ffc24d; transform-origin: left; transition: transform .4s }
+.bad { background: #7d1f18; padding: 14px 18px; border-radius: 12px }
+.card { background: #0d1738; border-radius: 18px; padding: 22px 24px }
+.card[data-g] { border-left: 10px solid #ffc24d }
+.card[data-g=great] { border-color: #4fb286 }
+.card[data-g=weak] { border-color: #e4574c }
+.card dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 20px; margin: 0 }
+.card dd { margin: 0; font-weight: 700; text-align: right }
+.corners { display: none }
+.corners:fullscreen { display: grid; place-items: center; background: #131f49; text-align: center; font-size: 5vh; position: relative }
+.corners i { position: absolute; width: 12vh; height: 12vh; border: 1.4vh solid #ffc24d }
+.corners i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0 }
+.corners i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0 }
+.corners i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0 }
+.corners i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0 }

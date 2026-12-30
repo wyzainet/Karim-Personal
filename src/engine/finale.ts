@@ -1,4 +1,4 @@
-import { giveTitles, pickAwards, type Night, type Won } from './awards'
+import { awardOf, giveTitles, pickAwards, type Night, type Won } from './awards'
 import { GAME_INFO } from './info'
 import { voiceMs } from './phase'
 import { rightOf } from './points'
@@ -81,7 +81,7 @@ export const finale: GameModule<FinaleState> = {
   tv(c0, s) {
     const c = c0 as FinaleCtx, { part } = s, ids = (r: Standing[]) => r.map(x => x.id)
     if (part === 'open') return { part, trophies: s.awards.map(a => a.award) }
-    if (part === 'award') return { part, i: s.k, n: s.awards.length, award: s.awards[s.k]!, trophies: s.awards.slice(s.k + 1).map(a => a.award) }
+    if (part === 'award') return { part, i: s.k, n: s.awards.length, award: s.awards[s.k]!, line: awardOf(s.awards[s.k]!.award)?.line ?? '', trophies: s.awards.slice(s.k + 1).map(a => a.award) }
     if (part === 'cabinet') return { part, games: cabinet(c.state.results) }
     if (part === 'team') return { part, mugs: teamStandings(c.state.results, c.state.teams.length).map(r => ({ team: r.team, n: r.total })).sort((a, b) => a.team - b.team), top: topTeams(c) }
     if (part === 'photo') return { part, photo: s.photo, held: s.held }

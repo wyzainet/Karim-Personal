@@ -280,4 +280,15 @@ describe('things that go wrong at parties', () => {
     expect((await night.state()).players.length).toBe(1)
     await expect(night.svc.join({ ...b, ticket: 'somebody-elses-ticket' })).rejects.toThrow('already')
   })
+
+  it('knows the real midnight in Lebanon from the server clock, summer and winter', async () => {
+    const { beirutMidnight } = await import('@/engine/midnight')
+    expect(new Date(beirutMidnight(Date.UTC(2026, 11, 31, 20, 0))).toISOString()).toBe('2026-12-31T22:00:00.000Z')
+    expect(new Date(beirutMidnight(Date.UTC(2026, 11, 31, 21, 59, 58))).toISOString()).toBe('2026-12-31T22:00:00.000Z')
+    expect(new Date(beirutMidnight(Date.UTC(2026, 6, 10, 12, 0))).toISOString()).toBe('2026-07-10T21:00:00.000Z')
+    const night = Night.memory()
+    night.t = Date.UTC(2026, 11, 31, 19, 30)
+    const r = (await night.svc.create({})) as any
+    expect(r.view.midnightAt).toBe(Date.UTC(2026, 11, 31, 22))
+  })
 })

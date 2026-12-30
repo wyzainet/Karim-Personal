@@ -8,6 +8,7 @@ import {
 import { pause, resume } from '@/engine/phase'
 import { recompute } from '@/engine/score'
 import type { Player, PlayerId, Sub } from '@/engine/types'
+import { beirutMidnight } from '@/engine/midnight'
 import { makePass, newCode, newId, newPin, readPass, ticketId, topicFor } from './auth'
 import { withPhoto } from '@/engine/finale'
 import { keepsakeOf, keepToken, readKeepToken, WISH_MAX, wishId } from './keepsake'
@@ -84,7 +85,7 @@ export class Service {
   // ---------- opening a show ----------
   async create(b: { rehearsal?: boolean; midnightAt?: number; finishBy?: number; bots?: number }) {
     const now = await this.store.now()
-    const midnightAt = typeof b.midnightAt === 'number' && b.midnightAt > now - 3600_000 && b.midnightAt < now + 7 * 86400_000 ? b.midnightAt : now + 6 * 3600_000
+    const midnightAt = typeof b.midnightAt === 'number' && b.midnightAt > now - 3600_000 && b.midnightAt < now + 7 * 86400_000 ? b.midnightAt : beirutMidnight(now)
     for (let i = 0; i < 20; i++) {
       const state = createRoom({ code: newCode(), seed: parseInt(newId(5).replace(/\D/g, '') || '7', 10) + i + (now % 1e6), now, pin: newPin(), hostKey: newId(12), midnightAt, finishBy: b.finishBy ?? midnightAt - 15 * 60_000, rehearsal: !!b.rehearsal })
       if (!(await this.store.create(state))) continue

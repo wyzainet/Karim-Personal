@@ -53,6 +53,9 @@ export class ShowClient<V extends View = View> {
   get = () => this.snap
   subscribe = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f) } }
   onReact = (f: (e: { e: number; id: string }) => void) => { this.reactSubs.add(f); return () => { this.reactSubs.delete(f) } }
+  private nextSubs = new Set<(view: V, inMs: number) => void>()
+  /** the next screen is known and starts in inMs: time for the TV to pull its big scarf across */
+  onNext = (f: (view: V, inMs: number) => void) => { this.nextSubs.add(f); return () => { this.nextSubs.delete(f) } }
   private set(p: Partial<Snapshot<V>>) { this.snap = { ...this.snap, ...p }; this.subs.forEach(f => f()) }
 
   // ---------- one clock for everybody ----------
@@ -159,6 +162,7 @@ export class ShowClient<V extends View = View> {
           // everyone turns the page at the same moment
           this.next = { v, view }
           this.later(early, () => { if (this.next?.view === view) this.show(v, view) })
+          this.nextSubs.forEach(f => f(view, early))
         }
       }
     }
@@ -188,6 +192,8 @@ export class ShowClient<V extends View = View> {
     const p = this.snap.view?.phase
     if (!p || p.closesAt === null || p.pausedAt !== null) return
     const mine = this.kind === 'tv' ? 50 : (this.snap.view as PhoneView).me.host ? 1500 : 2500 + Math.random() * 2000
+    // a phone that hears nothing when the screen should have turned asks right away; the message may have got lost
+    if (this.kind === 'phone' && !extra) this.later(p.closesAt - this.server() + 750 + Math.random() * 400, () => { if (this.snap.view?.phase.id === p.id && !this.next && document.visibilityState === 'visible') void this.check() })
     this.planned = this.later(p.closesAt - this.server() + mine + extra, async () => {
       if (this.snap.view?.phase.id !== p.id || this.next) return
       try {

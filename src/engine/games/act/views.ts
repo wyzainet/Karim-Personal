@@ -37,7 +37,7 @@ const PRAISE = ['What a team', 'Loud and right', 'You read minds', 'Beautiful sh
 
 export function phone(c: GameCtx, s: S, me: Player): PhoneScreen {
   const { cast, deck } = s, mine = me.team === cast.team, got = gotIn(s.log), i = s.log.length
-  const role = me.id === cast.actor ? (cast.kind === 3 ? 'guesser' : 'actor') : me.id === cast.ref ? 'ref' : mine ? 'team' : 'watch'
+  const role = me.id === cast.actor ? (cast.kind === 3 ? 'guesser' : 'actor') : me.id === cast.ref || (!cast.ref && me.host) ? 'ref' : mine ? 'team' : 'watch'
   const next = deck && (deck.actor === me.id ? 'actor' : deck.ref === me.id ? 'ref' : deck.team === me.team ? 'team' : null)
   const people = [cast.actor, cast.ref, deck?.actor, deck?.ref].filter(id => !!id) as string[]
   const { totals: _t, now: _n, ...b } = base(c, s)
