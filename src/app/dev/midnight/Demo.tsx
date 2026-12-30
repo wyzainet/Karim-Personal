@@ -16,7 +16,7 @@ import tv from '@/ui/tv/tv.module.css'
 function make() {
   const q = new URLSearchParams(location.search), left = Number(q.get('left') ?? 75) * 1000, start = Date.now(), midnightAt = start - (start % 1000) + left, t0 = performance.now(), base = midnightAt - left
   const now = q.has('freeze') ? () => base : () => base + performance.now() - t0
-  const me = { id: 'p0', name: 'Karim', look: { animal: 'fox', hat: 'beanie', tint: 'cream' }, photo: null, gen: 'grownups', team: 1, host: false, secrets: [] }
+  const me = { id: 'p0', name: 'Rima', look: { animal: 'fox', hat: 'beanie', tint: 'cream' }, photo: null, gen: 'grownups', team: 1, host: false, secrets: [] }
   const view = { who: 'phone', code: 'SNOW', people: [me], teams: TEAMS.slice(0, 3), me, tvDelay: 0, midnight: true, midnightAt, rehearsal: false, level: 6, data: {}, mine: {}, earned: null, total: 2350, right: 17, place: 3, sealed: false, away: false, host: null, phase: { id: '1-after', n: 1, kind: 'after', startsAt: base, opensAt: base, endsAt: null, closesAt: null, accepting: false, punch: 0, say: [], pausedAt: null, pauseWhy: null, resumeAt: null, allIn: false, slow: false, practice: false } }
   const snap = { view, live: {}, link: 'ok', sent: {}, error: null }, client = { kind: 'phone', pass: '', get: () => snap, subscribe: () => () => {}, now, touch() {}, react: () => true, onReact: () => () => {}, onNext: () => () => {}, send: async () => ({ result: 'ok' }), host: async () => ({}), check: async () => {}, op: async () => ({}) }
   return { now, midnightAt, client, phone: q.has('phone'), app: q.has('app'), quiet: !q.has('sound'), quality: q.has('q') ? Number(q.get('q')) : undefined }

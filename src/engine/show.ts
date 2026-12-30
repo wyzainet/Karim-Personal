@@ -148,8 +148,9 @@ function applyStep(e: Env, r: Step<unknown> | Over<unknown>, allIn: boolean): Ch
   const attend = { ...s.attend }
   if (g && !s.practice && !s.phase.kind.startsWith('finale.') && (r.counts ?? !!r.phase.accept)) {
     const a = attend[g] ?? { n: 0, by: {} }, by = { ...a.by }
-    // nobody is counted as gone during Act It Out, where a sleeping phone is normal
-    for (const p of active(e.players)) if (g === 'act' || (!isGone(p, e.now) && (s.missed[p.id] ?? 0) < 2)) by[p.id] = (by[p.id] ?? 0) + 1
+    // Nobody is counted as gone during Act It Out, where a sleeping phone is normal. A phone that lies awake on a table is left out
+    // of its team's average, except in Bluff, where the team's lie is paid to everybody in the team
+    for (const p of active(e.players)) if (g === 'act' || (!isGone(p, e.now) && (g === 'bluff' || (s.missed[p.id] ?? 0) < 2))) by[p.id] = (by[p.id] ?? 0) + 1
     attend[g] = { n: a.n + 1, by }
   }
   return { state: go(s, r.phase, e.now, { game: r.s, spot, used, attend, notes, earned }, allIn), awards }

@@ -11,7 +11,7 @@ import snow from '@/ui/snow/snow.module.css'
 import { Answers, Clock, Confetti, Crowd, CrowdStrip, Question, Tag, useStart } from '@/ui/tv/parts'
 import * as Frames from '@/ui/tv/Frames'
 
-const NAMES = ['Sami', 'Teta Salma', 'Rima', 'Karim', 'Ammo Ziad', 'Maya', 'Jeddo Fouad', 'Lynn', 'Nabil', 'Yara', 'Tarek', 'Khalto Hala', 'Omar', 'Dana', 'Walid', 'Tala', 'Rami', 'Joumana', 'Fares', 'Aya', 'Bassem', 'Nour', 'Hadi', 'Layal', 'Kinan', 'Mira', 'Adam', 'Rasha', 'Jad', 'Sirine']
+const NAMES = ['Sami', 'Teta Salma', 'Rima', 'Nour', 'Ammo Ziad', 'Maya', 'Jeddo Fouad', 'Lynn', 'Nabil', 'Yara', 'Tarek', 'Khalto Hala', 'Omar', 'Dana', 'Walid', 'Tala', 'Rami', 'Joumana', 'Fares', 'Aya', 'Bassem', 'Nour', 'Hadi', 'Layal', 'Kinan', 'Mira', 'Adam', 'Rasha', 'Jad', 'Sirine']
 const LONG = ['Abdel Rahman M', 'Marie-Therese', 'Khalto Wadiaa', 'Jeddo Mohamad', 'WWWWWWWWWWWWWW', 'Ali']
 const people = (n: number, long: boolean, teams: number): PublicPlayer[] => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: long ? LONG[i % 6]! : NAMES[i % 30]! + (i >= 30 ? ` ${'BCD'[Math.floor(i / 30) - 1]}` : ''), look: { animal: ANIMALS[(i * 5) % 16]!, hat: PARTY[(i * 3) % 8]!, tint: TINTS[(i * 7) % 8]! }, photo: null, gen: 'grown', team: i % teams } as unknown as PublicPlayer))
 

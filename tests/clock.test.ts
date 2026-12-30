@@ -126,14 +126,17 @@ it('equally full mugs share the first place', () => {
   expect(teamStandings([r([3, 1, 2], [0]), r([1, 3, 2], [1]), r([1, 1, 1], [])], 3).map(x => x.place)).toEqual([1, 1, 1])
 })
 
-it('a lit phone on a table does not pull its team down', async () => {
-  const n = await party(18); await host(n, { c: 'next' })
+// Bluff pays a team's lie to everybody in the team, so there they count
+it.each([['likely', 16], ['bluff', 18]] as const)('a lit phone on a table does not pull its team down: %s', async (game, counted) => {
+  const n = await party(18)
+  for (const g of ['likely', 'clash', 'who', 'act', 'bluff', 'doodle']) if (g !== game) await host(n, { c: 'plan', game: g, short: false, skip: true })
+  await host(n, { c: 'next' })
   const away = (await n.state()).players.filter(p => p.team === 0).slice(0, 2).map(p => p.id), rest = n.ids.filter(i => !away.includes(i))
   for (const id of away) await host(n, { c: 'away', id })
   for (let i = 0; i < 200 && (await st(n)).results.length < 1; i++) { await n.keepAlive(); await n.step(rest); await n.keepAlive() }
   const s = await st(n)
-  for (const id of away) expect(s.attend.likely!.by[id] ?? 0).toBe(0)
-  expect(Object.values(s.attend.likely!.by).filter(x => x > 0).length).toBe(16)
+  expect(s.results[0]!.game).toBe(game)
+  expect(Object.values(s.attend[game]!.by).filter(x => x > 0).length).toBe(counted)
 })
 
 describe('running late', () => {

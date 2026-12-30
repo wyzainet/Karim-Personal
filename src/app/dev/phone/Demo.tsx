@@ -14,7 +14,7 @@ import { HostSheet } from '@/ui/phone/Host'
 import { AnimalPicker, Selfie } from '@/ui/phone/Selfie'
 import { Ask, Choices, Field, Locked, LookUp, Result, Sheet, Waiting } from '@/ui/phone/parts'
 
-const NAMES = ['Karim', 'Teta Salma', 'Jeddo Fouad', 'Khalto Rima', 'Ammo Ziad', 'Nour + Adam', 'Karma', 'Jad', 'Tala', 'Sami', 'Yara', 'Omar', 'Lynn', 'Rami', 'Dana', 'Fares', 'Maya', 'Walid', 'Hala', 'Abdel Rahman', 'Rasha', 'Bassem', 'Joumana', 'Tarek', 'Lina', 'Kinan', 'Aya', 'Nabil', 'Sirine', 'Hadi', 'Rola', 'Majd', 'Zeina', 'Ghada', 'Tony', 'Mira', 'Anas', 'Layal', 'Khaled', 'Nadine']
+const NAMES = ['Nour', 'Teta Salma', 'Jeddo Fouad', 'Khalto Rima', 'Ammo Ziad', 'Nour + Adam', 'Karma', 'Jad', 'Tala', 'Sami', 'Yara', 'Omar', 'Lynn', 'Rami', 'Dana', 'Fares', 'Maya', 'Walid', 'Hala', 'Abdel Rahman', 'Rasha', 'Bassem', 'Joumana', 'Tarek', 'Lina', 'Kinan', 'Aya', 'Nabil', 'Sirine', 'Hadi', 'Rola', 'Majd', 'Zeina', 'Ghada', 'Tony', 'Mira', 'Anas', 'Layal', 'Khaled', 'Nadine']
 const PEOPLE: PublicPlayer[] = NAMES.map((name, i) => ({ id: `p${i}`, name, look: { animal: ANIMALS[(i * 7 + 15) % 16]!, hat: HATS[(i * 3) % 8]!, tint: TINTS[(i * 5) % 8]! }, photo: null, gen: 'grownups', team: i % 6 }))
 const FOUR = [{ id: 'a', label: 'A little notebook by the phone' }, { id: 'b', label: 'She wrote them on the fridge' }, { id: 'c', label: 'She called the neighbour' }, { id: 'd', label: 'She never forgot one' }]
 const SEVEN = ['A POTATO WITH A HAT', "HIS MOTHER'S BEST SPOON", 'THE NEIGHBOUR', 'NINE GOATS', 'A VERY LONG LIE THAT JUST FITS', 'CHEESE', 'TWO LEFT SHOES'].map((label, i) => ({ id: 'abcdefg'[i]!, label }))
