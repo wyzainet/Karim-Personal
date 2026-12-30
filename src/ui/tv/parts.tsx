@@ -92,9 +92,10 @@ export function Clock({ melt, x = 1500, y = 24, size = 350 }: { melt?: number; x
   }, [ticking])
   const last = left !== null && left <= 5
   if (!open || p.endsAt === null || left === null) return null
+  // hanging low, it comes in from the side: falling, it would pass in front of the words people are reading
   const all = (p.endsAt - p.opensAt) / 1000, u = Math.max(0, Math.min(0.9999, left / all)), a = u * Math.PI * 2 - Math.PI / 2
   return (
-    <div className={w.drop} style={{ ...at(opens - 700), ['--h' as string]: '600px', position: 'absolute', left: x, top: y, width: size, height: size }}>
+    <div className={y < 300 ? w.drop : x < 960 ? w.slideL : w.slideR} style={{ ...at(opens - 700), ['--h' as string]: '600px', position: 'absolute', left: x, top: y, width: size, height: size }}>
       <div key={last && left > 0 ? left : 'x'} className={last && left > 0 ? s.jolt : undefined} style={{ position: 'absolute', inset: 0 }} role="timer" aria-label={`${left} seconds left`}>
         <div style={{ position: 'absolute', inset: '5%', borderRadius: '50%', boxShadow: '0 16px 18px 2px rgba(5,9,28,.55)' }} />
         <svg viewBox="-120 -124 240 244" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible' }} aria-hidden>
