@@ -174,4 +174,19 @@ describe('fair names', () => {
     expect((await n.svc.check({ pass: n.pass[id]!, v })).view).toBeUndefined()
     expect(((await n.svc.check({ pass: n.pass[id]!, v, full: true })).view as PhoneView).host!.crew).toHaveLength(3)
   })
+
+  it('the food break shows answers nobody has seen yet, never one the game already used or still needs', async () => {
+    const n = await party(8); await only(n, 'who', 'act')
+    await until(n, k => k === 'board'); await host(n, { c: 'break' })
+    const s = await st(n); expect(s.phase.kind).toBe('break')
+    const tv = (await n.svc.check({ pass: n.tv, v: 0 })).view as TvView, told = tv.data.secrets as { q: string; a: string }[]
+    expect(told.length).toBeGreaterThan(0)
+    const ps = (await n.state()).players, shown = s.used.who.map((id: string) => { const [p, q] = id.split(':'); return ps.find((x: any) => x.id === p)!.secrets.find((x: any) => x.q === q)!.a.toLowerCase() })
+    expect(told.filter(x => shown.includes(x.a.toLowerCase()))).toEqual([])
+    const phone = (await n.svc.check({ pass: n.pass[n.ids[0]!]!, v: 0 })).view as PhoneView
+    expect(phone.data.secrets).toBeUndefined()
+    const m = await party(8); await only(m, 'likely', 'who')
+    await until(m, k => k === 'board'); await host(m, { c: 'break' })
+    expect(((await m.svc.check({ pass: m.tv, v: 0 })).view as TvView).data.secrets).toEqual([])
+  })
 })

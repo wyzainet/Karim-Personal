@@ -1,3 +1,4 @@
+import { leftoverAnswers } from './games/who/answers'
 import { GAME_INFO, GAMES } from './registry'
 import { cardOf, FINALE_SECS, finale, finaleOf } from './finale'
 import { makePhase, pause, resume, tutorialBeats } from './phase'
@@ -382,7 +383,10 @@ function frameData(e: Env): Record<string, unknown> {
     }
     case 'break': {
       const nx = s.plan[nextIndex(s)]?.game ?? null
-      return { ...(s.frame as object), next: nx && { game: nx, ...GAME_INFO[nx] } }
+      // answers the family never got to see give the table something to talk about, unless the game is still to come
+      const later = s.plan.some(p => p.game === 'who' && !p.done && !p.skip)
+      const secrets = later ? [] : makeRng(s.seed, 'break').shuffle(leftoverAnswers(active(e.players).filter(p => !p.bot || s.rehearsal), s.used.who)).slice(0, 40).map(x => ({ q: x.show, a: x.text }))
+      return { ...(s.frame as object), next: nx && { game: nx, ...GAME_INFO[nx] }, secrets }
     }
     // the goodbye: the group photo stays on the wall
     case 'after': return { photo: finaleOf(s)?.photo ?? null }
@@ -459,7 +463,7 @@ export function phoneView(e: Env, me: Player): PhoneView {
     data = f2 ? { ...cardOf({ players: active(e.players), sums: e.sums, state: s }, f2, me), people: [] }
       : s.phase.kind === 'winners' ? { ...f, people: ((f.result as { topPlayers: PlayerId[] } | undefined)?.topPlayers ?? []).slice(0, 6), lookUp: true, gain: board?.gain ?? null }
       : s.phase.kind === 'board' ? boardPhone(rows, me, f)
-      : s.phase.kind === 'tutorial' ? { ...f, ready: undefined, people: [] } : s.phase.kind === 'seats' ? { people: 'all' } : { ...f, people: [] }
+      : s.phase.kind === 'break' ? { ...f, secrets: undefined, people: [] } : s.phase.kind === 'tutorial' ? { ...f, ready: undefined, people: [] } : s.phase.kind === 'seats' ? { people: 'all' } : { ...f, people: [] }
   }
   // somebody who came in while this result was already up hasn't missed anything
   if (data.result && me.joinedAt > s.phase.startsAt) data = { ...data, result: { mood: 'watch', title: 'Welcome!', line: "You're in from the next one." } }
