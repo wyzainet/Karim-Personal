@@ -45,13 +45,26 @@ The party is at home in Lebanon. The family is Lebanese and Syrian; most grew up
 | Connection | Power may cut. Guests use Wi-Fi or 3G |
 | Look | Beirut rooftop at night, ending in realistic fireworks over Raouche |
 | People appear as | Selfies, which must be quick and reliable |
-| Sound | Music and effects, no spoken host |
+| Sound | Music and effects, plus a recorded host with a realistic voice (added later, at the family's request) |
+| Learning the games | A cute animated tutorial before every game, so nobody is lost |
 
 **What that changes**
 - **Finish on time.** With a 10:00 pm start, the winners are crowned by 11:45 pm, then the TV goes to the midnight countdown. Before each game the app compares the clock with the time left and sets the number of rounds to fit. The host sees the expected finish and can override it. Starting late shortens games rather than dropping one.
 - **Power cuts.** Everything is saved as it happens. When the TV or a phone comes back it returns to the same moment, and the show pauses by itself while the TV is missing. If the router is down, the laptop can use a phone's hotspot.
 - **3G.** Phones load a small page first and very little after it. Nothing heavy (music, backdrop, fireworks) is ever sent to a phone.
 - **Selfies.** The phone's own camera opens, the picture is shrunk on the phone to a few kilobytes before sending, and it shows instantly while it uploads in the background with retries. If someone declines or it fails, they get an animal character and can add a selfie later. Photos appear in a decorated round frame with a party hat. They are private to the night's link, and the host can delete them all.
+
+**The spoken host**
+- One warm, funny presenter welcomes everyone, explains each game, reads every question aloud, reacts to results, and leads the midnight countdown.
+- Recorded in advance and played by the TV only, so there is no delay on the night. Nothing depends on it: every spoken line is also on screen, and the host can mute the voice separately from the music.
+- It can't say people's names or read answers they typed, because those don't exist until the night.
+- Music dips while the voice speaks. A question's timer starts only after it has been read out.
+
+**The tutorials**
+- Before each game the TV plays a 20-second cartoon in three steps. The animal characters play a pretend round on a giant phone, so people see exactly what they will tap. The host narrates.
+- Phones show the same three steps as pictures, with a "Got it" button. The TV shows who is ready.
+- The host can replay it or skip it.
+- Act It Out gets a short extra tutorial before each of its three rounds, because the rules change.
 
 ## Content standard
 
