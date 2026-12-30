@@ -161,4 +161,17 @@ describe('fair names', () => {
   it('never cuts an emoji in half', () => {
     const t = cleanName('Alexandrina M\u{1F600}\u{1F600}'); expect(JSON.parse(JSON.stringify(t))).toBe(t); expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(t)).toBe(false)
   })
+
+  it("the host's phone sees every guest come in, so the show can start", async () => {
+    const n = await party(1), id = n.ids[0]!, topic = [...n.seen].reverse().find(m => m.event === 'view')?.topic
+    expect(topic).toBeTruthy()
+    await n.join('Second'); await n.join('Third')
+    const told = n.seen.filter(m => m.topic === topic && m.event === 'view').at(-1)!.payload as { v: number; view: PhoneView }
+    expect(told.view.me.id).toBe(id)
+    expect(told.view.host!.crew).toHaveLength(3)
+    // and if that message gets lost, the phone's own question a moment later brings it
+    const v = (await n.state()).v
+    expect((await n.svc.check({ pass: n.pass[id]!, v })).view).toBeUndefined()
+    expect(((await n.svc.check({ pass: n.pass[id]!, v, full: true })).view as PhoneView).host!.crew).toHaveLength(3)
+  })
 })

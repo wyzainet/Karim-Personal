@@ -217,7 +217,9 @@ export class ShowClient<V extends View = View> {
   check = async () => {
     if (this.dead) return
     try {
-      const r = await this.call<any>('check', { v: this.next?.v ?? this.v, ...(this.touched ? { touch: true } : {}) }, 2500)
+      // arrivals don't change the show's version, so the host's phone asks for the whole picture while people come in
+      const at = this.snap.view, full = at?.who === 'phone' && at.phase.kind === 'lobby' && (at as unknown as PhoneView).me.host
+      const r = await this.call<any>('check', { v: this.next?.v ?? this.v, ...(this.touched ? { touch: true } : {}), ...(full ? { full: true } : {}) }, 2500)
       this.touched = false
       this.take(r.v, r.view, r.live)
     } catch (e) { this.fail(e) }

@@ -111,10 +111,13 @@ export class Service {
     await this.refresh(code)
   }
 
-  /** Joins and profile changes don't touch the show's version; the TV is simply told who is here now. */
+  /** Joins and profile changes don't touch the show's version; the TV and the hosts' phones are simply told who is here now. */
   private async refresh(code: string) {
     const l = await this.need(code)
-    await this.live.publish([{ topic: this.topic(code, 'tv'), event: 'live', payload: { phaseId: l.state.phase.id, people: tvView(this.env(l)).people, hostJoined: l.players.some(p => p.host && !p.removed) } }])
+    await this.live.publish([
+      { topic: this.topic(code, 'tv'), event: 'live', payload: { phaseId: l.state.phase.id, people: tvView(this.env(l)).people, hostJoined: l.players.some(p => p.host && !p.removed) } },
+      ...active(l.players).filter(p => p.host).map(p => ({ topic: this.topic(code, p.id), event: 'view' as const, payload: { v: l.v, now: l.now, view: this.viewFor(l, p.id) } })),
+    ])
     return l
   }
 
@@ -184,17 +187,17 @@ export class Service {
     return l
   }
 
-  async check(b: { pass: string; v: number; hidden?: boolean; touch?: boolean }): Promise<Reply> {
+  async check(b: { pass: string; v: number; hidden?: boolean; touch?: boolean; full?: boolean }): Promise<Reply> {
     const { code, who } = this.who(b.pass)
     const s = await this.store.seen(code, who, !!b.hidden)
     if (!s) throw new Oops('That show has ended.', 404)
     if (b.touch && who !== 'tv') for (let i = 0; i < 3; i++) {
       const l = await this.need(code)
       if ((l.state.missed[who] ?? 0) < 2 || await this.save(l, { state: { ...l.state, missed: { ...l.state.missed, [who]: 0 } }, awards: [] })) break
-    } else if (who !== 'tv' && s.v === b.v) return { now: s.now, v: s.v, build: this.build }
+    } else if (who !== 'tv' && s.v === b.v && !b.full) return { now: s.now, v: s.v, build: this.build }
     let l = await this.wake(await this.need(code), who)
     if (who === 'tv' && allAnswered(this.env(l))) l = (await this.moveOn(code, l.state.phase.id, advance)) ?? (await this.need(code))
-    return { now: l.now, v: l.v, ...(l.v !== b.v || who === 'tv' ? { view: this.viewFor(l, who) } : {}), live: this.liveFor(l, who), build: this.build }
+    return { now: l.now, v: l.v, ...(l.v !== b.v || who === 'tv' || b.full ? { view: this.viewFor(l, who) } : {}), live: this.liveFor(l, who), build: this.build }
   }
 
   async advance(b: { pass: string; phaseId: string }): Promise<Reply> {

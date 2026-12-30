@@ -50,7 +50,7 @@ export function HostSheet({ onClose, tab: first = 'show' }: { onClose: () => voi
           : paused ? <Btn kind="main" onClick={() => void run({ c: 'resume' })}>Carry on</Btn>
             : phase.kind !== 'after' && <Btn kind="main" disabled={phase.kind === 'lobby' && !enough(view!)} onClick={() => void run({ c: 'next' })}>{nextLabel(phase.kind)}</Btn>}
         {phase.kind === 'lobby' && <Joined />}
-        {!h.midnight && phase.kind !== 'after' && (!paused || h.canSkip) && <div className={s.row}>
+        {!h.midnight && !['lobby', 'after'].includes(phase.kind) && (!paused || h.canSkip) && <div className={s.row}>
           {!paused && <Btn kind="soft" onClick={() => void run({ c: 'pause' }, 'Paused')}>Pause</Btn>}
           {undo ? <Btn kind="danger" onClick={() => void run({ c: 'undo' }, 'Brought back')}>Undo the skip</Btn>
             : h.canSkip && <Btn kind="soft" onClick={() => void run({ c: 'skip' }, 'Skipped')}>{phase.practice ? 'Skip practice' : 'Skip question'}</Btn>}
