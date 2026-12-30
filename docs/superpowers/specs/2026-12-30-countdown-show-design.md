@@ -2,7 +2,7 @@
 
 A New Year's Eve game show for one big family. Everyone plays on their own phone, and the TV runs the show.
 
-Status: reviewed once for gaps, waiting for the family's approval. Items marked **(my call)** were not decided by the family and can be changed.
+Status: approved to build on December 30, with two changes from the family: adapt to any number of people, and run perfectly smoothly. Items marked **(my call)** were not decided by the family and can be changed.
 
 ## Why
 
@@ -20,7 +20,7 @@ About 30 relatives of all ages are together on New Year's Eve (December 31, 2026
 
 ## Assumptions
 - One TV or projector everyone can see, driven by a laptop in Chrome (HDMI or casting). Built-in TV browsers are not supported.
-- Around 30 players; it must work from 8 to 40.
+- 20 to 40 players expected, and the number isn't known in advance. Everything adapts to whoever joins; it must work from 6 to 60.
 - English, family-friendly content throughout.
 - Children who can't read or type yet share a phone with someone older, under a joint name.
 - Wi-Fi or mobile signal at the party that 30 phones can use at once.
@@ -43,6 +43,24 @@ The games count down to midnight: 6, 5, 4, 3, 2, 1, then the finale.
 | 0 | Finale: awards, podium, fireworks | – | 8 min |
 
 With intros and leaderboards between games, that is about 95 minutes, or 1 hour 50 with a 15-minute break. The host can set any game to Short (roughly half) or skip it. The finale should end before midnight, so a 9:00 pm start leaves about an hour to spare. The host's phone shows the expected finish time and warns if the show would run past 11:45 pm.
+
+## Adapting to the number of people
+
+Nothing is fixed at 30. The app works everything out from who is in the room when each game starts, and again when people arrive or leave.
+
+| People | Teams | Act It Out | Who Said That? | Show length before the break |
+|---|---|---|---|---|
+| 20 | 3 (6-7 each) | 9 turns of 75 s | 8 rounds | about 1 h 25 |
+| 25 | 4 (6-7 each) | 12 turns of 70 s | 8 rounds | about 1 h 30 |
+| 30 | 5 (6 each) | 15 turns of 60 s | 10 rounds | about 1 h 35 |
+| 35 | 6 (5-6 each) | 18 turns of 50 s | 12 rounds | about 1 h 40 |
+| 40 | 6 (6-7 each) | 18 turns of 50 s | 12 rounds | about 1 h 40 |
+
+- Teams = people / 6, rounded, never fewer than 2 or more than 6. Rounds of Who Said That? = people / 3, between 8 and 12.
+- Bluff always shows at least four choices; with few teams the game adds its own fakes.
+- Points are per person and team results are averages, so a team of 5 and a team of 7 compete fairly.
+- Someone arriving late joins the smallest team from the next question. Someone who leaves is never waited for, chosen to act, or counted against their team.
+- Player grids, the leaderboard and the TV lobby are laid out for 6, 20, 40 and 60 people.
 
 ## Joining, characters and teams
 
@@ -181,8 +199,26 @@ Published guidance found in search points the same way: partygames.guide suggest
 - The app and database sit in the region nearest the party.
 - The code repository is public, so no family names, photos or answers are ever committed to it.
 
+## Smoothness targets
+
+| What | Target | How |
+|---|---|---|
+| Tapping a button | Reacts within 100 ms | The phone responds at once, then confirms with the server. |
+| Everyone sees a question together | Within 250 ms of each other | Each change is sent slightly ahead with a shared start time; every device measures its clock difference from the server. |
+| Answer saved | Under 400 ms on normal Wi-Fi; retried automatically if not | Each answer has a unique key, so a retry can never count twice. |
+| Animation | 60 frames a second on the TV, no visible stutter on a five-year-old phone | Only movement and fading are animated; phones get lighter effects than the TV. |
+| Lost connection | Back in the right place within 3 seconds of signal returning | The phone asks for its current screen; nothing is stored only on the phone. |
+
+**How a change travels**
+- The server holds one state per room with a version number. A change is saved only if the version hasn't moved, so two simultaneous taps cannot both advance the show.
+- Answers go into their own table, one row per person per question, so 40 people answering at once never queue behind each other.
+- After each change the server works out what each person may see and sends every phone its own private view, and the TV its own. Devices never fetch all at once, and secrets never leave the server. Older versions arriving late are ignored.
+- Each device also checks in every few seconds. If live updates are blocked, it switches to checking every second.
+- Timers live on every device. When one ends, the TV asks the server to move on; if the TV is gone, phones do it after a short delay. The server checks the clock itself.
+- Rules are written separately from screens and network, so whole nights can be played in tests in seconds.
+
 ## Checking it works
-- 30 pretend players run through all six games at full speed; a separate calculation must match every leaderboard.
+- Pretend players run through all six games with 6, 20, 27, 33, 40 and 60 people, with some joining late, leaving and reconnecting; a separate calculation must match every leaderboard.
 - Refresh, lock and disconnect phones in the middle of questions; reload the TV in every game.
 - Try it at iPhone and Android sizes, and with text enlarged.
 - The host does a real test on a few phones before the party.
