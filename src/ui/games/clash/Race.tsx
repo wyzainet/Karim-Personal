@@ -25,16 +25,16 @@ function track(r: Runner, lane: (typeof LANE)[number], big: number) {
   const art = ART[r.sled]!, w = 352 * art.k * lane.k * big, k = w / 600, start = lane.line + 40 - TRACK, way = (TRACK * r.pct) / 100
   return { art, w, k, start, way, nose: start + way, long: (art.r - art.l) * k, font: 74 * lane.k }
 }
-type Box = [x: number, y: number, w: number, h: number]
+type Box = [x: number, y: number, w: number, h: number, dear?: number]
 const shared = (a: Box, b: Box) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]))
-/** The number rides behind its sledge. If it would end up on somebody else or on a star there, and has more room in front, it rides ahead. */
+/** The number rides behind its sledge. If it would end up on somebody else or on a star there, and has more room in front, it rides ahead. Hiding a star is the worst. */
 function numberAhead(runners: Runner[], lanes: number[], i: number, big: number) {
   const L = LANE[lanes[i]!]!, me = track(runners[i]!, L, big), w = 4.2 * me.font, y = L.y - 104 * L.k
   const taken = runners.flatMap((r, j): Box[] => {
     const l = LANE[lanes[j]!]!, { art, k, nose, long } = track(r, l, big), tall = (art.b - art.t) * k
-    return j === i ? [] : [...(j > i ? [[nose - long, l.y - tall, long, tall] as Box] : []), ...(r.star ? [[nose - ((art.r + art.l) / 2) * k - 62 * l.k, l.y - tall - 118 * l.k, 124 * l.k, 124 * l.k] as Box] : [])]
+    return j === i ? [] : [...(j > i ? [[nose - long, l.y - tall, long, tall] as Box] : []), ...(r.star ? [[nose - ((art.r + art.l) / 2) * k - 62 * l.k, l.y - tall - 118 * l.k, 124 * l.k, 124 * l.k, 4] as Box] : [])]
   })
-  const cost = (x: number) => taken.reduce((sum, b) => sum + shared([x, y, w, 100 * L.k], b), 0)
+  const cost = (x: number) => taken.reduce((sum, b) => sum + (b[4] ?? 1) * shared([x, y, w, 100 * L.k], b), 0)
   return cost(Math.min(me.nose + 14, 1900 - w)) < cost(me.nose - me.long - 14 - w)
 }
 

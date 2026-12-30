@@ -55,7 +55,7 @@ export function Board() {
         const i = order.indexOf(r), from = old.indexOf(r), up = i < from, face = Math.min(118, H - 4), lead = beat >= 3 && r.place === 1, tie = rows.some(o => o !== r && o.place === r.place), out = i >= show
         const team = p.team != null ? view!.teams[p.team] : undefined
         return (
-          <div key={r.id} className={s.row} style={{ left: X, top: TOP, width: W, height: H, transform: `translateY(${out ? 1100 - TOP : i * H}px)`, zIndex: lead ? 20 : up ? 12 - i : 1, transitionDelay: beat >= 2 ? `${Math.max(0, show - i) * 90}ms` : '0ms' }}>
+          <div key={r.id} className={s.row} style={{ left: X, top: TOP, width: W, height: H, transform: `translateY(${out ? 1100 - TOP : i * H}px)`, zIndex: /* leaders who share the first place: a hat goes behind the row above, never over its face */ lead ? 20 - i : up ? 12 - i : 1, transitionDelay: beat >= 2 ? `${Math.max(0, show - i) * 90}ms` : '0ms' }}>
             <div className={w.slideL} style={{ ...at(120 + from * 60), position: 'absolute', inset: 0 }}><div className={s.rowIn} style={{ transform: beat === 2 && up ? 'translateX(16px) scale(1.03)' : 'none' }}>
               <div className={s.plate} />{lead && <div className={`${s.lead} ${w.fade}`} />}
               <span className={s.big} style={{ position: 'absolute', left: 8, width: 92, top: 0, height: H, display: 'grid', placeItems: 'center', fontSize: beat >= 2 && tie && r.place > 9 ? 40 : 54, color: 'var(--amber)' }}>{beat >= 2 ? r.place : r.before}</span>
@@ -84,7 +84,7 @@ export function Board() {
         )
       })}
 
-      {next && <Wood kind="plank" className={w.up} style={at(700)} x={X} y={944} w={660} h={126} fit={false} pad={20}><Patch game={next.game} size={96} /><Fit max={50} w={500} h={70} lines={1}><span>Next: </span><span style={{ color: 'var(--amber)' }}>{next.title}</span></Fit></Wood>}
+      {next && <Wood kind="plank" className={w.up} style={at(700)} x={X} y={944} w={660} h={126} fit={false} pad={20}><Patch game={next.game} size={96} /><Fit max={50} w={476} h={70} lines={1} style={{ marginLeft: 16 }}><span>Next: </span><span style={{ color: 'var(--amber)' }}>{next.title}</span></Fit></Wood>}
       {star && beat >= 4 && <Climber p={star} by={climber!.before - climber!.place} x={next ? 720 : X} />}
       <Late />
     </>

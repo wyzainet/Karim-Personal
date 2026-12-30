@@ -56,7 +56,7 @@ export function remark(o: { i: number; world: Generation; groups: Group[]; runs:
   if (o.best.length > 1) return o.best.length === groups.length ? 'Exactly the same! A star for everybody.' : `${cupText(groups, o.best)} arrive together. A star each.`
   const win = groups[o.best[0]!]!.name
   const home = groups.findIndex(g => g.name === WORLD[o.world])
-  if (home < 0) return say(`The ${win} take the star.`, `This one goes to the ${win}.`, `The ${win} win it by a nose.`)
+  if (home < 0) return say(`The ${win} take the star.`, `This one goes to the ${win}.`, `Nobody pushed harder than the ${win}.`)
   const own = groups[home]!.name
   if (o.best[0] === home) return say(`The ${own} defend their world.`, `Of course the ${own} knew that.`, `Nobody beats the ${own} at home.`)
   if (runs[home]!.of && !runs[home]!.right) return `${own}, this was YOUR question.`

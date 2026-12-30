@@ -41,12 +41,12 @@ export function GroupPhoto() {
       </div>
       <Choir people={view!.people} from={400} />
       <Board kind="plank" className={snow.up} style={{ ...at(2500), zIndex: 20 }} x={490} y={934} w={1060} h={130} size={54} lines={1}>Your own card is waiting on your phone</Board>
-      <div className={snow.slideL} style={{ ...at(1500), position: 'absolute', left: 50, top: 742, zIndex: 20 }}><Sprite n="goat" w={320} flip /></div>
+      <div className={snow.slideL} style={{ ...at(1500), position: 'absolute', left: 6, top: 826, zIndex: 20 }}><Sprite n="goat" w={256} flip /></div>
     </>
   )
 }
 
-/** The way to the keepsake page, for the goodbye screen. 470 x 540. As large as it can be, because people scan it from the sofa. */
+/** The way to the keepsake page, for the goodbye screen. About 500 x 560. As large as it can be, because people scan it from the sofa. */
 export function KeepsakeQr({ x, y, from = 1500 }: { x?: number; y?: number; from?: number }) {
   const c = useClient(), at = useStart(), origin = useOrigin(), [path, set] = useState<string | null>(null)
   useEffect(() => {
@@ -56,5 +56,5 @@ export function KeepsakeQr({ x, y, from = 1500 }: { x?: number; y?: number; from
     return () => { off = true; clearTimeout(t) }
   }, [c])
   if (!origin || !path) return null
-  return <div className={snow.drop} style={{ ...at(from), position: 'absolute', left: x, top: y }}><Board kind="panel" w={470} h={540} pad={24} fit={false}><div className={s.keep}><Qr url={origin + path} size={390} /><Fit max={44} w={410} h={54} lines={1}>Keep tonight for ever</Fit></div></Board></div>
+  return <div className={snow.drop} style={{ ...at(from), position: 'absolute', left: x, top: y }}><Board kind="panel" w={500} h={590} pad={24} fit={false}><div className={s.keep}><Qr url={origin + path} size={384} /><Fit max={42} w={390} h={54} lines={1}>Keep tonight for ever</Fit></div></Board></div>
 }

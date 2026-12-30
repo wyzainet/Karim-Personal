@@ -11,7 +11,7 @@ import { Confetti, music, useCues, useStart } from '../parts'
 import { Leave } from './Leave'
 import s from './finale.module.css'
 
-const names = (l: PublicPlayer[], k: number) => { const n = l.slice(0, l.length > k ? k - 1 : k).map(p => p.name), more = l.length - n.length; return more ? `${n.join(', ')} and ${more} more` : n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0] ?? 'Nobody' }
+const names = (l: PublicPlayer[], k: number) => { const n = l.slice(0, l.length > k ? k - 1 : k).map(p => p.name.replaceAll(' ', '\u00a0')), more = l.length - n.length; return more ? `${n.join(', ')} and ${more} more` : n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0] ?? 'Nobody' }
 
 /** Six games, six trophies, one shelf after the other. */
 export function Cabinet() {

@@ -25,7 +25,7 @@ export function Reveal({ d }: { d: WhoTv }) {
     ...b.drops.flatMap((t, i): Cue[] => [[t, () => sound.fx('slideDown', { pitch: i * 2 })], [t + 900, () => sound.fx('pop', { pitch: -7, gain: 0.7 })]]),
     [b.punch - 2200, () => sound.fx('drumroll')],
     [b.punch, () => { sound.fx('whoosh'); sound.fx('tada') }], [b.punch + 120, () => sound.fx('boing', { gain: 0.6 })],
-    [b.punch + 420, () => sound.fx(fooled ? 'cheer' : 'laugh')], [lands, () => sound.fx('slam')], [b.count, () => sound.fx('pop', { pitch: 7 })],
+    [b.punch + 420, () => sound.fx(fooled ? 'cheer' : 'laugh')], [lands, () => sound.fx('slam')], ...(author === 'goat' ? [[b.punch + 260, () => sound.fx('goat')] as Cue] : []), [b.count, () => sound.fx('pop', { pitch: 7 })],
     [b.line, () => { music('who'); sound.fx('pop', { pitch: 12 }) }], ...(right || fooled ? [[pay, () => sound.fx('sparkle')] as Cue] : []),
   ])
   return (

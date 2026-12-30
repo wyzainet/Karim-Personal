@@ -89,7 +89,7 @@ export function PointsTv({ d }: { d: AfterData }) {
       <Puff at={t + 250} x={960} y={290} w={620} />
       {!zero && <div className={snow.pop} style={{ ...at(t + 700), position: 'absolute', left: 620, top: 424 }}><Board kind="tag" w={680} h={104} pad={44} size={48}>{`${words(d.got)}, for each of them`}</Board></div>}
       <Troupe people={mates} x={470} y={866} w={880} max={172} still happy={!zero} />
-      {!zero && extra(actor, d.kind === 3 ? 'Great guessing' : 'Great acting', 60, t + 1300)}
+      {!zero && extra(actor, d.kind === 3 ? 'Top guesser' : 'Great acting', 60, t + 1300)}
       {extra(ref, 'The referee', 1460, t + 1600)}
       {right.length > 0 && <div className={snow.up} style={{ ...at(t + 2200), position: 'absolute', left: 1390, top: 716, width: 510 }}>
         <Board kind="plank" w={510} h={160} size={48} lines={2} tone="amber">{`${right.slice(0, 2).map(p => p.name).join(right.length === 2 ? ' and ' : ', ')}${right.length > 2 ? ` and ${right.length - 2} more` : ''}: perfect bet, +50`}</Board>

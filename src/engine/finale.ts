@@ -85,7 +85,9 @@ export const finale: GameModule<FinaleState> = {
     if (part === 'cabinet') return { part, games: cabinet(c.state.results) }
     if (part === 'team') return { part, mugs: teamStandings(c.state.results, c.state.teams.length).map(r => ({ team: r.team, n: r.total })).sort((a, b) => a.team - b.team), top: topTeams(c) }
     if (part === 'photo') return { part, photo: s.photo, held: s.held }
-    const p = podium(c), alone = part === 'first' || p[part as Steps].length !== 1 ? undefined : s.titles[p[part as Steps][0]!.id]?.title
+    const p = podium(c), title = part !== 'first' && p[part as Steps].length === 1 ? s.titles[p[part as Steps][0]!.id]?.title : undefined
+    // a title that several people share is no nickname
+    const alone = title && Object.values(s.titles).filter(t => t.title === title).length === 1 ? title : undefined
     return {
       part, ...(alone ? { aka: alone } : {}), third: ids(p.third), ...(part === 'third' ? {} : { second: ids(p.second) }),
       ...(part === 'first' ? { first: ids(p.first), points: Object.fromEntries((['first', 'second', 'third'] as const).map(k => [k, p[k][0]?.total ?? 0])), gap: gapLine(p) } : {}),

@@ -148,7 +148,7 @@ export function Winners() {
       <Backdrop n="stage" />
       {hit && <Confetti y={560} />}
       <div className={w.swing} style={{ ...at(0), position: 'absolute', left: 330, top: 0, width: 1260, height: 190, transformOrigin: '50% -160px' }}>
-        <Rope x={170} y2={50} /><Rope x={1090} y2={50} /><Board kind="plank" x={0} y={24} w={1260} h={146} font="display" size={78} lines={1}>{info.title}: {whole ? (teams.length > 1 ? 'the winning teams' : 'the winning team') : n > 1 ? 'the winners' : 'the winner'}</Board>
+        <Rope x={170} y2={50} /><Rope x={1090} y2={50} /><Board kind="plank" x={0} y={24} w={1260} h={146} font="display" size={78} lines={1}>{info.title.endsWith('?') ? `${info.title} ` : `${info.title}: `}{whole ? (teams.length > 1 ? 'the winning teams' : 'the winning team') : n > 1 ? 'the winners' : 'the winner'}</Board>
       </div>
       {whole ? (
         <>
@@ -166,7 +166,7 @@ export function Winners() {
           </div>
           {n > 14 && <Board kind="tag" className={w.up} style={at(2600)} x={560} y={940} w={400} h={104} size={48}>and {n - 14} more</Board>}
           <Puff at={1500} x={960} y={840} power={1.4} w={300 + n * 160} n={70} />
-          {teams.length > 0 && <div className={w.slideR} style={{ ...at(4100), position: 'absolute', ...(n > 10 ? { left: 1080, top: 920, width: 800, display: 'flex', alignItems: 'center' } : { left: 1452, top: 640, width: 440 }) }}><Board kind="tag" w={330} h={96} size={50} style={{ margin: n > 10 ? 0 : '0 0 -6px 55px' }}>Best team</Board>{teams.slice(0, n > 10 ? 1 : 3).map(t => <TeamScarf key={t!.name} team={t!} w={440} h={teams.length > 1 ? 86 : 110} style={{ marginTop: 10 }} />)}</div>}
+          {teams.length > 0 && <div className={w.slideR} style={{ ...at(4100), position: 'absolute', ...(n > 10 ? { left: 1080, top: 920, width: 800, display: 'flex', alignItems: 'center' } : { left: 1452, top: 640, width: 440 }) }}><Board kind="tag" w={330} h={96} size={50} style={{ margin: n > 10 ? 0 : '0 0 -6px 55px' }}>{teams.length > 1 && n <= 10 ? 'Best teams' : 'Best team'}</Board>{teams.slice(0, n > 10 ? 1 : 3).map(t => <TeamScarf key={t!.name} team={t!} w={440} h={teams.length > 1 ? 86 : 110} style={{ marginTop: 10 }} />)}</div>}
           {result.extra && <div className={w.slideL} style={{ ...at(5000), position: 'absolute', left: 28, top: n > 10 ? 890 : 620 }}><Board kind="plank" w={440} h={n > 10 ? 180 : 250} size={54}><span className={s.note}>{result.extra.title}</span>{result.extra.text}</Board></div>}
         </>
       )}

@@ -189,4 +189,23 @@ describe('fair names', () => {
     await until(m, k => k === 'board'); await host(m, { c: 'break' })
     expect(((await m.svc.check({ pass: m.tv, v: 0 })).view as TvView).data.secrets).toEqual([])
   })
+
+  it('every picture a phone gets shows the total from the score book, the new points included', async () => {
+    const n = await party(9); let checked = 0, paid = 0
+    for (let i = 0; i < 900; i++) {
+      n.seen.length = 0
+      await n.step()
+      const l = await n.state()
+      for (const m of n.seen) {
+        const { v, view } = m.payload as { v: number; view: PhoneView }
+        if (m.event !== 'view' || view.who !== 'phone' || v !== l.v || view.total === null) continue
+        const book = l.sums.reduce((a, s) => (s.player === view.me.id ? a + s.points : a), 0)
+        expect([view.phase.kind, view.total]).toEqual([view.phase.kind, book]); checked++
+        const now = (view.earned ?? []).reduce((a, e) => a + e.points, 0)
+        if (now && !view.phase.practice) { paid++; expect(view.total).toBeGreaterThanOrEqual(now) }
+      }
+      if (l.state.phase.kind.startsWith('finale.')) break
+    }
+    expect(checked).toBeGreaterThan(300); expect(paid).toBeGreaterThan(40)
+  })
 })

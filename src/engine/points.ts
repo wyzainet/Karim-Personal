@@ -46,5 +46,17 @@ export function earnedBy(awards: Award[]): Record<PlayerId, [Reason, number][]> 
 export const explain = (list: [Reason, number][] | undefined): Earned[] =>
   (list ?? []).map(([reason, times]) => ({ reason, times, label: times > 1 ? `${times} ${LABEL[reason][0]!.toLowerCase()}${LABEL[reason].slice(1)}` : reason === 'word' ? 'One word guessed' : LABEL[reason], points: POINTS[reason] * times }))
 
+/** The score book with these new points already in it, so a screen that pays shows the new total and not the old one. */
+export function plus(sums: Sum[], awards: Award[]): Sum[] {
+  if (!awards.length) return sums
+  const m = new Map(sums.map(s => [`${s.game}|${s.reason}|${s.player}`, { ...s }])), seen = new Set<string>()
+  for (const a of awards) {
+    if (seen.has(`${a.key}|${a.player}`)) continue
+    seen.add(`${a.key}|${a.player}`)
+    const k = `${a.game}|${a.reason}|${a.player}`, s = m.get(k) ?? { game: a.game, reason: a.reason, player: a.player, n: 0, points: 0 }
+    s.n++; s.points += a.points; m.set(k, s)
+  }
+  return [...m.values()]
+}
 export const totalOf = (sums: Sum[], id: PlayerId) => sums.reduce((a, s) => (s.player === id ? a + s.points : a), 0)
 export const rightOf = (sums: Sum[], id: PlayerId) => sums.reduce((a, s) => (s.player === id && RIGHT.includes(s.reason) ? a + s.n : a), 0)

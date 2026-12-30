@@ -331,6 +331,16 @@ describe('Doodle Disaster', () => {
     for (const n of scenes) { expect(SCENES.map(x => x.prompt)).toContain(n.text); expect((await night.store.getMedia(n.id!))!.owner).toBe(n.players[0]) }
   })
 
+  it('a portrait kept private stays private when the host ends the game on that screen', async () => {
+    const night = await party(8)
+    await until(night, 'doodle.gift')
+    await open(night, 500)
+    const s = await game(night), a = Object.keys(s.gifts)[0]!
+    await send(night, a, 'private', true)
+    await night.svc.host({ pass: night.tv, cmd: { c: 'endgame' } })
+    expect((await night.state()).state.notes.filter(n => n.kind === 'private').map(n => n.id)).toEqual([s.gifts[a]])
+  })
+
   it('a removed artist or model disappears from the show', async () => {
     const night = await party(7)
     await until(night, 'doodle.draw', { round: 2 })

@@ -24,7 +24,9 @@ function Team({ list, w, crowned, cheer }: { list: PublicPlayer[]; w: number; cr
   const one = k === 1 ? w : k === 2 ? w * 0.86 : k === 3 ? w * 0.7 : w * 0.56
   return <span className={s.row}>{list.map(p => <Sweater key={p.id} p={p} w={one} teams={view!.teams} pose={cheer ? 'cheer' : 'wave'} crowned={crowned} hat={crowned ? undefined : 'cream'} mood="love" still={k > 2} />)}</span>
 }
-const label = (l: PublicPlayer[]) => (l.length > 4 ? `${l.length} people!` : l.length > 1 ? `${l.slice(0, -1).map(p => p.name).join(', ')} and ${l.at(-1)!.name}` : l[0]?.name ?? '')
+/** A name is never broken over two lines. */
+const whole = (p?: PublicPlayer) => (p?.name ?? '').replaceAll(' ', '\u00a0')
+const label = (l: PublicPlayer[]) => (l.length > 4 ? `${l.length} people!` : l.length > 1 ? `${l.slice(0, -1).map(whole).join(', ')} and ${whole(l.at(-1))}` : whole(l[0]))
 
 const Placed = ({ x, y, w, h, className, style, children }: { x: number; y: number; w?: number; h?: number; className?: string; style?: CSSProperties; children: ReactNode }) => <div className={className} style={{ ...style, position: 'absolute', left: x, top: y, width: w, height: h }}>{children}</div>
 

@@ -113,17 +113,22 @@ export function Welcome() {
 }
 
 const STEP = 4500, FIRST = 2000, CARD = { w: 1320, h: 420 }
-/** Where each team's scarf hangs once the next one is called: one column for up to three teams, two for more. */
+/** Where each team's scarf hangs once everybody is called: one column for up to three teams, two for more. */
 function home(i: number, n: number) {
   const cols = n <= 3 ? 1 : 2, rows = Math.ceil(n / cols), k = Math.min(1, (1900 / cols / CARD.w) * 0.95, (1050 / rows / CARD.h) * 0.95), last = n % cols && i === n - 1
   const x = last ? 960 : ((i % cols) + 0.5) * (1920 / cols), y = 15 + (Math.floor(i / cols) + 0.5) * (1050 / rows)
   return `translate(${x - (CARD.w * k) / 2}px, ${y - (CARD.h * k) / 2}px) scale(${k})`
 }
-/** Each team is called in turn: its scarf lands in the middle, its people drop in, then it moves to the wall to make room. */
+/** Teams already called wait small, in one row along the top, clear of the one in the middle. */
+function parked(i: number, m: number) {
+  const k = Math.min(0.56, (1880 / m / CARD.w) * 0.95)
+  return `translate(${(i + 0.5) * (1920 / m) - (CARD.w * k) / 2}px, ${26 + (240 - CARD.h * k) / 2}px) scale(${k})`
+}
+/** Each team is called in turn: its scarf lands in the middle, its people drop in, then it moves up to make room. At the end they all hang on the wall. */
 export function Teams() {
   const { view } = useTv()
   const at = useStart()
-  const { teams, people } = view!, beats = teams.map((_, i) => FIRST + i * STEP), n = useBeats(beats)
+  const { teams, people } = view!, beats = teams.map((_, i) => FIRST + i * STEP), beat = useBeats([...beats, beats.at(-1)! + 3100]), n = Math.min(beat, teams.length), all = beat > teams.length
   useCues([[0, () => { music('lobby'); sound.fx('whoosh') }], ...beats.flatMap(b => [[b - 910 + 240, () => sound.fx('allin', { gain: 0.7 })], [b, () => sound.fx('whoosh')], [b + 240, () => sound.fx('slam')], [b + 700, () => { sound.fx('cheer'); sound.fx('boing') }]] as [number, () => void][])])
   return (
     <>
@@ -131,15 +136,15 @@ export function Teams() {
       {n === 0 && <Knit lines={["Let's make", 'the teams']} className={w.slam} style={at(150)} w={1100} fringe={46} trim="#ffc24d" x={410} y={330} />}
       {teams.map((t, i) => {
         if (i >= n) return null
-        const mates = people.filter(p => p.team === i), f = Math.min(236, 1250 / (1 + (mates.length - 1) * 0.86)), up = i === n - 1
+        const mates = people.filter(p => p.team === i), f = Math.min(236, 1250 / (1 + (mates.length - 1) * 0.86)), up = i === n - 1 && !all
         return (
-          <div key={i} className={s.card} data-up={up} style={{ width: CARD.w, height: CARD.h, transform: up ? `translate(${(1920 - CARD.w) / 2}px, 250px) scale(1.12)` : home(i, teams.length) }}>
+          <div key={i} className={s.card} data-up={up} style={{ width: CARD.w, height: CARD.h, transform: up ? `translate(${(1920 - CARD.w * 1.12) / 2}px, 400px) scale(1.12)` : all ? home(i, teams.length) : parked(i, Math.max(1, n - 1)) }}>
             <TeamScarf team={t} w={CARD.w} className={w.slam} style={at(beats[i]!)} x={0} y={CARD.h - 224} />
             <div className={s.mates}>{mates.map((p, k) => <span key={p.id} className={w.drop} style={{ ...at(beats[i]! + 500 + k * 90), margin: `0 ${-f * 0.07}px`, lineHeight: 0 }}><Face p={p} size={f} teams={teams} mood={up ? 'wow' : undefined} big /></span>)}</div>
           </div>
         )
       })}
-      {beats.slice(0, n).map((b, i) => <Puff key={i} at={b + 250} x={960} y={722} power={1.4} w={1250} n={80} />)}
+      {beats.slice(0, n).map((b, i) => <Puff key={i} at={b + 250} x={960} y={860} power={1.4} w={1250} n={80} />)}
     </>
   )
 }

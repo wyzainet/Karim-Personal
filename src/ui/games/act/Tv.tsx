@@ -103,7 +103,7 @@ function ReadyTv({ d }: { d: Base }) {
       <div className={snow.up} style={{ ...at(1900), position: 'absolute', left: 460, top: 940 }}><Board kind="plank" w={1000} h={118} size={50} lines={1}>{status}</Board></div>
 
       <div className={snow.slideL} style={{ ...at(1700), position: 'absolute', left: 40, top: 284 }}>
-        {d.silly ? <SillyBig list={d.silly} /> : <Board kind="panel" w={600} h={400} size={60}>{d.kind === 3 ? 'The word is on the TV. Everybody acts, one person shouts.' : 'No talking, no sounds. Their team shouts guesses!'}</Board>}
+        {d.silly ? <SillyBig list={d.silly} /> : <Board kind="panel" w={600} h={400} size={60}>{d.kind === 3 ? 'The word is on the TV. Everybody acts, one person shouts.' : `No talking, no sounds. ${d.alone ? 'Everybody' : 'Their team'} shouts guesses!`}</Board>}
       </div>
       <div className={snow.slideR} style={{ ...at(2100), position: 'absolute', left: 1290, top: 130, width: 590 }}>
         {practice || d.alone ? <Board kind="panel" w={590} h={360} size={62}>{d.alone ? `Everybody, shout for ${actor.name}!` : 'Every word they get is 50 points for the whole team.'}</Board>

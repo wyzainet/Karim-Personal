@@ -6,6 +6,7 @@ import {
   active, advance, allAnswered, createRoom, ctx, host, lateTeam, mayAdvance, midnightDue, midnightStart, moduleOf, phoneView, tvView, type Change, type Env, type HostCmd, type TvView, type PhoneView,
 } from '@/engine/show'
 import { pause, resume } from '@/engine/phase'
+import { plus } from '@/engine/points'
 import { recompute } from '@/engine/score'
 import type { Player, PlayerId, Sub } from '@/engine/types'
 import { beirutMidnight } from '@/engine/midnight'
@@ -64,7 +65,7 @@ export class Service {
   private async save(l: Loaded, c: Change): Promise<Loaded | null> {
     if (!(await this.store.commit(l.state.code, l.v, c))) return null
     const moved = c.state.phase.id !== l.state.phase.id
-    const next: Loaded = { ...l, state: c.state, v: l.v + 1, subs: moved ? [] : l.subs, players: c.teams ? l.players.map(p => (p.id in c.teams! ? { ...p, team: c.teams![p.id]! } : p)) : l.players }
+    const next: Loaded = { ...l, state: c.state, v: l.v + 1, subs: moved ? [] : l.subs, sums: plus(l.sums, c.awards ?? []), players: c.teams ? l.players.map(p => (p.id in c.teams! ? { ...p, team: c.teams![p.id]! } : p)) : l.players }
     await this.pushAll(next)
     return next
   }
