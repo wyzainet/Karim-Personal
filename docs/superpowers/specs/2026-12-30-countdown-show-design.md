@@ -21,10 +21,49 @@ About 30 relatives of all ages are together on New Year's Eve (December 31, 2026
 ## Assumptions
 - One TV or projector everyone can see, driven by a laptop in Chrome (HDMI or casting). Built-in TV browsers are not supported.
 - 20 to 40 players expected, and the number isn't known in advance. Everything adapts to whoever joins; it must work from 6 to 60.
-- English, family-friendly content throughout.
+- Family-friendly English with Lebanese words in English letters (teta, jeddo, yalla). See "What the family chose".
 - Children who can't read or type yet share a phone with someone older, under a joint name.
 - Wi-Fi or mobile signal at the party that 30 phones can use at once.
-- Until the family says otherwise: play starts at 9:00 pm, and trivia is worldwide rather than from one country.
+
+## What the family chose
+
+The party is at home in Lebanon. The family is Lebanese and Syrian; most grew up there, a few in London or New York. The host connects a laptop to the TV and plays on their own phone.
+
+| Question | Answer |
+|---|---|
+| Language | English with Lebanese words in English letters |
+| Trivia | Mostly worldwide, with some Lebanese and Syrian questions |
+| Difficulty | Mixed: easy to start, a few that cause arguments at the end |
+| Never mention | Politics and war; marriage and babies; alcohol and partying |
+| Children | A few aged 5 to 9, sharing a phone with someone older; easier words for them |
+| Teasing | Cheeky but kind |
+| Secret questions | Funny. The point is to laugh; at most one in ten is warm |
+| Family's own questions | Not needed; all content is written for them |
+| Start | Around 10:00 pm |
+| Break | One, after game three |
+| Teams | Mixed by the app, adjustable by the host |
+| Connection | Power may cut. Guests use Wi-Fi or 3G |
+| Look | Beirut rooftop at night, ending in realistic fireworks over Raouche |
+| People appear as | Selfies, which must be quick and reliable |
+| Sound | Music and effects, no spoken host |
+
+**What that changes**
+- **Finish on time.** With a 10:00 pm start, the winners are crowned by 11:45 pm, then the TV goes to the midnight countdown. Before each game the app compares the clock with the time left and sets the number of rounds to fit. The host sees the expected finish and can override it. Starting late shortens games rather than dropping one.
+- **Power cuts.** Everything is saved as it happens. When the TV or a phone comes back it returns to the same moment, and the show pauses by itself while the TV is missing. If the router is down, the laptop can use a phone's hotspot.
+- **3G.** Phones load a small page first and very little after it. Nothing heavy (music, backdrop, fireworks) is ever sent to a phone.
+- **Selfies.** The phone's own camera opens, the picture is shrunk on the phone to a few kilobytes before sending, and it shows instantly while it uploads in the background with retries. If someone declines or it fails, they get an animal character and can add a selfie later. Photos appear in a decorated round frame with a party hat. They are private to the night's link, and the host can delete them all.
+
+## Content standard
+
+Every question, prompt and word has to earn its place:
+- It gets a laugh, starts an argument, or teaches something worth repeating. "Fine" is not enough.
+- It is specific. "Most likely to say 'we're leaving' and stay two more hours at the door" is good; "most likely to be funny" is not.
+- It is clear the first time it is read aloud, by a 10-year-old and a 75-year-old, and by a cousin who grew up in New York.
+- It is true and checked, if it is a fact. No trick wording and no two defensible answers.
+- It fits this family: Sunday lunches, teta's kitchen, WhatsApp voice notes, relatives who arrive with six bags. No clichés that make fun of being Arab.
+- It never touches the topics on the family's list.
+
+Two reviewers read every item, one for quality and one for facts and sensitivity. Weak items are cut, not polished.
 
 ## The night
 
@@ -65,10 +104,10 @@ Nothing is fixed at 30. The app works everything out from who is in the room whe
 ## Joining, characters and teams
 
 1. The TV shows a QR code and a 4-letter code. Scanning opens the game in the phone's browser.
-2. Enter a name, then pick an animal character. Animal plus colour plus party hat is unique per player. Duplicate names are refused with a suggestion ("Sam 2").
+2. Enter a name and take a selfie, then pick a party hat and colour. Anyone can use an animal character instead. Duplicate names are refused with a suggestion ("Sam 2").
 3. Pick a generation: **Kids** (under 13), **Teens & Twenties**, **Grown-ups** (30s–50s), **Legends** (60+).
 4. Answer 3 secret questions (used in Who Said That?).
-5. The player's character walks onto the TV lobby.
+5. The player's picture pops up on the rooftop on the TV. (Below, "character" means the selfie in its frame, or the animal.)
 
 **Teams for the night.** When the host presses Start, the app makes teams of about six (30 people = five teams; never fewer than two teams or more than six), spreading each generation across the teams as evenly as the numbers allow. Each team has a colour, a mascot and a silly name. The host can move people. Late arrivals join the smallest team and play from the next question.
 
@@ -172,8 +211,10 @@ Published guidance found in search points the same way: partygames.guide suggest
 - **TV reload:** the show resumes exactly where it was.
 
 ## Look and feel **(my call)**
-- A cast of round animal characters in party hats, drawn for this game, that react: they cheer, faint, and wear the crown.
-- Each game has its own colour world and title card; a big clock ties them together by counting down 6 to 0.
+- **The setting is a rooftop party in Beirut.** String lights, plants and a low wall in front; the city and the sea behind, with the Raouche rocks. The sky moves from sunset to deep night as the games count down from 6 to 0, so the room feels midnight getting closer.
+- **The midnight fireworks are realistic:** rockets that climb, burst, droop and fade, light the skyline and reflect in the sea, with the boom arriving just after the flash.
+- Guests appear as selfies in round frames with party hats. Sixteen drawn animal characters stand in for anyone without a photo and are the team mascots.
+- Each game has its own accent colour and title card within the same rooftop world.
 - Chunky rounded lettering, readable from across a room. On phones, one task per screen and large buttons.
 - Movement is quick and bouncy, and never delays an answer. Phones set to reduce motion get simple fades.
 - The lobby and the first game are built first, so the look can be corrected before the rest follows.
@@ -196,7 +237,7 @@ Published guidance found in search points the same way: partygames.guide suggest
 - The server decides everything: it holds the game state, checks each answer, and awards points. Phones and the TV only display and send taps. Secrets (who wrote an answer, which answer is true, the word being acted) are never sent to a phone that shouldn't have them.
 - Timers are sent as end times and count down on each device, so a slow connection doesn't shorten anyone's turn. The server accepts answers up to 1 second late.
 - Reactions and "has answered" ticks go only to the TV, not to all phones, to keep traffic low.
-- The app and database sit in the region nearest the party.
+- The app and database both sit in Frankfurt, the nearest region to Lebanon that both offer.
 - The code repository is public, so no family names, photos or answers are ever committed to it.
 
 ## Smoothness targets
