@@ -151,7 +151,7 @@ export const clash: GameModule<ClashState> = {
     const sure = me.gen === q.world ? 0.86 - 0.08 * q.level : [0.8, 0.52, 0.34][q.level - 1]!
     return [{ key: 'a', value: rng() < sure ? right : (right + 1 + rng.int(3)) % 4, at: rng() < 0.03 ? 0.93 : 0.12 + 0.6 * rng() ** 1.4 }]
   },
-  estimate: (_n, _t, short) => (short ? 8 : 12) * (5.5 + SECS * 0.7 + BEATS.end / 1000) + 7,
+  estimate: (_n, _t, short) => (short ? 8 : 12) * (7 + SECS + BEATS.end / 1000) + 7,
 }
 
 /** The last reveal goes on to the Generation Cup, unless there was nobody to race against. */

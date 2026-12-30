@@ -21,6 +21,9 @@ const ORDER = (() => { const R = seeded(4); return WIN.map((_, i) => [R(), i] as
 
 function Window({ at, people, delay }: { at: { x: number; y: number }; people: PublicPlayer[]; delay: number }) {
   const one = people.length === 1 ? people[0]! : null, n = people.length, f = n === 2 ? 82 : n === 3 ? 72 : 64
+  // Neighbours in one window share its sign: the names take turns, and the face whose turn it is leans out.
+  const [beat, setBeat] = useState(0), turn = beat % n
+  useEffect(() => { if (n < 2) return; const t = setInterval(() => setBeat(b => b + 1), 2600); return () => clearInterval(t) }, [n])
   const spots = n === 2 ? [[-12, 42], [52, 50]] : n === 3 ? [[24, 4], [-10, 62], [58, 62]] : [[-4, 8], [60, 8], [-4, 72], [60, 72]]
   return (
     <>
@@ -29,13 +32,13 @@ function Window({ at, people, delay }: { at: { x: number; y: number }; people: P
         <div className={s.pane} style={{ left: at.x + 3, top: at.y + 3, width: WW - 6, height: WH - 3 }}>
           <div key={one.id} className={s.peek} style={{ ['--d' as string]: `${delay + 200}ms`, inset: 0 }}>{one.photo ? <img src={`/api/media/${one.photo}-s`} alt="" /> : <span style={{ position: 'absolute', left: -3, bottom: -6 }}><Critter look={one.look} size={122} /></span>}</div>
         </div>
-      ) : people.map((p, i) => <div key={p.id} className={s.peek} style={{ ['--d' as string]: `${delay + 200}ms`, left: at.x + spots[i % 4]![0]!, top: at.y + spots[i % 4]![1]!, lineHeight: 0 }}><Face p={p} size={f} /></div>)}
-      {one && <NamePlate name={one.name} x={at.x + WW / 2 - 84} y={at.y + WH} delay={delay + 260} />}
+      ) : people.map((p, i) => <div key={p.id} className={s.peek} style={{ ['--d' as string]: `${delay + 200}ms`, left: at.x + spots[i % 4]![0]!, top: at.y + spots[i % 4]![1]!, lineHeight: 0, zIndex: i === turn ? 1 : 0 }}><div className={s.turn} data-on={i === turn || undefined}><Face p={p} size={f} /></div></div>)}
+      <NamePlate name={(one ?? people[turn]!).name} x={at.x + WW / 2 - 84} y={at.y + WH} delay={delay + 260} />
     </>
   )
 }
 const NamePlate = ({ name, x, y, delay }: { name: string; x: number; y: number; delay: number }) =>
-  <Board kind="tag" className={w.pop} x={x} y={y} w={168} h={64} size={38} pad={3} style={{ ['--d' as string]: `${delay}ms`, letterSpacing: name.length > 10 ? '-.06em' : name.length > 8 ? '-.04em' : undefined }}>{name}</Board>
+  <Board kind="tag" className={w.pop} x={x} y={y} w={168} h={64} size={38} pad={3} style={{ ['--d' as string]: `${delay}ms`, letterSpacing: name.length > 10 ? '-.06em' : name.length > 8 ? '-.04em' : undefined }}><span key={name} className={s.inline}>{name}</span></Board>
 
 /** Says hello to whoever just came in, one after the other, and otherwise counts. */
 function useHello(people: PublicPlayer[]) {

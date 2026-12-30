@@ -151,5 +151,5 @@ export const likely: GameModule<LikelyState> = {
     if (s.step === 'speech' && s.crowned.includes(me.id)) return [{ key: 'speech', value: Math.floor(3 * rng()), at: 0.25 + 0.2 * rng() }]
     return []
   },
-  estimate: (n, _t, short) => (short ? ROUNDS_SHORT : ROUNDS) * (4.5 + voteSecs(n) * 0.75 + beats(3).end / 1000 + SPEECH_SECS),
+  estimate: (n, _t, short) => (short ? ROUNDS_SHORT : ROUNDS) * (4.5 + voteSecs(n) * 0.9 + beats(3).end / 1000 + SPEECH_SECS),
 }

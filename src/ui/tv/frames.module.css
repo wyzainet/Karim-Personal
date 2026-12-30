@@ -9,6 +9,8 @@
 .pane { position: absolute; overflow: hidden; border-radius: 60px 60px 0 0; }
 .pane img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .peek { position: absolute; animation: peek 660ms cubic-bezier(.3, .8, .4, 1) both; animation-delay: var(--d, 0ms); }
+.turn { transition: transform 420ms cubic-bezier(.3, 1.5, .5, 1); }
+.turn[data-on] { transform: scale(1.14); }
 @keyframes peek { 0% { transform: translateY(110%) rotate(-12deg); opacity: 0 } 20% { opacity: 1 } 62% { transform: translateY(-7%) rotate(5deg) } to { transform: none; opacity: 1 } }
 .inline { display: inline-block; animation: hello 420ms cubic-bezier(.3, 1.4, .5, 1) both; }
 @keyframes hello { from { transform: scale(.5); opacity: 0 } }

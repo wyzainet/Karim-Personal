@@ -250,7 +250,7 @@ export const estimateGame = (g: GameId, n: number, short: boolean) => (GAMES[g]?
 export { FINALE_SECS }
 
 export function etaMs(s: RoomState, n: number, now: number): number {
-  let secs = FINALE_SECS
+  let secs = FINALE_SECS + (s.phase?.kind === 'lobby' ? 50 : 0)   // the welcome, the teams, finding a seat
   s.plan.forEach((p, i) => { if (!p.done && !p.skip) secs += (estimateGame(p.game, n, p.short) + (s.practiceOn ? PRACTICE_SECS : 0)) * (i === s.gi && isGame(s.phase.kind) ? 0.5 : 1) })
   if (!s.breakTaken && s.plan.some(p => LATER.includes(p.game) && !p.done && !p.skip)) secs += BREAK_MS / 1000
   return now + secs * 1000
@@ -261,10 +261,10 @@ const breakEnd = (e: Env, s: RoomState) =>
   e.now + Math.max(5 * 60_000, Math.min(BREAK_MS, Math.floor((s.finishBy - etaMs({ ...s, breakTaken: true }, active(e.players).length, e.now)) / 60_000) * 60_000))
 
 const SHORTEN: GameId[] = ['bluff', 'doodle', 'act', 'clash', 'who', 'likely']
-/** Shorten what's left, least painful first, until the finale lands before the finish time. Never touches a choice the host made. */
+/** Shorten what's left, least painful first, until the finale lands before the finish time. Never touches a choice the host made. With five or six teams Act It Out takes nearly half an hour, and two turns for each team are plenty: then it goes first. */
 export function fitClock(s: RoomState, n: number, now: number): RoomState {
   let out: RoomState = { ...s, plan: s.plan.map(p => (p.done || p.lock ? p : { ...p, short: false })) }
-  for (const g of SHORTEN) {
+  for (const g of teamCount(n) >= 5 ? (['act', ...SHORTEN.filter(x => x !== 'act')] as GameId[]) : SHORTEN) {
     if (etaMs(out, n, now) <= out.finishBy) break
     out = { ...out, plan: out.plan.map(p => (p.game === g && !p.done && !p.lock ? { ...p, short: true } : p)) }
   }

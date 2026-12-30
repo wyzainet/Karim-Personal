@@ -202,7 +202,8 @@ export const bluff: GameModule<BluffState> = {
     }
     return []
   },
-  estimate: (_n, _t, short) => (short ? ROUNDS_SHORT : ROUNDS) * (5 + WRITE_SECS * 0.9 + 3 + VOTE_SECS * 0.8 + 3 + PICK_SECS * 0.7 + 19),
+  /** measured over whole evenings; the 45 is what its practice round takes longer than the others' */
+  estimate: (n, teams, short) => (short ? ROUNDS_SHORT : ROUNDS) * (33 + (WRITE_SECS + VOTE_SECS + PICK_SECS) * (n > 14 ? 1 : 0.8) + teams * 2) + 45,
 }
 
 export interface TeamIdea { id: PlayerId; by: PlayerId[]; text: string; likes: PlayerId[]; mine: boolean }

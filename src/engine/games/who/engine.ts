@@ -149,5 +149,5 @@ export const who: GameModule<WhoState> = {
     const knows = [0.55, 0.15, 0.85, 0.35][s.i % 4]!
     return [{ key: 'a', value: rng() < knows ? s.author : rng.pick(s.names), at: rng() < 0.04 ? 1.2 : 0.08 + 0.7 * rng() }]
   },
-  estimate: (n, _t, short) => rounds(n, short) * (6 + SECS * 0.8 + revealBeats(4).end / 1000),
+  estimate: (n, _t, short) => rounds(n, short) * (7 + SECS + revealBeats(4).end / 1000),
 }
