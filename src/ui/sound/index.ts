@@ -1,54 +1,59 @@
 /**
- * The sound of the show. Everything is made in the browser; nothing is downloaded except the host's recorded voice.
+ * The sound of the show: recorded music, effects and the host's voice.
  *
  *   import { sound } from '@/ui/sound'
  *   button.onclick = () => sound.unlock()      // browsers only allow sound after a click
  *   sound.music('lobby'); sound.fx('pop', { pitch: tone(i) }); const { durationMs } = await sound.say('/voice/hello.mp3')
  *
- * Safe to import on the server. The first call to any method starts making the recordings in a worker (about 5 s on a
- * laptop, effects first), so call `sound.warm()` as soon as the TV page opens. Phones should not import this module.
+ * Safe to import on the server. A file that is missing or late is simply not heard; nothing here ever throws or blocks.
+ * Call `sound.warm()` as soon as the TV page opens, and `sound.ready('clash')` a scene before a new track is needed.
+ * To change a sound, replace its file in `public/sound` (and its loop points in `tracks.ts`). Phones should not import this.
  */
-import { Bank } from './bank'
-import { BOOMS, type Fx } from './effects'
-import { Band, Desk, Stage, type Seat } from './player'
-import type { TrackName } from './tracks'
+import { Deck, Desk, Stage, clamp } from './desk'
+import { Library, decode, type Clip } from './library'
+import { LOOPS, TRACKS, type Fx, type Loop, type Track } from './tracks'
 
-export type { Fx } from './effects'
-export type Track = TrackName
+export { FX_MS } from './tracks'
+export type { Fx, Loop, Track } from './tracks'
 export interface Volumes { music: number; fx: number; voice: number; muted: boolean }
 
 /** Semitones for the i-th thing in a row (names popping up, words guessed). Any mix of them is in tune with every track. */
 export const tone = (i: number) => [0, 5, 7, 12, 17, 19][((i % 6) + 6) % 6]!
-/** How long each effect lasts, in ms, until it has faded to a whisper. `drumroll` stops dead at 2200. `count` lands at 900, `firework` bursts at 620. */
-export const FX_MS: Record<Fx, number> = {
-  pop: 160, whoosh: 540, slam: 900, gong: 2200, tick: 90, allin: 900, buzzer: 780, ding: 950, drumroll: 2200, tada: 1900, wahwah: 2300, boing: 700,
-  slideUp: 950, slideDown: 1000, count: 1300, stamp: 300, snap: 220, cheer: 2900, firework: 2400, bell: 4200, reveal: 1500, pageflip: 360, sparkle: 1500, zaghrouta: 3000, laugh: 1300,
-}
 /** Big effects push the music down for a moment: [how far, for how long in seconds] */
-const DIP: Partial<Record<Fx, [number, number]>> = { slam: [0.6, 0.5], gong: [0.6, 1.2], tada: [0.45, 1.5], wahwah: [0.35, 2.1], buzzer: [0.5, 0.7], cheer: [0.6, 2.2], bell: [0.4, 2.8], reveal: [0.5, 1.1], drumroll: [0.45, 2.2], zaghrouta: [0.55, 2.6], allin: [0.7, 0.6] }
-/** These open with a bang, so they start at once instead of waiting for the old track to fade. */
-const BANG: Track[] = ['dance', 'finale', 'final10', 'party']
-const KEY = 'countdown-show-volumes', TICK = 50, AHEAD = 0.2
+const DIP: Partial<Record<Fx, [number, number]>> = {
+  slam: [0.6, 0.5], gong: [0.6, 1.4], tada: [0.45, 1.6], wahwah: [0.35, 2.3], buzzer: [0.5, 0.8], cheer: [0.6, 2], bell: [0.4, 3], reveal: [0.5, 1.2], drumroll: [0.45, 2.2], zaghrouta: [0.5, 2],
+  allin: [0.7, 0.9], applause: [0.7, 2], laugh: [0.7, 1.6], gasp: [0.6, 1.2], aww: [0.6, 1.2], correct: [0.75, 0.7], wrong: [0.65, 0.9], icecrack: [0.55, 1.2], goat: [0.6, 0.9], magic: [0.65, 1.9], firework: [0.7, 1.8],
+}
+/** These enter with a bang: at full strength on their first beat, while the old track gets out of the way. */
+const BANG: Track[] = ['party', 'lastminute']
+const KEY = 'countdown-show-volumes', TICK = 50
 const START: Volumes = { music: 0.8, fx: 0.8, voice: 0.8, muted: false }
-const knob = (v: number) => (Math.min(1, Math.max(0, v)) / 0.8) ** 2
+const knob = (v: number) => (clamp(v, 0, 1) / 0.8) ** 2
+interface MusicOpts { fadeMs?: number; fromMs?: number }
 
 class Sound {
   private ctx?: AudioContext
   private desk?: Desk
   private stage?: Stage
-  private bank = new Bank((key, b) => { if (key === 'room:0' && this.desk) this.desk.echo.buffer = b })
-  private band?: Band
-  private fading = new Set<Band>()
+  private library = new Library(() => [this.wanted, this.deck?.name], () => this.tick())
+  private deck?: Deck<Track>
   private wanted: Track | null = null
-  private seats = new Map<Track, Seat>()
+  private opts: MusicOpts = {}
+  private calledAt = 0
+  /** where each track picks up when it comes back, in seconds */
+  private seats = new Map<Track, number>()
+  private mood = 1
+  private loopDeck?: Deck<Loop>
+  private loopWanted: { name: Loop; gain: number; fade: number } | null = null
+  private scene = 0
   private listeners = new Set<() => void>()
   private timer?: ReturnType<typeof setInterval>
   private wasRunning = false
   private lastTick = 0
   private lastTime = 0
   private frozen = 0
-  private ahead = AHEAD
   private dipEnds = 0
+  private asked = 0
   private vols?: Volumes
   // the host's voice
   private files = new Map<string, Promise<ArrayBuffer | null>>()
@@ -57,8 +62,8 @@ class Sound {
   private sayId = 0
 
   // ------------------------------------------------------------ on and off
-  /** Start making the recordings. Harmless to call again. */
-  warm() { if (typeof window !== 'undefined') this.bank.start() }
+  /** Start downloading, small and soon-needed files first. Harmless to call again. */
+  warm() { this.library.warm() }
 
   /** Call inside a click. True once sound is really coming out. */
   async unlock(): Promise<boolean> {
@@ -85,8 +90,7 @@ class Sound {
     this.ctx = ctx
     this.desk = new Desk(ctx)
     this.stage = new Stage(this.desk)
-    const room = this.bank.tape.get('room:0')
-    if (room) this.desk.echo.buffer = room
+    this.desk.level.gain.value = this.mood
     this.turnKnobs(0)
     ctx.onstatechange = () => { if (ctx === this.ctx) this.tick() }
     if (!this.timer) {
@@ -101,7 +105,7 @@ class Sound {
     if (this.ctx && this.ctx.state !== 'running' && this.ctx.state !== 'closed') void this.ctx.resume().catch(() => {})
     this.tick()
   }
-  /** The heartbeat: watches the clock and books the next notes. */
+  /** The heartbeat: watches the clock, and starts what was waiting for a click or a download. */
   private tick = () => {
     const ctx = this.ctx
     if (!ctx || !this.desk) return
@@ -115,19 +119,19 @@ class Sound {
     // the clock stands still although the browser says it runs: the sound card changed, so begin again on the new one
     this.frozen = moved > 0 ? 0 : this.frozen + gap
     if (this.frozen > 3) { this.rebuild(); return }
-    // when the page is busy or hidden the heartbeat comes late, so look further ahead until it is steady again
-    const need = document.hidden ? 1.6 : gap > 0.1 ? Math.min(1.6, gap * 1.6 + 0.1) : AHEAD
-    this.ahead = Math.max(need, this.ahead - gap * 0.1, AHEAD)
-    if (this.wanted && !this.band) this.begin(this.wanted, undefined)
-    this.band?.fill(ctx.currentTime + this.ahead)
-    for (const b of this.fading) b.fill(ctx.currentTime + this.ahead)
+    if (this.wanted && this.deck?.name !== this.wanted) this.begin()
+    // the last minute must land on midnight: if the browser or the laptop paused, jump to where it should be
+    else if (this.deck && TRACKS[this.deck.name].once && !this.deck.over && Math.abs(this.deck.at - this.elapsed) > 0.15) { this.opts.fadeMs = 40; this.begin() }
+    if (this.loopWanted && !this.loopDeck) this.beginLoop()
   }
+  /** The recording isn't here yet. If its download failed, ask again now and then. */
+  private again(ask: () => Promise<unknown>) { if (performance.now() - this.asked > 4000) { this.asked = performance.now(); void ask() } }
   private get wantsRevival() { return this.wasRunning || this.wanted !== null }
   private rebuild() {
     const old = this.ctx!
     this.frozen = 0
     this.seat()
-    this.band = undefined; this.fading.clear(); this.speaking = undefined
+    this.deck = undefined; this.loopDeck = undefined; this.speaking = undefined
     this.ctx = undefined; this.desk = undefined; this.stage = undefined
     void old.close().catch(() => {})
     void this.open().resume().catch(() => {})
@@ -138,12 +142,17 @@ class Sound {
   fx(name: Fx, opts: { at?: number; pitch?: number; gain?: number } = {}) {
     this.warm()
     if (!this.running) return
-    const b = this.bank.tape.get(`fx:${name}`), ctx = this.ctx!, stage = this.stage!
-    if (!b || stage.size > 90) return
-    const t = ctx.currentTime + 0.005 + Math.max(0, opts.at ?? 0) / 1000
-    stage.play(b, t, { gain: opts.gain ?? 1, rate: 2 ** ((opts.pitch ?? 0) / 12) })
+    const clip = this.library.fx.get(name), t = this.ctx!.currentTime + 0.005 + Math.max(0, opts.at ?? 0) / 1000
+    if (clip) return this.hit(name, clip, t, opts)
+    // still on its way: play it if it arrives in time
+    const scene = this.scene
+    void this.library.clip(name).then((c) => { if (c && scene === this.scene && this.running && this.ctx!.currentTime < t + 0.12) this.hit(name, c, t, opts) })
+  }
+  private hit(name: Fx, clip: Clip, t: number, { pitch = 0, gain = 1 }: { pitch?: number; gain?: number }) {
+    if (this.stage!.size > 90) return
+    this.stage!.play(clip, t, { gain, rate: 2 ** (pitch / 12) })
     const dip = DIP[name]
-    if (dip) this.dip(t, dip[0] ** Math.min(1, opts.gain ?? 1), dip[1])
+    if (dip) this.dip(t, dip[0] ** Math.min(1, gain), dip[1])
   }
   private dip(t: number, to: number, sec: number) {
     const p = this.desk!.underFx.gain
@@ -159,14 +168,35 @@ class Sound {
   boom(delayMs: number, size: number) {
     this.warm()
     if (!this.running) return
-    const stage = this.stage!, k = Math.floor(Math.random() * BOOMS), blast = this.bank.tape.get(`blast:${k}`), crackle = this.bank.tape.get(`crackle:${k}`)
-    if (!blast || !crackle || stage.size > 40) return
-    const s = Math.min(1.2, Math.max(0.05, size)), far = Math.min(1, Math.max(0, delayMs) / 2500), t = this.ctx!.currentTime + 0.005 + Math.max(0, delayMs) / 1000, pan = Math.random() * 1.2 - 0.6
+    const stage = this.stage!, pick = (n: string, of: number) => this.library.fx.get(`${n}${1 + Math.floor(Math.random() * of)}` as Fx), blast = pick('boom', 4), crackle = pick('crackle', 2)
+    if (!blast || stage.size > 40) return
+    const s = clamp(size, 0.05, 1.2), far = clamp(delayMs / 2500, 0, 1), t = this.ctx!.currentTime + 0.005 + Math.max(0, delayMs) / 1000, pan = Math.random() * 1.2 - 0.6
     stage.play(blast, t, { gain: 0.85 * s ** 0.8 * (1 - 0.6 * far), rate: (1.32 - 0.42 * s) * (0.94 + Math.random() * 0.12), pan, dull: 450 + 11000 * (1 - far) ** 2.4 })
-    if (Math.random() < 0.3 + 0.5 * s) stage.play(crackle, t + 0.35 + Math.random() * 0.5, { gain: 0.9 * s ** 0.6 * (1 - 0.75 * far), rate: 0.85 + Math.random() * 0.35, pan: pan * 0.8, dull: 2500 + 12000 * (1 - far) ** 2 })
+    if (crackle && Math.random() < 0.3 + 0.5 * s) stage.play(crackle, t + 0.35 + Math.random() * 0.5, { gain: 0.9 * s ** 0.6 * (1 - 0.75 * far), rate: 0.85 + Math.random() * 0.35, pan: pan * 0.8, dull: 2500 + 12000 * (1 - far) ** 2 })
   }
-  /** Call on every change of scene: silences effects that are playing or still waiting, within 60 ms. Music and voice go on. */
+  /** One ambience or tension loop at a time, next to the music. Null stops it; the same name again only changes its volume. */
+  loop(name: Loop | null, opts: { gain?: number; fadeMs?: number } = {}) {
+    this.warm()
+    const fade = opts.fadeMs === undefined ? undefined : opts.fadeMs / 1000, gain = opts.gain ?? 1
+    if (name && name === this.loopWanted?.name) {
+      this.loopWanted.gain = gain
+      this.loopDeck?.volume.gain.setTargetAtTime(gain, this.ctx!.currentTime, (fade ?? 0.3) / 3)
+      return
+    }
+    this.loopDeck?.stop(fade ?? 0.4)
+    this.loopDeck = undefined
+    this.loopWanted = name && name in LOOPS ? { name, gain, fade: fade ?? (name === 'clock' || name === 'heartbeat' ? 0.05 : 1.2) } : null
+    this.tick()
+  }
+  private beginLoop() {
+    const w = this.loopWanted!, clip = this.library.fx.get(w.name)
+    if (!clip) return this.again(() => this.library.clip(w.name))
+    this.loopDeck = new Deck(this.ctx!, this.desk!.loops, w.name, clip.buffer, LOOPS[w.name], { gain: w.gain, fade: w.fade })
+  }
+  /** Call on every change of scene: silences effects that are playing or still waiting, within 60 ms, and the clock and heartbeat loops. Music, wind, fire and voice go on. */
   newScene() {
+    this.scene++
+    if (this.loopWanted?.name === 'clock' || this.loopWanted?.name === 'heartbeat') this.loop(null, { fadeMs: 60 })
     if (!this.stage) return
     this.stage.clear()
     const now = this.ctx!.currentTime, p = this.desk!.underFx.gain
@@ -178,33 +208,45 @@ class Sound {
   /** The track that is playing or waiting for the first click. */
   get track(): Track | null { return this.wanted }
   /**
-   * Change the music; null fades to silence. A track that comes back carries on with its next section instead of
-   * starting over. `final10` hits on the second from the moment it is called and lands on zero after exactly 10 s;
-   * if fewer are left, pass `fromMs` (3000 starts at "7").
+   * Change the music; null fades to silence. Tracks loop forever, and one that comes back carries on with its next
+   * phrase instead of starting over. `lastminute` plays once and lands on zero exactly 60 s after the call; with
+   * less time left pass `fromMs` (20000 starts with 40 s to go), and it keeps that appointment through any hiccup.
    */
-  music(track: Track | null, opts: { fadeMs?: number; fromMs?: number } = {}) {
-    if (track === this.wanted && !(track && this.band?.over)) return
-    this.wanted = track
+  music(track: Track | null, opts: MusicOpts = {}) {
+    if (this.mood !== 1) this.level(1, 600)
+    if (track && !(track in TRACKS)) track = null
+    if (track === this.wanted && !(track && this.deck?.over)) return
+    this.wanted = track; this.opts = { ...opts }; this.calledAt = Date.now()
     this.warm()
-    this.leave(opts.fadeMs ?? (track && BANG.includes(track) ? 220 : track ? 800 : 900))
-    if (track && this.running) this.begin(track, opts)
+    if (!track) this.leave((opts.fadeMs ?? 900) / 1000)
+    else if (this.deck?.over) this.leave(0.01)
+    if (track) {
+      void this.ready(track)
+      // the old track plays on until the new one is ready, but not for long
+      const mine = this.calledAt
+      setTimeout(() => { if (this.calledAt === mine && this.deck && this.deck.name !== this.wanted) this.leave(1.5) }, 2500)
+    }
+    this.tick()
     this.changed()
   }
-  private seat() { if (this.band && !this.band.over) { const next = this.band.next(); if (next) this.seats.set(this.band.name, next) } }
-  private leave(fadeMs: number) {
-    const b = this.band
-    if (!b) return
-    this.seat()
-    this.band = undefined
-    b.stop(Math.max(0.03, fadeMs / 1000))
+  /** Fetch and decode a track before it is needed. True when it is ready to start without a gap. */
+  ready(track: Track): Promise<boolean> { return typeof window === 'undefined' ? Promise.resolve(false) : this.library.ready(track) }
+  /** How loud the scene wants the music, 0 to 1. The next `music()` call sets it back to 1. */
+  level(x: number, ms = 400) {
+    this.mood = clamp(x, 0, 1)
+    this.desk?.level.gain.setTargetAtTime(this.mood, this.ctx!.currentTime, Math.max(1, ms) / 3000)
   }
-  private begin(track: Track, opts?: { fadeMs?: number; fromMs?: number }) {
-    if (!this.bank.has(track)) { void this.bank.want(track).then(() => { if (this.wanted === track && !this.band) this.tick() }); return }
-    const now = this.ctx!.currentTime, slow = opts?.fadeMs ?? 0
-    // the newcomer enters on its own first beat while the old track is on its way out
-    const start = now + (BANG.includes(track) || !opts ? 0.04 : Math.min(0.5, (opts.fadeMs ?? 800) / 2000))
-    this.band = new Band(this.desk!, this.bank.tape, track, start - (opts?.fromMs ?? 0) / 1000, track === 'final10' ? undefined : this.seats.get(track), slow >= 1500 ? slow / 2000 : 0)
-    this.band.fill(now + this.ahead)
+  /** seconds since the first beat of a track that keeps an appointment */
+  private get elapsed() { return (Date.now() - this.calledAt + (this.opts.fromMs ?? 0)) / 1000 }
+  private seat() { if (this.deck && !TRACKS[this.deck.name].once) this.seats.set(this.deck.name, this.deck.nextPhrase) }
+  private leave(fade: number) { this.seat(); this.deck?.stop(fade); this.deck = undefined }
+  private begin() {
+    const track = this.wanted!, buffer = this.library.track(track), region = TRACKS[track], bang = BANG.includes(track)
+    if (!buffer) return this.again(() => this.ready(track))
+    const from = region.once ? this.elapsed + 0.02 : this.opts.fromMs !== undefined ? this.opts.fromMs / 1000 : (this.seats.get(track) ?? 0)
+    const fade = (this.opts.fadeMs ?? (bang ? 250 : 900)) / 1000, alone = !this.deck
+    this.leave(fade)
+    this.deck = new Deck(this.ctx!, this.desk!.music, track, buffer, region, { from, fade: bang ? 0.01 : alone ? Math.min(fade, 0.25) : fade })
   }
 
   // ------------------------------------------------------------ the host's voice
@@ -225,9 +267,11 @@ class Sound {
     src.connect(g).connect(this.desk!.voiceVol)
     src.start(t, Math.max(0, from))
     this.speaking = { src, gain: g }
-    const p = this.desk!.underVoice.gain, end = t + buffer.duration - from
-    p.cancelScheduledValues(0); p.setTargetAtTime(0.251, t - 0.02, 0.06)
-    p.setTargetAtTime(1, end + 0.12, 0.35)
+    const end = t + buffer.duration - from
+    for (const [n, to] of [[this.desk!.underVoice, 0.251], [this.desk!.loops, 0.4]] as const) {
+      n.gain.cancelScheduledValues(0); n.gain.setTargetAtTime(to, t - 0.02, 0.06)
+      n.gain.setTargetAtTime(1, end + 0.12, 0.35)
+    }
     src.onended = () => { src.disconnect(); g.disconnect(); if (this.speaking?.src === src) this.speaking = undefined }
     return { durationMs }
   }
@@ -247,8 +291,7 @@ class Sound {
   }
   private unduck() {
     if (!this.desk) return
-    const p = this.desk.underVoice.gain, now = this.ctx!.currentTime
-    p.cancelScheduledValues(0); p.setTargetAtTime(1, now, 0.35)
+    for (const n of [this.desk.underVoice, this.desk.loops]) { n.gain.cancelScheduledValues(0); n.gain.setTargetAtTime(1, this.ctx!.currentTime, 0.35) }
   }
   private file(url: string) {
     let f = this.files.get(url)
@@ -268,7 +311,7 @@ class Sound {
       const data = await this.file(url)
       if (!data) return null
       try {
-        const buffer = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(data.slice(0))
+        const buffer = await decode(data.slice(0))
         c = { buffer, gain: evenOut(buffer) }
       } catch { return null }
     }
