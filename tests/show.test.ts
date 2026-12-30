@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest'
+import { Night } from './night'
+import type { PhoneView, TvView } from '@/engine/show'
+
+const party = async (n: number) => {
+  const night = Night.memory()
+  const v = await night.open()
+  await night.join('Host', 'grownups', v.hostKey!)
+  for (let i = 1; i < n; i++) await night.join(`P${i}`)
+  return night
+}
+
+describe('a whole night', () => {
+  for (const n of [6, 7, 20, 27, 33, 40, 60]) it(`works with ${n} people and every score adds up`, async () => {
+    const night = await party(n)
+    await night.playAll()
+    const l = await night.state()
+    expect(l.state.results.map(r => r.game)).toEqual(l.state.plan.map(p => p.game))
+    // recompute every game from the raw score book, independently of the app's own sums
+    const store = night.store as unknown as { rooms: Map<string, { awards: Map<string, { game: string; player: string; points: number }> }> }
+    const lines = [...store.rooms.get(night.code)!.awards.values()]
+    for (const r of l.state.results) {
+      const raw: Record<string, number> = Object.fromEntries(night.ids.map(i => [i, 0]))
+      for (const a of lines) if (a.game === r.game) raw[a.player]! += a.points
+      expect(r.raw).toEqual(raw)
+      const max = Math.max(...Object.values(raw))
+      expect(max).toBeGreaterThan(0)
+      for (const id of night.ids) expect(r.night[id]).toBe(Math.round((1000 * raw[id]!) / max))
+    }
+    const sizes = l.state.teams.map((_, t) => l.players.filter(p => p.team === t).length)
+    expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('things that go wrong at parties', () => {
+  it('two devices asking for the next screen only move it once', async () => {
+    const night = await party(8)
+    night.t += 5000
+    await night.svc.host({ pass: night.tv, cmd: { c: 'next' } })
+    night.t += 60_000; await night.keepAlive()
+    const { phase } = (await night.state()).state
+    await Promise.all([1, 2, 3].map(() => night.svc.advance({ pass: night.tv, phaseId: phase.id })))
+    expect((await night.state()).state.phase.n).toBe(phase.n + 1)
+  })
+
+  const toVote = async (n = 8) => {
+    const night = await party(n)
+    for (let i = 0; i < 20; i++) { const p = await night.step(); if (p.kind === 'likely.vote') return night }
+    throw new Error('no vote')
+  }
+
+  it('keeps the first answer, and a repeat gives the saved one back', async () => {
+    const night = await toVote()
+    const { phase } = (await night.state()).state
+    night.t = phase.opensAt + 1000
+    const [a, b, c] = night.ids
+    const send = (value: string) => night.svc.send({ pass: night.pass[a!]!, phaseId: phase.id, key: 'a', value, at: night.t })
+    expect((await send(b!)).saved).toBe(b)
+    expect((await send(c!)).saved).toBe(b)
+    expect((await night.state()).subs.filter(s => s.player === a).length).toBe(1)
+  })
+
+  it('refuses answers before opening, after closing, and during a pause; a pause loses no time', async () => {
+    const night = await toVote()
+    const { phase } = (await night.state()).state
+    const [a, b] = night.ids
+    const send = () => night.svc.send({ pass: night.pass[a!]!, phaseId: phase.id, key: 'a', value: b, at: night.t })
+    night.t = phase.opensAt - 2000
+    expect((await send()).result).toBe('early')
+    night.t = phase.opensAt + 5000
+    await night.svc.host({ pass: night.tv, cmd: { c: 'pause' } })
+    expect((await send()).result).toBe('paused')
+    night.t += 120_000
+    await night.svc.host({ pass: night.tv, cmd: { c: 'resume' } })
+    const p2 = (await night.state()).state.phase
+    expect(p2.id).toBe(phase.id)
+    expect(p2.endsAt! - (night.t + 3000)).toBe(phase.endsAt! - (phase.opensAt + 5000))
+    night.t = p2.closesAt! + 500
+    expect((await send()).result).toBe('closed')
+  })
+
+  it('ends early once everyone here has answered, and never waits for someone who left', async () => {
+    const night = await toVote()
+    const { phase } = (await night.state()).state
+    const gone = night.ids.at(-1)!
+    const rest = night.ids.slice(0, -1)
+    const l = await night.state()
+    // three and a half minutes ago the last phone went quiet
+    ;(night.store as any).rooms.get(night.code).players.get(gone).seenAt = l.now - 210_000
+    night.t = phase.opensAt + 2000
+    for (const id of rest) { await night.store.seen(night.code, id, false); await night.svc.send({ pass: night.pass[id]!, phaseId: phase.id, key: 'a', value: rest[0], at: night.t }) }
+    expect((await night.state()).state.phase.kind).toBe('likely.reveal')
+  })
+
+  it('holds the show when the TV disappears and carries on when it returns', async () => {
+    const night = await toVote()
+    const { phase } = (await night.state()).state
+    night.t = phase.closesAt! + 12_000
+    const r = await night.svc.advance({ pass: night.pass[night.ids[1]!]!, phaseId: phase.id })
+    expect(r.held).toBe(true)
+    expect((await night.state()).state.phase.pauseWhy).toBe('tv')
+    night.t += 30_000
+    await night.svc.hello(night.tv)
+    expect((await night.state()).state.phase.pausedAt).toBe(null)
+  })
+
+  it('a skipped question scores nothing and can be brought back', async () => {
+    const night = await toVote()
+    const { phase } = (await night.state()).state
+    night.t = phase.opensAt + 1000
+    await night.svc.host({ pass: night.tv, cmd: { c: 'skip' } })
+    const s = await night.state()
+    expect(s.sums).toEqual([])
+    expect((s.state.game as any).i).toBe(1)
+    night.t += 2000
+    await night.svc.host({ pass: night.tv, cmd: { c: 'undo' } })
+    const back = await night.state()
+    expect((back.state.game as any).i).toBe(0)
+    expect(back.state.phase.kind).toBe('likely.vote')
+    expect(back.state.phase.id).not.toBe(phase.id)
+  })
+
+  it('midnight takes over by itself, and the game waits', async () => {
+    const night = await toVote()
+    const l = await night.state()
+    night.t = l.state.midnightAt - 80_000
+    // the show is still on the same question because we froze it there
+    await night.svc.check({ pass: night.tv, v: 0 })
+    const m = await night.state()
+    expect(m.state.midnight?.mode).toBe('auto')
+    expect(m.state.phase.pauseWhy).toBe('midnight')
+    night.t = l.state.midnightAt + 60_000
+    await night.svc.host({ pass: night.tv, cmd: { c: 'midnight', on: false } })
+    const back = await night.state()
+    expect(back.state.midnight).toBe(null)
+    expect(back.state.midnightDone).toBe(true)
+    await night.svc.check({ pass: night.tv, v: 0 })
+    expect((await night.state()).state.midnight).toBe(null)
+  })
+
+  it('someone joining mid-game gets the smallest team and plays the next question', async () => {
+    const night = await toVote(13)
+    const id = await night.join('Late Cousin', 'twenties')
+    const l = await night.state()
+    const p = l.players.find(p => p.id === id)!
+    expect(p.team).not.toBe(null)
+    night.t = l.state.phase.opensAt + 500
+    expect((await night.svc.send({ pass: night.pass[id]!, phaseId: l.state.phase.id, key: 'a', value: night.ids[0], at: night.t })).result).toBe('ok')
+  })
+
+  it('only the host has the buttons, and only the TV sees the host key', async () => {
+    const night = await party(6)
+    const guest = (await night.svc.hello(night.pass[night.ids[2]!]!)).view as PhoneView
+    expect(guest.host).toBe(null)
+    expect(JSON.stringify(guest)).not.toContain((await night.state()).state.pin)
+    await expect(night.svc.host({ pass: night.pass[night.ids[2]!]!, cmd: { c: 'next' } })).rejects.toThrow('Only the host')
+    expect(((await night.svc.hello(night.tv)).view as TvView).hostKey).toBe(null)
+    await expect(night.svc.hello(`${night.code}.${night.ids[2]}.00000000000000000000000000000000`)).rejects.toThrow('join again')
+  })
+
+  it('refuses a name that is taken, whatever the capitals', async () => {
+    const night = await party(4)
+    await expect(night.join('p1')).rejects.toThrow('already')
+  })
+
+  it('a correction from the host changes the total everywhere', async () => {
+    const night = await party(6)
+    await night.playAll()
+    const id = night.ids[3]!
+    const before = ((await night.svc.hello(night.pass[id]!)).view as PhoneView).total!
+    await night.svc.host({ pass: night.tv, cmd: { c: 'fix', id, points: 150 } })
+    expect(((await night.svc.hello(night.pass[id]!)).view as PhoneView).total).toBe(before + 150)
+  })
+
+  it('messages to phones stay small', async () => {
+    const night = await party(40)
+    let max = 0
+    await night.playAll(night.ids, async () => { for (const m of night.seen.splice(0)) if (m.event === 'view') max = Math.max(max, JSON.stringify(m.payload).length) })
+    expect(max).toBeLessThan(24_000)
+  })
+})

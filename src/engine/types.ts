@@ -1,0 +1,202 @@
+import type { Generation } from '@/content/types'
+import type { Look } from '@/ui/critter/looks'
+import type { Rng } from './rng'
+
+export type PlayerId = string
+export type GameId = 'likely' | 'clash' | 'who' | 'act' | 'bluff' | 'doodle'
+/** Games in playing order; they count down 6, 5, 4, 3, 2, 1. */
+export const GAME_ORDER: GameId[] = ['likely', 'clash', 'who', 'act', 'bluff', 'doodle']
+
+export interface Player {
+  id: PlayerId
+  name: string
+  look: Look
+  /** media id of the selfie, or null when they use a character */
+  photo: string | null
+  gen: Generation
+  team: number | null
+  secrets: { q: string; a: string }[]
+  host: boolean
+  bot: boolean
+  removed: boolean
+  joinedAt: number
+  /** last sign of life, server ms */
+  seenAt: number
+  /** the phone told us its screen went dark or the tab was left */
+  hidden: boolean
+}
+
+export interface Team { color: string; ink: string; colorName: string; name: string; mascot: Look }
+
+/**
+ * One screen. All times are server milliseconds.
+ * startsAt: TV and phones show it. opensAt: answers open (the question has been read). endsAt: timer hits zero.
+ * closesAt: last moment an answer is accepted. endsAt null = waits for the host.
+ */
+export interface Phase {
+  id: string
+  n: number
+  /** "likely.vote", "title", "board" … game screens are prefixed with the game id */
+  kind: string
+  startsAt: number
+  opensAt: number
+  endsAt: number | null
+  closesAt: number | null
+  accepting: boolean
+  /** ms after startsAt when phones may show results, so they never spoil the TV */
+  punch: number
+  /** recorded lines the TV plays from startsAt, in order */
+  say: string[]
+  pausedAt: number | null
+  pauseWhy: 'host' | 'tv' | 'midnight' | null
+  /** after a pause: the 3-2-1 runs until this moment */
+  resumeAt: number | null
+  /** the previous screen ended because everyone had answered */
+  allIn: boolean
+}
+
+export interface PhaseSpec {
+  kind: string
+  /** seconds on the timer; null waits for the host */
+  secs: number | null
+  accept?: boolean
+  /** typing or drawing gets a longer grace period */
+  slow?: boolean
+  /** ms the question is shown before answers open; default is worked out from `say` */
+  readMs?: number
+  punch?: number
+  say?: string[]
+}
+
+/** One line in the score book. (key, player) is unique, so nobody can be paid twice for the same thing. */
+export interface Award { game: GameId | 'fix'; key: string; player: PlayerId; points: number; reason: Reason }
+export type Reason =
+  | 'match' | 'crowned' | 'correct' | 'speed' | 'travel' | 'fooled' | 'word' | 'actor' | 'bet' | 'referee'
+  | 'truth' | 'writer' | 'artist' | 'masterpiece' | 'disaster' | 'fix'
+/** The score book added up by game, reason and player. */
+export interface Sum { game: GameId | 'fix'; reason: Reason; player: PlayerId; n: number; points: number }
+
+/** Something a player sent for the current screen. */
+export interface Sub { player: PlayerId; key: string; value: unknown; at: number }
+
+export interface GameResult {
+  game: GameId
+  /** points inside the game, and the 0-1000 night points they became */
+  raw: Record<PlayerId, number>
+  night: Record<PlayerId, number>
+  topPlayers: PlayerId[]
+  teamAvg: number[]
+  topTeams: number[]
+  /** extra trophy text, e.g. the Generation Cup */
+  extra?: { title: string; text: string }
+}
+
+/** lock: the host chose the length, so the app won't change it to fit the clock */
+export interface PlanItem { game: GameId; short: boolean; skip: boolean; done: boolean; lock: boolean }
+
+export interface RoomState {
+  code: string
+  seed: number
+  createdAt: number
+  pin: string
+  hostKey: string
+  rehearsal: boolean
+  phase: Phase
+  plan: PlanItem[]
+  /** index in plan of the game being played, or the last one played; -1 before the first */
+  gi: number
+  /** private data of the running game */
+  game: unknown
+  /** private data of the current in-between screen */
+  frame: unknown
+  teams: Team[]
+  /** content ids already used tonight, by kind */
+  used: Record<string, string[]>
+  /** how often each person has been put in the spotlight */
+  spot: Record<PlayerId, number>
+  /** screens in a row each person has not answered */
+  missed: Record<PlayerId, number>
+  results: GameResult[]
+  /** night points added or taken away by the host */
+  fix: Record<PlayerId, number>
+  breakTaken: boolean
+  midnightAt: number
+  midnight: { mode: 'auto' | 'host'; since: number } | null
+  midnightOff: boolean
+  midnightDone: boolean
+  finishBy: number
+  tvDelay: number
+  /** state to go back to if the host undoes a skip */
+  undo: { until: number; state: string } | null
+}
+
+export interface GameCtx {
+  now: number
+  rng: Rng
+  /** everyone who hasn't been removed */
+  players: Player[]
+  /** connected and answering: the only people who are waited for or picked */
+  present: Player[]
+  /** the part of `present` whose phone is awake right now; choose actors, referees and authors from these */
+  here: Player[]
+  teams: Team[]
+  short: boolean
+  /** rehearsals use different questions, so the host isn't spoiled */
+  rehearsal: boolean
+  /** ids already used tonight for this kind of content */
+  used: (kind: string) => Set<string>
+  spot: Record<PlayerId, number>
+  /** what players sent for the current screen */
+  subs: Sub[]
+  phase: Phase
+}
+
+export interface Step<S> {
+  over?: false
+  s: S
+  phase: PhaseSpec
+  awards?: Award[]
+  /** people who were just put in the spotlight */
+  spot?: PlayerId[]
+  used?: Record<string, string[]>
+}
+export interface Over<S> { over: true; s: S; awards?: Award[]; extra?: { title: string; text: string } }
+
+export type SubmitResult<S> =
+  | { error: string }
+  /** store it. 'first' keeps the first value for this key, 'last' keeps the newest */
+  | { store: { key: string; value: unknown; mode: 'first' | 'last' } }
+  /** change the game itself, seen by everyone at once (referee buttons, "I'm in") */
+  | { state: S; spec?: Partial<Pick<Phase, 'endsAt' | 'closesAt'>>; next?: boolean }
+
+export interface GameModule<S = any> {
+  id: GameId
+  start(c: GameCtx): Step<S>
+  /** the current screen is finished: what comes next, and who earned what */
+  next(c: GameCtx, s: S): Step<S> | Over<S>
+  /** the host skipped before the reveal: move on, nobody scores */
+  skip(c: GameCtx, s: S): Step<S> | Over<S>
+  /** who must answer with key "a" before the screen may end early; [] if nobody */
+  waitFor(c: GameCtx, s: S): PlayerId[]
+  submit(c: GameCtx, s: S, player: Player, key: string, value: unknown): SubmitResult<S>
+  /** what the TV needs to draw the current screen. No secrets the room shouldn't see yet, except answers used at the punchline. */
+  tv(c: GameCtx, s: S): Record<string, unknown>
+  /** what this phone needs. Never anything this person shouldn't know. */
+  phone(c: GameCtx, s: S, me: Player): PhoneScreen
+  /** small updates while a screen is open: teammates' ideas, or the TV's counters */
+  live?(c: GameCtx, s: S, who: Player | 'tv'): Record<string, unknown> | null
+  /** what a pretend player does on this screen; delay as a share of the answering time */
+  bot(c: GameCtx, s: S, me: Player, rng: Rng): { key: string; value: unknown; at: number }[]
+  /** seconds the rest of this game will take, for the finish-time estimate */
+  estimate(n: number, teams: number, short: boolean): number
+}
+
+export interface PhoneScreen {
+  /** which people this phone may need to show: everyone, or just these */
+  people?: 'all' | PlayerId[]
+  /** true when the person should watch the TV; the phone goes dark and quiet */
+  lookUp?: boolean | string
+  [k: string]: unknown
+}
+
+export interface PublicPlayer { id: PlayerId; name: string; look: Look; photo: string | null; gen: Generation; team: number | null }
