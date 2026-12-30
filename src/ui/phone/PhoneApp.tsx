@@ -8,14 +8,14 @@ import { PHONES } from '../games/phones'
 import { ShowProvider, useBeat, useClient, usePhone } from '../live/useShow'
 import { Btn, Face } from '../kit'
 import { Join } from './Join'
-import { enough, HostSheet, Joined, nextLabel, PinSheet } from './Host'
+import { enough, HostSheet, isBusy, Joined, nextLabel, PinSheet } from './Host'
 import { Lobby } from './Lobby'
 import { MidnightPhone } from '../midnight/MidnightPhone'
 import { Break, MyPlace, MyTeam, Ready, Seats, Title, Tutorial, Winners } from './Frames'
 import { useFit } from './fit'
 import { CardButton, FinalePhone, Goodbye } from './Finale'
 import { useLocalSelfie, useSelfieUpload } from './Selfie'
-import { LookUp, useNote, Waiting } from './parts'
+import { LookUp, plain, useNote, Waiting } from './parts'
 import { clearPass, keepAwake, letSleep, loadPass } from './session'
 import { hatOf, num, ordinal, paid, pic, preload, shownAt, yarnOf } from './wool'
 import s from './phone.module.css'
@@ -98,7 +98,7 @@ export function Stage({ children, demo }: { children?: ReactNode; /** picture pa
   const dark = !!v.data.lookUp && !halted && !v.midnight && !(shown && (['winners', 'board'].includes(phase.kind) || (v.data.result && (v.data.result.mood !== 'watch' || paid(v) > 0))))
   // act.ready has its own Start button, locked for a moment
   const waits = phase.endsAt === null && !['lobby', 'after', 'act.ready'].includes(phase.kind)
-  const next = async () => { try { await c.host({ c: halted ? 'resume' : 'next' }) } catch (e) { say((e as Error).message) } }
+  const next = async () => { try { await c.host({ c: halted ? 'resume' : 'next' }) } catch (e) { if (!isBusy(e)) say(plain(e)) } }
   const lobby = phase.kind === 'lobby'
   const hostBar = (
     <div style={{ paddingTop: 10, flex: 'none', display: 'grid', gap: 9 }}>
@@ -132,8 +132,8 @@ function Head({ v, team, shown, onHost }: { v: PhoneView; team?: Team; shown: bo
     <header className={s.head}>
       <Face p={me} size={42} teams={v.teams} ring={team ? undefined : 'cream'} local={local} />
       <div className={s.name}><b>{me.name}</b>{team && <span className={s.team}>{v.host ? `Team ${team.colorName}` : team.name}</span>}</div>
-      {total !== null && <div className={s.score} aria-label={`${total} points${place ? `, ${ordinal(place)} place` : ''}`}>{num(total)}<small>{place ? ordinal(place) : 'points'}</small></div>}
-      {v.sealed && !v.midnight && <div className={s.score} aria-label="Your score is secret until the podium">?<small>secret</small></div>}
+      {phase.practice ? <div className={s.score}><em>Practice</em><small>just for fun</small></div> : total !== null && <div className={s.score} aria-label={`${total} points${place ? `, ${ordinal(place)} place` : ''}`}>{num(total)}<small>{place ? ordinal(place) : 'points'}</small></div>}
+      {v.sealed && !v.midnight && !phase.practice && <div className={s.score} aria-label="Your score is secret until the podium">?<small>secret</small></div>}
       {v.host && <button type="button" className={s.hostBtn} onClick={onHost}>Host</button>}
     </header>
   )

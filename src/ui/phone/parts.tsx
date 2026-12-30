@@ -1,4 +1,5 @@
 'use client'
+import { ApiError } from '../live/client'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { PublicPlayer } from '@/engine/types'
 import { useBeat, useClient, usePhone } from '../live/useShow'
@@ -22,7 +23,8 @@ export function Reacts() {
 /** The mitten that points at the TV. */
 export function Mitten() {
   const { view } = usePhone()
-  const t = view!.me.team === null ? undefined : view!.teams[view!.me.team]
+  // red like the frame until the teams have been called out on the TV
+  const t = view!.me.team === null || ['welcome', 'teams'].includes(view!.phase.kind) ? undefined : view!.teams[view!.me.team]
   return <img className={s.mitten} src={pic(`mitten-${yarnOf(t)}`)} width={105} height={123} alt="" draggable={false} />
 }
 
@@ -67,3 +69,5 @@ export function useNote(): [ReactNode, (t: string) => void] {
 /** Tells people plainly why an answer didn't count. */
 export const whyNot = (r: { result: string; message?: string }) =>
   r.result === 'closed' || r.result === 'moved' ? 'Time was up before that arrived.' : r.result === 'paused' ? 'The show is paused. Try again in a moment.' : r.result === 'lost' ? 'No connection. That answer did not arrive.' : r.message ?? 'That did not work. Try again.'
+/** The server's own sentence, or one about the connection. Never the browser's words. */
+export const plain = (e: unknown) => (e instanceof ApiError && e.status < 500 ? e.message : 'No connection. That did not arrive, try again.')

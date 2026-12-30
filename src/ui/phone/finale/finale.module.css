@@ -27,7 +27,7 @@
 /* ---------- a picture, large, with its buttons ---------- */
 .saved { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; padding: max(16px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); text-align: center; background: #101b40; }
 .saved > img { flex: 0 1 auto; min-height: 0; max-width: 100%; object-fit: contain; align-self: center; border-radius: 10px; box-shadow: 0 0 0 7px var(--paper), 0 14px 24px rgba(0, 0, 0, .5); -webkit-touch-callout: default; }
-.saved > p { flex: none; padding-top: 6px; }
+.saved > p { flex: none; padding-top: 6px; text-wrap: balance; }
 .saved > div, .saved > button { flex: none; }
 
 /* the card on top of the countdown */

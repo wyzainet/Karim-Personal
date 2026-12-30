@@ -72,7 +72,7 @@ export async function cardPicture({ card, me, team, hat, face, critter }: { card
   facts.forEach(([label, value], i) => {
     const bx = 92 + i * 302
     g.shadowBlur = 14; g.shadowOffsetY = 8
-    if (wood) sign(g, wood, bx, top - 26, 292, 172); else { g.fillStyle = '#43240f'; g.fillRect(bx, top, 292, 146) }
+    if (wood) sign(g, wood, bx, top - 26, 292, 222); else { g.fillStyle = '#43240f'; g.fillRect(bx, top, 292, 146) }
     g.shadowColor = 'transparent'
     g.textAlign = 'center'; g.fillStyle = '#ffc24d'; g.font = `${value.length > 6 ? 48 : 58}px ${NUM}`; g.fillText(value, bx + 146, top + 78); g.fillStyle = '#fbe8c6'; g.font = `700 32px ${TXT}`; g.fillText(label, bx + 146, top + 120); g.shadowColor = 'rgba(4,7,24,.5)'
   })

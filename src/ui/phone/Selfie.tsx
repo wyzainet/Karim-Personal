@@ -178,10 +178,10 @@ export function AnimalPicker({ onDone }: { onDone: () => void }) {
   const [size] = useState(() => Math.round(Math.min(140, Math.max(84, window.innerHeight * 0.15))))
   return (
     <>
-      <div style={{ flex: 'none', display: 'grid', placeItems: 'center', paddingBottom: 10 }}><Face p={{ ...view!.me, photo: null, look }} size={size} ring="yellow" /></div>
+      <div style={{ flex: 'none', display: 'grid', placeItems: 'center', gap: 6, paddingBottom: 10 }}><Face p={{ ...view!.me, photo: null, look }} size={size} ring="yellow" /><p>Pick an animal, then a hat.</p></div>
       <div className={`${s.scroll} ${s.stack} ${s.more}`} data-list style={{ flex: 1, minHeight: 0, justifyItems: 'center', alignContent: 'start' }}>
         <div className={f.pick} role="group" aria-label="Animals">{ANIMALS.map(animal => <button key={animal} type="button" aria-label={animal} aria-pressed={animal === look.animal} onClick={() => setLook({ ...look, animal })}><Critter look={{ ...look, animal }} bare size={58} /></button>)}</div>
-        <p>And a party hat</p>
+        <p>And a hat</p>
         <HatPicker look={look} onPick={setLook} />
       </div>
       <div style={{ paddingTop: 12, flex: 'none' }}><Btn kind="main" onClick={() => { pending.forget(); void c.op('profile', { look, photo: null }).catch(() => {}); onDone() }}>That's me</Btn></div>

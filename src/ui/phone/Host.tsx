@@ -4,12 +4,14 @@ import { gameOf, GAME_INFO } from '@/engine/info'
 import type { HostPanel, PhoneView } from '@/engine/show'
 import { useClient, usePeople, usePhone } from '../live/useShow'
 import { Btn, Face } from '../kit'
-import { Sheet, useNote } from './parts'
+import { plain, Sheet, useNote } from './parts'
 import s from './phone.module.css'
 import f from './frames.module.css'
 
 export const nextLabel = (kind: string): string =>
   kind === 'lobby' ? 'Start the show' : kind === 'seats' ? 'Everyone is sitting. Go!' : kind === 'break' ? "Break's over" : 'Next'
+/** A second tap within a moment of the first: nothing to tell. */
+export const isBusy = (e: unknown) => (e as Error).message === 'busy'
 /** The show needs at least three people. (`view.people` only holds who this screen needs; the host's own list has everybody.) */
 export const enough = (v: PhoneView) => (v.host?.crew.length ?? 0) >= 3
 /** For the host before the start: how many are in. */
@@ -40,7 +42,7 @@ export function HostSheet({ onClose, tab: first = 'show' }: { onClose: () => voi
   const h = view!.host as HostPanel
   const { phase } = view!
   const paused = phase.pausedAt !== null
-  const run: Run = async (cmd, done) => { navigator.vibrate?.(12); try { await c.host(cmd); if (done) say(done) } catch (e) { say((e as Error).message) } }
+  const run: Run = async (cmd, done) => { navigator.vibrate?.(12); try { await c.host(cmd); if (done) say(done) } catch (e) { if (!isBusy(e)) say(plain(e)) } }
   const undo = h.undoUntil !== null && h.undoUntil > c.now()
   useEffect(() => { if (!undo) return; const t = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(t) }, [undo])
   return (
@@ -190,7 +192,7 @@ export function PinSheet({ onClose }: { onClose: () => void }) {
   const [err, setErr] = useState<string | null>(null)
   return (
     <Sheet title="I'm a host too" onClose={onClose} tall>
-      <form className={s.stack} style={{ padding: 4 }} onSubmit={async e => { e.preventDefault(); setErr(null); try { await c.op('pin', { pin }); onClose() } catch (x) { setErr((x as Error).message); setPin('') } }}>
+      <form className={s.stack} style={{ padding: 4 }} onSubmit={async e => { e.preventDefault(); setErr(null); try { await c.op('pin', { pin }); onClose() } catch (x) { setErr(plain(x)); setPin('') } }}>
         <label><span className={s.label}>The four numbers on the host's phone</span><input className={`${s.field} ${f.code}`} inputMode="numeric" autoComplete="off" autoFocus maxLength={4} value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, ''))} /></label>
         {err && <div className={s.err} role="alert">{err}</div>}
         <Btn kind="main" type="submit" disabled={pin.length < 4}>Give me the buttons</Btn>

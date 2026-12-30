@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useClient, usePhone } from '../live/useShow'
 import { Btn, Face } from '../kit'
 import { AnimalPicker, HatPicker, Selfie, useLocalSelfie } from './Selfie'
+import { plain } from './parts'
 import { Field } from './Sheet'
 import { hatOf } from './wool'
 import s from './phone.module.css'
@@ -35,7 +36,7 @@ export function Secrets({ onDone }: { onDone: () => void }) {
   const save = async () => {
     if (!enough || busy) return
     setBusy(true); setErr(null)
-    try { await c.op('profile', { secrets: [...done, { q: q.id, a: text }] }); setText(''); setI(0) } catch (e) { setErr((e as Error).message) }
+    try { await c.op('profile', { secrets: [...done, { q: q.id, a: text }] }); setText(''); setI(0) } catch (e) { setErr(plain(e)) }
     setBusy(false)
   }
   return (

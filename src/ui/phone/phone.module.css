@@ -23,6 +23,7 @@
 .name b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .team { display: block; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .score { flex: none; text-align: right; font-family: var(--num); font-size: 1.12rem; line-height: 1.12; white-space: nowrap; color: var(--amber); }
+.score em { display: block; font: 400 1.12rem/1.12 var(--display); }
 .score small { display: block; font-family: var(--body); font-size: 1rem; color: var(--cream); }
 .hostBtn { flex: none; border: 0; border-radius: 13px; min-width: 54px; min-height: 46px; margin: -5px -2px; background: linear-gradient(#ffd680, var(--amber) 45%, #e39b24); color: #3a1a06; font-size: 1rem; padding: 0 10px; box-shadow: 0 3px 0 #8a4a0c; }
 .hostBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a4a0c; }
