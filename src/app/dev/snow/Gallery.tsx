@@ -24,7 +24,7 @@ function fake(q: Q) {
   const order = ps.map((_, i) => i), was = order.slice().sort((a, b) => a + ((a * 7) % 9) - (b + ((b * 7) % 9)))
   const data: Record<string, unknown> = {
     title: { game, info, ready: [], short: false }, tutorial: { game, info, ready: [], short: false }, ready: { game, info, ready: [], short: false },
-    winners: { game, info, result: { topPlayers: ps.filter((p, i) => (q.team ? p.team === 1 : i < Number(q.tops ?? 1))).map(p => p.id), topTeams: q.team ? [1] : [Number(q.best ?? 2) % teams.length], extra: q.extra ? { title: 'Generation Cup', text: 'the Legends' } : undefined }, last: false },
+    winners: { game, info, result: { topPlayers: ps.filter((p, i) => (q.team ? (p.team ?? 9) < Number(q.team) : i < Number(q.tops ?? 1))).map(p => p.id), topTeams: q.team || q.share ? teams.map((_, i) => i).slice(0, Number(q.team ?? q.share)) : [Number(q.best ?? 2) % teams.length], extra: q.extra ? { title: 'Generation Cup', text: 'the Legends' } : undefined }, last: false },
     board: { rows: order.map(i => ({ id: ps[i]!.id, total: total(i), right: 24 - Math.floor(i / 3), place: q.ties && i === 2 ? 2 : i + 1, before: q.first ? i + 1 : was.indexOf(i) + 1, trophies: i < 2 ? 1 : 0, gain: [450, 300, 600, 250, 100, 700, 350, 200][i % 8] })), teamRows: teams.map((_, i) => ({ team: i, total: 17 - i * 2, place: i + 1, trophies: 0, gain: teams.length - i })), next: { game: 'act', ...GAME_INFO.act }, left: 3, lastGame: 'who' },
     break: { until: start + Number(q.left ?? 900) * 1000, next: { game: 'act', ...GAME_INFO.act }, secrets: [{ q: 'What did you believe as a child?', a: 'That the moon was following our car', by: 'p1' }] },
   }[view as 'title'] ?? {}

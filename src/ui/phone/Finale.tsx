@@ -27,7 +27,7 @@ export function FinalePhone() {
   // nothing at all when it isn't about you: an empty list would count as something to show, and the phone would go blank
   return (
     <LookUp text={text} sub={sub}>{mine ? <>
-      {d.award && <><img className={f.won} src={trophy(d.award.award, true)} alt="" width={176} height={237} /><p className={f.amber}>This one is yours!</p><div className={s.big}>{d.award.title}</div><p>{d.award.why}</p></>}
+      {d.award && <><img className={f.won} src={trophy(d.award.award, true)} alt="" width={176} height={237} /><p className={f.amber}>This one is yours!</p><div className={s.big}>{d.award.title}</div><p className={f.why}>{d.award.why}{d.award.quote && <em>{d.award.quote}</em>}</p></>}
       {d.won && <><div className={f.champ}><Face p={view!.me} size={150} teams={view!.teams} crowned mood="love" /></div><div className={s.huge}>You won the night!</div><p>Go on, stand up and take a bow.</p></>}
     </> : undefined}</LookUp>
   )

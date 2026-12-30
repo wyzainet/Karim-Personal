@@ -77,12 +77,12 @@ export function Winners() {
   const { me, teams, sealed } = view!
   const d = useData<{ game?: GameId; info?: Info; result?: { topPlayers: PlayerId[]; topTeams: number[] }; gain: number | null; last?: boolean }>()
   const top = d.result?.topPlayers ?? [], won = top.includes(me.id), names = top.map(id => who(id)?.name).filter((n): n is string => !!n)
-  const act = d.game === 'act', side = d.result?.topTeams[0]
+  const act = d.game === 'act', sides = (d.result?.topTeams ?? []).map(i => teams[i]?.name).filter((n): n is string => !!n)
   return (
     <LookUp text="Who won?" sub="Watch the TV.">
       <div className={f.hatRoom}><Face p={won ? me : who(top[0]) ?? me} size={112} crowned={top.length > 0} teams={teams} /></div>
       <div className={s.big}>{won ? act ? `Your team won ${d.info?.title}!` : top.length > 1 ? `You share the win in ${d.info?.title}!` : `You won ${d.info?.title}!`
-        : act && side !== undefined ? `${teams[side]?.name} won ${d.info?.title}` : names.length ? `${list(names.slice(0, 2), top.length - Math.min(2, names.length))} won ${d.info?.title}` : `Nobody won ${d.info?.title}`}</div>
+        : act && sides.length ? `${list(sides, 0)} won ${d.info?.title}` : names.length ? `${list(names.slice(0, 2), top.length - Math.min(2, names.length))} won ${d.info?.title}` : `Nobody won ${d.info?.title}`}</div>
       <p>{d.gain ? <>You earned <b className={f.num}>{num(d.gain)}</b> points in this game.</> : sealed || d.gain === null ? 'Your score is a secret until the podium.' : 'No points for you this time. The next game is wide open.'}</p>
     </LookUp>
   )

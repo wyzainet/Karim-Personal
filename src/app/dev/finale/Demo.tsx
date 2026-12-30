@@ -29,8 +29,8 @@ function make(q: URLSearchParams, t: number) {
   const punch = s === 'award' ? 3700 : ({ third: 3800, second: 4200, first: 5600 } as Record<string, number>)[s] ?? 0
   const data = {
     open: { trophies: ['cucumber', 'halo', 'fish', 'snail', 'crown', 'melted', 'poker', 'goat'] }, award: { i: 2, n: 8, award: won, line: def.line, trophies: [] },
-    cabinet: { games: GAME_ORDER.slice(0, get('g', 6)).map((game, i) => ({ game, players: game === 'act' ? [] : ps.slice(i, i + 1 + (i % 3)).map(p => p.id), teams: game === 'act' ? [1] : [], ...(game === 'clash' ? { extra: { title: 'Generation Cup', text: 'The Kids' } } : {}) })) },
-    team: { mugs: teams.map((_, i) => ({ team: i, n: [9, 14, 11, 12, 14, 8][i]! - (q.has('tie') || i !== 4 ? 0 : 3) })), top: q.has('tie') && teams.length > 4 ? [1, 4] : [1] },
+    cabinet: { games: GAME_ORDER.slice(0, get('g', 6)).map((game, i) => ({ game, players: game === 'act' ? [] : ps.slice(i, i + 1 + (i % 3)).map(p => p.id), teams: game === 'act' ? teams.map((_, i) => i).slice(get('from', 1), get('from', 1) + get('share', 1)) : [], ...(game === 'clash' ? { extra: { title: 'Generation Cup', text: 'The Kids' } } : {}) })) },
+    team: { mugs: teams.map((_, i) => ({ team: i, n: i < get('share', 0) ? 14 : [9, 14, 11, 12, 14, 8][i]! - (q.has('tie') || i !== 4 ? 0 : 3) })), top: q.has('share') ? teams.map((_, i) => i).slice(0, get('share', 1)) : q.has('tie') && teams.length > 4 ? [1, 4] : [1] },
     third: { third: steps.third, aka: 'The Golden Snail' }, second: { third: steps.third, second: steps.second, aka: 'The Human Encyclopaedia' }, first: { ...steps, points: { first: 4350, second: 4250, third: 3900 }, gap: 'By only 100 points!' }, photo: { photo: null, held: q.has('held') }, after: { photo: null }, break: { until: Date.now() + 9e5 },
   }[s] as object
   const mine = s === 'award' && q.has('won') ? { award: won } : s === 'first' && q.has('won') ? { won: true } : {}

@@ -35,9 +35,9 @@ export function Cabinet() {
             <div className={snow.drop} style={{ ...at(beat(i)), position: 'absolute', left: x + 14, top: y + 30, ['--h' as string]: '1400px' }}><Sprite n="mug_gold" w={200} /><Patch game={g.game} size={110} x={-14} y={196} /></div>
             <Puff at={beat(i) + 440} x={x + 115} y={y + 240} w={200} power={0.5} n={26} />
             <div className={`${snow.pop} ${s.shelf}`} style={{ ...at(beat(i) + 650), left: x + 214, top: y + 20, width: W - 220, height: 216 }}>
-              {teams.length ? teams.slice(0, 2).map(t => <TeamScarf key={t!.name} team={t!} w={360} h={teams.length > 1 ? 78 : 96} />) : won.slice(0, 3).map(p => <Face key={p.id} p={p} size={f} teams={view!.teams} crowned mood="love" big />)}
+              {teams.length ? teams.map(t => <TeamScarf key={t!.name} team={t!} w={teams.length > 3 ? 182 : 360} h={[96, 78, 62][teams.length - 1] ?? 60} />) : won.slice(0, 3).map(p => <Face key={p.id} p={p} size={f} teams={view!.teams} crowned mood="love" big />)}
             </div>
-            <div className={snow.up} style={{ ...at(beat(i) + 900), position: 'absolute', left: x + 40, top: y + 316 }}><Board kind="plank" w={W - 60} h={126} size={46} lines={2} pad={16}>{teams.length ? `Team ${teams.map(t => t!.colorName).join(' and ')}` : names(won, 3)}</Board></div>
+            <div className={snow.up} style={{ ...at(beat(i) + 900), position: 'absolute', left: x + 40, top: y + 316 }}><Board kind="plank" w={W - 60} h={126} size={46} lines={2} pad={16}>{teams.length ? `Team ${teams.map(t => t!.colorName).join(', ').replace(/, ([^,]+)$/, ' and $1')}` : names(won, 3)}</Board></div>
           </div>
         )
       })}
@@ -56,7 +56,7 @@ export function TeamNight() {
   useCues([[0, () => { music('awards'); sound.fx('whoosh') }], ...drops.map((ms, i): [number, () => void] => [ms, () => sound.fx('pop', { pitch: Math.min(24, i) })]), [end - 1500, () => sound.fx('drumroll', { gain: 0.5 })], [end + 700, () => { sound.fx('tada'); sound.fx('slam') }], [end + 1100, () => sound.fx('cheer')], [end + 2200, () => sound.fx('zaghrouta')]], String(most))
   const gap = Math.min(300, 1780 / T), size = Math.min(262, gap - 18), x0 = 960 - (gap * T) / 2, tops = d.top.map(i => ({ i, t: view!.teams[i]! })).filter(x => x.t), mates = view!.people.filter(p => p.team !== null && d.top.includes(p.team)), k = mates.length
   // the winning mug walks to the left, and its team appears next to it
-  const room = 1920 - (90 + tops.length * 330) - 70, per = Math.ceil(k / (k > 10 ? 3 : k > 4 ? 2 : 1)), f = Math.min(k > 4 ? 200 : 240, room / Math.max(1, per) - 14), wide = tops.length > 1 ? 900 : 1500
+  const room = 1920 - (90 + tops.length * 330) - 70, many = tops.length > 3, per = Math.ceil(k / (k > 10 ? 3 : k > 4 ? 2 : 1)), f = Math.min(k > 4 ? 200 : 240, room / Math.max(1, per) - 14), wide = tops.length > 1 ? 900 : 1500
   return (
     <>
       <Backdrop n="chalet" dim={0.3} />
@@ -68,7 +68,7 @@ export function TeamNight() {
       {d.mugs.map((m, i) => {
         const x = x0 + i * gap + (gap - size) / 2, j = tops.findIndex(t => t.i === m.team), best = j >= 0, pile = size * 0.152
         return (
-          <div key={m.team} className={s.mug} data-out={(won && !best) || undefined} data-up={(won && best) || undefined} style={{ left: x, top: 968 - size, ['--to' as string]: `${110 + j * 330 - x}px` }}>
+          <div key={m.team} className={s.mug} data-out={(won && !best) || undefined} data-up={(won && best) || undefined} style={{ left: x, top: 968 - size, ['--to' as string]: `${many ? 0 : 110 + j * 330 - x}px` }}>
             <div className={snow.drop} style={at(350 + i * 90)}><Mug team={view!.teams[m.team]!} n={Math.min(n, m.n)} size={size} /></div>
             {drops.slice(0, m.n).map((ms, q) => <i key={q} className={s.mallow} style={{ ...at(ms - 400), width: pile, height: pile * 0.86, left: size * 0.115 + (q % 4) * pile * 0.93 + (Math.floor(q / 4) % 2) * pile * 0.2, top: size * 0.05 - Math.floor(q / 4) * pile * 0.72, ['--turn' as string]: `${((q * 37) % 17) - 8}deg` }} />)}
           </div>
@@ -76,7 +76,7 @@ export function TeamNight() {
       })}
       {won && tops.map(({ i, t }, j) => <TeamScarf key={i} team={t} w={wide} h={tops.length > 1 ? 130 : 200} x={tops.length > 1 ? 50 + (j % 2) * 920 : 210} y={186 + Math.floor(j / 2) * 140} className={snow.slam} style={at(end + 700 + j * 150)} />)}
       {won && <Puff at={end + 950} x={960} y={400} w={1100} n={70} power={1.2} />}
-      {won && <div className={s.crowd} style={{ right: 70, top: tops.length > 2 ? 520 : 450, width: room, height: 480 }}>{mates.slice(0, 30).map((p, i) => <span key={p.id} className={snow.pop} style={at(end + 1400 + i * 90)}><Face p={p} size={f} teams={view!.teams} mood="love" big={f > 130} /></span>)}</div>}
+      {won && !many && <div className={s.crowd} style={{ right: 70, top: tops.length > 2 ? 520 : 450, width: room, height: 480 }}>{mates.slice(0, 30).map((p, i) => <span key={p.id} className={snow.pop} style={at(end + 1400 + i * 90)}><Face p={p} size={f} teams={view!.teams} mood="love" big={f > 130} /></span>)}</div>}
       </Leave>
     </>
   )

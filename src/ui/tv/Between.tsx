@@ -142,7 +142,10 @@ export function Winners() {
   // Act It Out is won by a team: its scarf is the star, not one of its players
   const whole = game === 'act' && teams.length > 0, n = tops.length, W = n === 1 ? 300 : n <= 3 ? 236 : n <= 5 ? 186 : 0
   useCues([[0, () => { music(null, { fadeMs: 200 }); sound.fx('whoosh') }], [1500 - 910, () => sound.fx('allin')], [1500, () => { sound.fx('slam'); sound.fx('tada'); sound.fx('zaghrouta') }], [1700, () => sound.fx('cheer')], [2600, () => music('board')], ...(whole || !teams.length ? [] : [[4300, () => sound.fx('slam')] as [number, () => void]])])
-  const row = Math.ceil(n / (n > 6 ? 2 : 1)), f = Math.min(n > 6 ? 164 : 230, 1560 / Math.max(1, row) / 1.04)
+  const row = Math.ceil(n / (n > 30 ? 3 : n > 6 ? 2 : 1)), f = Math.min(n > 30 ? 108 : n > 6 ? 164 : 230, 1560 / Math.max(1, row) / 1.04)
+  // every team that shares the win gets its scarf: two next to each other, three in a row, more in two rows
+  const T = teams.length, per = T === 4 ? 2 : Math.min(3, T), sw = [1300, 900, 604][per - 1] ?? 604, two = T > 3, pairs = n > 10 && T > 2, bestH = pairs ? 40 : Math.min(T > 1 ? 86 : 110, Math.floor((n > 10 ? 146 : 334) / Math.max(1, T)) - (T > 1 ? 8 : 0))
+  const spot = (i: number) => { const r = Math.floor(i / per), m = Math.min(per, T - r * per); return { x: 960 - (m * sw + (m - 1) * 28) / 2 + (i % per) * (sw + 28), y: two ? 690 + r * 122 : 740 } }
   return (
     <>
       <Backdrop n="stage" />
@@ -152,10 +155,10 @@ export function Winners() {
       </div>
       {whole ? (
         <>
-          <div className={s.crowd} style={{ top: 190, height: 570, alignContent: 'end', width: row * f * 1.04, left: 960 - (row * f * 1.04) / 2 }}>{tops.map((p, i) => <span key={p.id} className={w.drop} style={{ ...at(1300 + i * 80), margin: `0 ${f * 0.01}px`, paddingTop: f * 0.5, lineHeight: 0 }}><Face p={p} size={f} teams={view!.teams} crowned mood="love" big /></span>)}</div>
-          {teams.map((t, i) => <TeamScarf key={t!.name} team={t!} w={teams.length > 1 ? 900 : 1300} x={teams.length > 1 ? 40 + i * 940 : 310} y={740} className={w.slam} style={at(1500)} />)}
+          <div className={s.crowd} style={{ top: 190, height: two ? 520 : 570, alignContent: 'end', width: row * f * 1.04, left: 960 - (row * f * 1.04) / 2 }}>{tops.map((p, i) => <span key={p.id} className={w.drop} style={{ ...at(1300 + i * 80), margin: `0 ${f * 0.01}px`, paddingTop: f * 0.5, lineHeight: 0 }}><Face p={p} size={f} teams={view!.teams} crowned mood="love" big /></span>)}</div>
+          {teams.map((t, i) => <TeamScarf key={t!.name} team={t!} w={sw} {...(two ? { h: 112 } : {})} {...spot(i)} className={w.slam} style={at(1500)} />)}
           <Puff at={1750} x={960} y={950} power={1.5} w={1200} n={90} />
-          <Board kind="plank" className={w.up} style={at(3200)} x={510} y={946} w={900} h={118} size={50} lines={1}>The trophy goes to the whole team</Board>
+          <Board kind="plank" className={w.up} style={at(3200)} x={510} y={946} w={900} h={118} size={50} lines={1}>{T > 1 ? 'A trophy for each of these teams' : 'The trophy goes to the whole team'}</Board>
         </>
       ) : (
         <>
@@ -166,7 +169,7 @@ export function Winners() {
           </div>
           {n > 14 && <Board kind="tag" className={w.up} style={at(2600)} x={560} y={940} w={400} h={104} size={48}>and {n - 14} more</Board>}
           <Puff at={1500} x={960} y={840} power={1.4} w={300 + n * 160} n={70} />
-          {teams.length > 0 && <div className={w.slideR} style={{ ...at(4100), position: 'absolute', ...(n > 10 ? { left: 1080, top: 920, width: 800, display: 'flex', alignItems: 'center' } : { left: 1452, top: 640, width: 440 }) }}><Board kind="tag" w={330} h={96} size={50} style={{ margin: n > 10 ? 0 : '0 0 -6px 55px' }}>{teams.length > 1 && n <= 10 ? 'Best teams' : 'Best team'}</Board>{teams.slice(0, n > 10 ? 1 : 3).map(t => <TeamScarf key={t!.name} team={t!} w={440} h={teams.length > 1 ? 86 : 110} style={{ marginTop: 10 }} />)}</div>}
+          {teams.length > 0 && <div className={w.slideR} style={{ ...at(4100), position: 'absolute', ...(n > 10 ? { left: 1080, top: 904, width: 800, height: 150, display: 'flex', alignItems: 'center' } : { left: 1452, top: 640, width: 440 }) }}><Board kind="tag" w={330} h={96} size={50} style={{ margin: n > 10 ? 0 : '0 0 -6px 55px' }}>{T > 1 ? 'Best teams' : 'Best team'}</Board><div style={pairs ? { display: 'flex', flexWrap: 'wrap', gap: '0 6px', width: 470 } : undefined}>{teams.map(t => <TeamScarf key={t!.name} team={t!} w={pairs ? 230 : 440} h={bestH} style={{ marginTop: T > 1 ? 8 : 10 }} />)}</div></div>}
           {result.extra && <div className={w.slideL} style={{ ...at(5000), position: 'absolute', left: 28, top: n > 10 ? 890 : 620 }}><Board kind="plank" w={440} h={n > 10 ? 180 : 250} size={54}><span className={s.note}>{result.extra.title}</span>{result.extra.text}</Board></div>}
         </>
       )}
