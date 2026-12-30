@@ -9,9 +9,9 @@ export const voiceMs = (ids: string[] = []) => ids.reduce((a, id) => a + (VOICE_
 /** How long a line stays up before answers open when there is no recording. */
 export const readFor = (text: string) => Math.min(6000, 1400 + 170 * text.trim().split(/\s+/).length)
 
-export function makePhase(state: Pick<RoomState, 'phase' | 'seed'> | null, spec: PhaseSpec, now: number, allIn = false): Phase {
+export function makePhase(state: Pick<RoomState, 'phase' | 'tvDelay'> | null, spec: PhaseSpec, now: number, allIn = false): Phase {
   const n = (state?.phase.n ?? 0) + 1
-  const startsAt = now + (allIn ? LEAD + 700 : LEAD)
+  const startsAt = now + (allIn ? LEAD + 700 : LEAD) + (state?.tvDelay ?? 0)
   const voice = voiceMs(spec.say)
   const opensAt = spec.accept ? startsAt + Math.max(spec.readMs ?? 0, voice) : startsAt
   const endsAt = spec.secs === null ? null : spec.accept ? opensAt + spec.secs * 1000 : startsAt + Math.max(spec.secs * 1000, voice + 400)
@@ -40,3 +40,10 @@ export function resume(p: Phase, now: number, countIn = 3000): Phase {
 /** ms since the screen began, frozen while paused and during the 3-2-1. */
 export const sceneMs = (p: Phase, now: number) =>
   (p.pausedAt !== null ? p.pausedAt : p.resumeAt !== null && now < p.resumeAt ? p.resumeAt : now) - p.startsAt
+
+/** When each of the three tutorial steps starts, and when the last one ends (ms from the screen's start). */
+export function tutorialBeats(game: string): [number, number, number, number] {
+  const step = (k: number) => Math.max(VOICE_MS[`how-${game}-${k}`] ? VOICE_MS[`how-${game}-${k}`]! + GAP : 6500, 4500)
+  const a = step(1), b = step(2), c = step(3)
+  return [0, a, a + b, a + b + c]
+}

@@ -3,7 +3,7 @@ import { Oops, type Service } from '@/server/service'
 
 export const maxDuration = 20
 
-const OPS = ['create', 'join', 'reclaim', 'check', 'advance', 'send', 'react', 'profile', 'pin', 'host', 'bots'] as const
+const OPS = ['create', 'join', 'reclaim', 'check', 'advance', 'send', 'react', 'profile', 'secrets', 'pin', 'host', 'bots'] as const
 type Op = (typeof OPS)[number]
 
 /** Every action goes through one address, so one warm function serves the whole night. */

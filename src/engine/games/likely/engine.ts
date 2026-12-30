@@ -10,20 +10,23 @@ export interface LikelyState {
   step: 'vote' | 'reveal' | 'speech'
   /** after the vote: every counted person, most votes first */
   tally: { id: PlayerId; votes: number }[]
+  /** first, second and third place. A place needs at least two votes; ties share it */
+  places: { votes: number; ids: PlayerId[]; pays: number }[]
   crowned: PlayerId[]
   points: Record<PlayerId, number>
   speech: 'defend' | 'guilty' | 'recount' | null
 }
 
 const ROUNDS = 8
-const ROUNDS_SHORT = 5
+const ROUNDS_SHORT = 4
+const PAYS = [100, 60, 30]
 const prompt = (s: LikelyState) => LIKELY.find(p => p.id === s.prompts[s.i])!
 const voteSecs = (n: number) => (n <= 24 ? 20 : n <= 40 ? 25 : 30)
 const REVEAL_SECS = 9
 const SPEECH_SECS = 9
 
 function vote(c: GameCtx, s: LikelyState): Step<LikelyState> {
-  const st: LikelyState = { ...s, step: 'vote', tally: [], crowned: [], points: {}, speech: null }
+  const st: LikelyState = { ...s, step: 'vote', tally: [], places: [], crowned: [], points: {}, speech: null }
   return { s: st, phase: { kind: 'likely.vote', secs: voteSecs(c.present.length), accept: true, readMs: readFor(prompt(st).text), say: [`likely-${st.prompts[st.i]}`] }, used: { likely: [st.prompts[st.i]!] } }
 }
 
@@ -31,7 +34,7 @@ export const likely: GameModule<LikelyState> = {
   id: 'likely',
   start(c) {
     const n = c.short ? ROUNDS_SHORT : ROUNDS
-    return vote(c, { i: 0, prompts: deal(c, 'likely', LIKELY, n).map(p => p.id), step: 'vote', tally: [], crowned: [], points: {}, speech: null })
+    return vote(c, { i: 0, prompts: deal(c, 'likely', LIKELY, n).map(p => p.id), step: 'vote', tally: [], places: [], crowned: [], points: {}, speech: null })
   },
   next(c, s) {
     if (s.step === 'vote') {
@@ -40,17 +43,19 @@ export const likely: GameModule<LikelyState> = {
       for (const v of votes) count.set(v.value as string, (count.get(v.value as string) ?? 0) + 1)
       const tally = [...count].map(([id, v]) => ({ id, votes: v })).sort((a, b) => b.votes - a.votes)
       if (!tally.length) return this.skip(c, s)
-      const crowned = tally.filter(t => t.votes === tally[0]!.votes).map(t => t.id)
+      const places = [...new Set(tally.map(t => t.votes))].filter(v => v >= 2).slice(0, 3).map((v, i) => ({ votes: v, ids: tally.filter(t => t.votes === v).map(t => t.id), pays: PAYS[i]! }))
+      const crowned = places[0]?.ids ?? []
       const awards: Award[] = []
       const key = `likely:${s.prompts[s.i]}`
-      for (const v of votes) if (crowned.includes(v.value as string)) awards.push({ game: 'likely', key: `${key}:match`, player: v.player, points: 100, reason: 'match' })
-      for (const id of crowned) awards.push({ game: 'likely', key: `${key}:crown`, player: id, points: 50, reason: 'crowned' })
+      for (const v of votes) { const at = places.findIndex(p => p.ids.includes(v.value as string)); if (at >= 0) awards.push({ game: 'likely', key: `${key}:match`, player: v.player, points: PAYS[at]!, reason: at === 0 ? 'match' : 'near' }) }
+      // worth no points, but counted for the awards at the end
+      for (const id of crowned) awards.push({ game: 'likely', key: `${key}:crown`, player: id, points: 0, reason: 'crowned' })
       const points: Record<PlayerId, number> = {}
       for (const a of awards) points[a.player] = (points[a.player] ?? 0) + a.points
-      return { s: { ...s, step: 'reveal', tally, crowned, points }, phase: { kind: 'likely.reveal', secs: REVEAL_SECS, punch: 4450 }, awards, spot: crowned.slice(0, 3) }
+      return { s: { ...s, step: 'reveal', tally, places, crowned, points }, phase: { kind: 'likely.reveal', secs: crowned.length ? REVEAL_SECS : 5, punch: crowned.length ? 4450 : 900 }, awards, spot: crowned.slice(0, 3) }
     }
     // a crown shared by many people has no single speech
-    if (s.step === 'reveal' && s.crowned.length <= 3) {
+    if (s.step === 'reveal' && s.crowned.length && s.crowned.length <= 3) {
       return { s: { ...s, step: 'speech' }, phase: { kind: 'likely.speech', secs: SPEECH_SECS, say: [`likely-speech-${1 + (s.i % 4)}`] } }
     }
     return this.skip(c, s)
@@ -74,7 +79,7 @@ export const likely: GameModule<LikelyState> = {
     const p = prompt(s)
     const base = { i: s.i, n: s.prompts.length, text: p.text, step: s.step }
     if (s.step === 'vote') return base
-    return { ...base, crown: p.crown, tally: s.tally.slice(0, 8), crowned: s.crowned, voters: Object.values(s.points).filter(v => v >= 100).length, speech: s.speech }
+    return { ...base, crown: p.crown, places: s.places, crowned: s.crowned, speech: s.speech }
   },
   phone(c, s, me) {
     const p = prompt(s)

@@ -124,7 +124,10 @@ describe('things that go wrong at parties', () => {
     const night = await toVote()
     const l = await night.state()
     night.t = l.state.midnightAt - 80_000
-    // the show is still on the same question because we froze it there
+    await night.svc.check({ pass: night.tv, v: 0 })
+    // still some time: let the question finish first
+    expect((await night.state()).state.midnight).toBe(null)
+    night.t = l.state.midnightAt - 39_000
     await night.svc.check({ pass: night.tv, v: 0 })
     const m = await night.state()
     expect(m.state.midnight?.mode).toBe('auto')
@@ -136,6 +139,37 @@ describe('things that go wrong at parties', () => {
     expect(back.state.midnightDone).toBe(true)
     await night.svc.check({ pass: night.tv, v: 0 })
     expect((await night.state()).state.midnight).toBe(null)
+  })
+
+  it('close to midnight, the countdown starts at the next change of screen', async () => {
+    const night = await toVote()
+    const l = await night.state()
+    night.t = l.state.midnightAt - 85_000
+    await night.keepAlive()
+    await night.svc.advance({ pass: night.tv, phaseId: l.state.phase.id })
+    const m = await night.state()
+    expect(m.state.midnight?.mode).toBe('auto')
+    expect(m.state.phase.n).toBe(l.state.phase.n + 1)
+    expect(m.state.phase.pauseWhy).toBe('midnight')
+  })
+
+  it('hides every total from the end of the last game until the podium', async () => {
+    const night = await party(9)
+    const totals: Record<string, (number | null)[]> = {}
+    await night.playAll(night.ids, async kind => { (totals[kind] ??= []).push(((await night.svc.hello(night.pass[night.ids[1]!]!)).view as PhoneView).total) })
+    const lastWinners = totals.winners!.at(-1)
+    expect(lastWinners).toBe(null)
+    for (const k in totals) if (k.startsWith('finale.')) expect(totals[k]!.every(t => t === null)).toBe(true)
+    expect(totals.after![0]).toBeGreaterThanOrEqual(0)
+  })
+
+  it('a latecomer never lowers the team average', async () => {
+    const { gameResult } = await import('@/engine/score')
+    const p = (id: string, team: number) => ({ id, team, removed: false }) as any
+    const sums = [['a', 800], ['b', 800], ['c', 1000], ['late', 100]].map(([player, points]) => ({ game: 'clash', reason: 'correct', player, points, n: 1 })) as any
+    const r = gameResult('clash', sums, [p('a', 0), p('b', 0), p('late', 0), p('c', 1)], 2, { n: 8, by: { a: 8, b: 8, c: 8, late: 1 } })
+    expect(r.teamAvg[0]).toBe(Math.round(1700 / 2.125))
+    expect(r.teamPts).toEqual([1, 2])
   })
 
   it('someone joining mid-game gets the smallest team and plays the next question', async () => {

@@ -1,6 +1,6 @@
 import { GAME_INFO, GAMES } from './registry'
 import { finale } from './finale'
-import { makePhase, pause, resume } from './phase'
+import { makePhase, pause, resume, tutorialBeats } from './phase'
 import { makeRng } from './rng'
 import { gameResult, recompute, standings, teamStandings } from './score'
 import { dealTeams, smallestTeam, teamCount, TEAMS } from './teams'
@@ -23,7 +23,7 @@ export function createRoom(o: { code: string; seed: number; now: number; pin: st
   const base = {
     code: o.code, seed: o.seed, createdAt: o.now, pin: o.pin, hostKey: o.hostKey, rehearsal: !!o.rehearsal,
     plan: GAME_ORDER.filter(g => GAMES[g]).map(game => ({ game, short: false, skip: false, done: false, lock: false })),
-    gi: -1, game: null, frame: null, teams: [], used: {}, spot: {}, missed: {}, results: [], fix: {}, breakTaken: false,
+    gi: -1, game: null, frame: null, teams: [], used: {}, spot: {}, attend: {}, missed: {}, results: [], fix: {}, breakTaken: false,
     midnightAt: o.midnightAt, midnight: null, midnightOff: false, midnightDone: false, finishBy: o.finishBy, tvDelay: 0, undo: null,
   }
   return { ...base, phase: makePhase(null, { kind: 'lobby', secs: null }, o.now) }
@@ -113,7 +113,7 @@ function applyStep(e: Env, r: Step<unknown> | Over<unknown>, allIn: boolean): Ch
     if (s.phase.kind.startsWith('finale.')) return { state: go(s, { kind: 'after', secs: null, say: ['after'] }, e.now, { game: null }), awards }
     const g = currentGame(s)!
     const sums = addSums(e.sums, awards)
-    const res = gameResult(g, sums, active(e.players), s.teams.length, r.extra)
+    const res = gameResult(g, sums, active(e.players), s.teams.length, s.attend[g], r.extra)
     const results = [...recompute(s, sums, active(e.players)).filter(x => x.game !== g), res]
     const plan = s.plan.map((p, i) => (i === s.gi ? { ...p, done: true } : p))
     return { state: go(s, { kind: 'winners', secs: 9, say: [`won-${1 + (results.length % 3)}`] }, e.now, { results, plan, game: null }, allIn), awards }
@@ -122,19 +122,34 @@ function applyStep(e: Env, r: Step<unknown> | Over<unknown>, allIn: boolean): Ch
   for (const id of r.spot ?? []) spot[id] = (spot[id] ?? 0) + 1
   const used = { ...s.used }
   for (const k in r.used ?? {}) used[k] = [...(used[k] ?? []), ...r.used![k]!]
-  return { state: go(s, r.phase, e.now, { game: r.s, spot, used }, allIn), awards }
+  const g = moduleOf(s)?.id ?? currentGame(s)
+  const attend = { ...s.attend }
+  if (g && !s.phase.kind.startsWith('finale.') && (r.counts ?? !!r.phase.accept)) {
+    const a = attend[g] ?? { n: 0, by: {} }, by = { ...a.by }
+    // nobody is counted as gone during Act It Out, where a sleeping phone is normal
+    for (const p of active(e.players)) if (g === 'act' || !isGone(p, e.now)) by[p.id] = (by[p.id] ?? 0) + 1
+    attend[g] = { n: a.n + 1, by }
+  }
+  return { state: go(s, r.phase, e.now, { game: r.s, spot, used, attend }, allIn), awards }
 }
 
 function countMissed(e: Env): Record<PlayerId, number> {
   if (!e.state.phase.accepting || !moduleOf(e.state)) return e.state.missed
   const got = new Set(e.subs.map(s => s.player))
   const out = { ...e.state.missed }
-  for (const id of waitingFor(e)) if (!got.has(id)) out[id] = (out[id] ?? 0) + 1
+  // a screen that ended early never counts against anyone
+  if (e.now >= (e.state.phase.endsAt ?? 0)) for (const id of waitingFor(e)) if (!got.has(id)) out[id] = (out[id] ?? 0) + 1
   for (const id of got) out[id] = 0
   return out
 }
 
-export function advance(e0: Env): Change {
+/** The next screen. From 90 seconds before midnight, the countdown takes over at the first change of screen. */
+export function advance(e: Env): Change {
+  const c = step(e)
+  return midnightDue(c.state, e.now, 90_000) ? { ...c, state: midnightStart(c.state, e.now) } : c
+}
+
+function step(e0: Env): Change {
   const allIn = allAnswered(e0)
   const e: Env = { ...e0, state: { ...e0.state, missed: countMissed(e0) } }
   const s = e.state
@@ -152,13 +167,15 @@ export function advance(e0: Env): Change {
     case 'seats': case 'break': return { state: toTitle(s, e.now) ?? startFinale(e), awards: [] }
     case 'title': {
       const g = currentGame(s)!
-      return { state: go(s, { kind: 'tutorial', secs: 26, accept: true, say: [`how-${g}`], readMs: 0 }, e.now), awards: [] }
+      return { state: go(s, { kind: 'tutorial', secs: tutorialBeats(g)[3] / 1000 + 2.5, accept: true, readMs: 0 }, e.now), awards: [] }
     }
     case 'tutorial': {
       const g = GAMES[currentGame(s)!]!
       return applyStep(e, g.start(ctx(e)), allIn)
     }
-    case 'winners': return { state: go(fitClock(s, active(e.players).length, e.now), { kind: 'board', secs: 45, say: [`board-${1 + (s.results.length % 4)}`] }, e.now), awards: [] }
+    // the board after the last game would give the podium away
+    case 'winners': if (nextIndex(s) < 0) return { state: startFinale(e), awards: [] }
+      return { state: go(fitClock(s, active(e.players).length, e.now), { kind: 'board', secs: 24, say: [`board-${1 + (s.results.length % 4)}`] }, e.now), awards: [] }
     case 'board': {
       const more = nextIndex(s) >= 0
       if (more && !s.breakTaken && currentGame(s) === 'who') return { state: go(s, { kind: 'break', secs: null, say: ['break'] }, e.now, { breakTaken: true, frame: { until: e.now + 15 * 60_000 } }), awards: [] }
@@ -255,8 +272,8 @@ export function host(e: Env, cmd: HostCmd): Change | { error: string } {
   }
 }
 
-/** The countdown takes over by itself 90 seconds before midnight, whatever is on. */
-export const midnightDue = (s: RoomState, now: number) => !s.midnight && !s.midnightOff && !s.midnightDone && now >= s.midnightAt - 90_000 && now < s.midnightAt + 30 * 60_000 && s.phase.kind !== 'lobby'
+/** The countdown takes over by itself: between two screens from 90 seconds before midnight, and 40 seconds before it whatever is on. Never in a rehearsal. */
+export const midnightDue = (s: RoomState, now: number, before = 40_000) => !s.rehearsal && !s.midnight && !s.midnightOff && !s.midnightDone && now >= s.midnightAt - before && now < s.midnightAt + 30 * 60_000 && s.phase.kind !== 'lobby'
 export const midnightStart = (s: RoomState, now: number): RoomState => ({ ...s, midnight: { mode: 'auto', since: now }, phase: pause(s.phase, now, 'midnight') })
 
 export const lateTeam = (e: Env) => (e.state.teams.length ? smallestTeam(e.players, e.state.teams.length) : null)
@@ -280,7 +297,9 @@ function frameData(e: Env): Record<string, unknown> {
   const game = currentGame(s)
   switch (s.phase.kind) {
     case 'title': case 'tutorial': return { game, info: game && GAME_INFO[game], ready: e.subs.filter(x => x.key === 'a').map(x => x.player), short: s.plan[s.gi]?.short }
-    case 'winners': return { game, info: game && GAME_INFO[game], result: s.results.at(-1) }
+    // the board after the last game would give the podium away
+    case 'winners': if (nextIndex(s) < 0) return { state: startFinale(e), awards: [] }
+      return { game, info: game && GAME_INFO[game], result: s.results.at(-1) }
     case 'board': {
       const nx = s.plan[nextIndex(s)]?.game ?? null
       return { rows: boardRows(s, e.players), teamRows: teamStandings(s.results, s.teams.length), lastGame: s.results.at(-1)?.game, next: nx && GAME_INFO[nx], final: !nx }
@@ -299,18 +318,21 @@ export function levelOf(s: RoomState): number {
   return g ? GAME_INFO[g].number : 6
 }
 
+/** From the end of the last game until the winner stands on the podium, nobody sees totals or places. */
+export const sealed = (s: RoomState) => s.phase.kind !== 'after' && (s.phase.kind.startsWith('finale.') || (s.gi >= 0 && nextIndex(s) < 0 && !!s.plan[s.gi]?.done))
+
 export interface TvView {
   who: 'tv'; code: string; phase: Phase; level: number; data: Record<string, unknown>; people: PublicPlayer[]; teams: RoomState['teams']
   rehearsal: boolean; tvDelay: number; midnight: RoomState['midnight']; midnightAt: number; answered: PlayerId[]; waiting: number; hostJoined: boolean; hostKey: string | null
 }
 export interface HostPanel {
   pin: string; plan: RoomState['plan']; eta: number; finishBy: number; undoUntil: number | null; canSkip: boolean; midnightOff: boolean; midnight: boolean; midnightAt: number; tvDelay: number
-  crew: { id: PlayerId; state: 'here' | 'asleep' | 'gone'; away: boolean; host: boolean; bot: boolean }[]
+  crew: { id: PlayerId; name: string; team: number | null; state: 'here' | 'asleep' | 'gone'; away: boolean; host: boolean; bot: boolean }[]
 }
 export interface PhoneView {
   who: 'phone'; code: string; phase: Phase; level: number; data: PhoneScreen; people: PublicPlayer[]; teams: RoomState['teams']
   me: PublicPlayer & { host: boolean; secrets: { q: string; a: string }[] }; tvDelay: number; midnight: RoomState['midnight']; midnightAt: number
-  mine: Record<string, unknown>; total: number | null; place: number | null; host: HostPanel | null; rehearsal: boolean
+  mine: Record<string, unknown>; total: number | null; place: number | null; sealed: boolean; away: boolean; host: HostPanel | null; rehearsal: boolean
 }
 
 export function tvView(e: Env): TvView {
@@ -337,16 +359,16 @@ export function phoneView(e: Env, me: Player): PhoneView {
       : s.phase.kind === 'board' ? { ...f, rows: (f.rows as BoardRow[]).filter((r, i) => i < 5 || r.id === me.id), people: (f.rows as BoardRow[]).slice(0, 5).map(r => r.id) }
       : s.phase.kind === 'tutorial' ? { ...f, ready: undefined, people: [] } : s.phase.kind === 'seats' ? { people: 'all' } : { ...f, people: [] }
   }
-  const board = s.results.length ? boardRows(s, e.players).find(r => r.id === me.id) : undefined
+  const board = s.results.length && !sealed(s) ? boardRows(s, e.players).find(r => r.id === me.id) : undefined
   const ids = data.people === 'all' ? null : new Set([...(data.people ?? []), me.id])
   return {
     who: 'phone', code: s.code, phase: s.phase, level: levelOf(s), data: { ...data, people: undefined }, people: active(e.players).filter(p => !ids || ids.has(p.id)).map(pub), teams: s.teams,
     me: { ...pub(me), host: me.host, secrets: s.phase.kind === 'lobby' ? me.secrets : [] }, tvDelay: s.tvDelay, midnight: s.midnight, midnightAt: s.midnightAt,
     mine: Object.fromEntries(e.subs.filter(x => x.player === me.id).map(x => [x.key, x.value])),
-    total: board?.total ?? null, place: board?.place ?? null, rehearsal: s.rehearsal,
+    total: board?.total ?? null, place: board?.place ?? null, sealed: sealed(s), away: (s.missed[me.id] ?? 0) >= 2, rehearsal: s.rehearsal,
     host: me.host ? {
       pin: s.pin, plan: s.plan, eta: etaMs(s, active(e.players).length, e.now), finishBy: s.finishBy, undoUntil: s.undo?.until ?? null, canSkip: !!m, midnightOff: s.midnightOff, midnight: !!s.midnight, midnightAt: s.midnightAt, tvDelay: s.tvDelay,
-      crew: active(e.players).map(p => ({ id: p.id, state: isGone(p, e.now) ? 'gone' : isHere(p, e.now) ? 'here' : 'asleep', away: (s.missed[p.id] ?? 0) >= 2, host: p.host, bot: p.bot })),
+      crew: active(e.players).map(p => ({ id: p.id, name: p.name, team: p.team, state: isGone(p, e.now) ? 'gone' : isHere(p, e.now) ? 'here' : 'asleep', away: (s.missed[p.id] ?? 0) >= 2, host: p.host, bot: p.bot })),
     } : null,
   }
 }

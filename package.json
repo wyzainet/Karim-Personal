@@ -16,7 +16,7 @@
   "dependencies": {
     "@fontsource-variable/onest": "^6.0.1",
     "@fontsource/bagel-fat-one": "^6.0.1",
-    "@supabase/supabase-js": "^2.121.0",
+    "@supabase/realtime-js": "^2.121.0",
     "motion": "^15.0.4",
     "next": "^16.5.3",
     "qrcode": "^1.5.4",

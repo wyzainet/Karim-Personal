@@ -169,11 +169,14 @@ export class Service {
     return l
   }
 
-  async check(b: { pass: string; v: number; hidden?: boolean }): Promise<Reply> {
+  async check(b: { pass: string; v: number; hidden?: boolean; touch?: boolean }): Promise<Reply> {
     const { code, who } = this.who(b.pass)
     const s = await this.store.seen(code, who, !!b.hidden)
     if (!s) throw new Oops('That show has ended.', 404)
-    if (who !== 'tv' && s.v === b.v) return { now: s.now, v: s.v, build: this.build }
+    if (b.touch && who !== 'tv') for (let i = 0; i < 3; i++) {
+      const l = await this.need(code)
+      if ((l.state.missed[who] ?? 0) < 2 || await this.save(l, { state: { ...l.state, missed: { ...l.state.missed, [who]: 0 } }, awards: [] })) break
+    } else if (who !== 'tv' && s.v === b.v) return { now: s.now, v: s.v, build: this.build }
     let l = await this.wake(await this.need(code), who)
     if (who === 'tv' && allAnswered(this.env(l))) l = (await this.moveOn(code, l.state.phase.id, advance)) ?? (await this.need(code))
     return { now: l.now, v: l.v, ...(l.v !== b.v || who === 'tv' ? { view: this.viewFor(l, who) } : {}), live: this.liveFor(l, who), build: this.build }
@@ -273,6 +276,15 @@ export class Service {
     if ((await this.store.patchPlayer(code, who, patch)) === 'name') throw new Oops('Someone already has that name.', 409)
     const l = await this.refresh(code)
     return { now: l.now, v: l.v, view: this.viewFor(l, who) }
+  }
+
+  /** The secret questions in this person's own order, so a room of people answers different ones. At most one that isn't a joke. */
+  async secrets(b: { pass: string }) {
+    const { code, who } = this.who(b.pass)
+    const l = await this.need(code)
+    const mixed = makeRng(l.state.seed, 'secrets', who).shuffle(SECRETS)
+    const warm = mixed.find(q => q.warm)
+    return { now: l.now, questions: [...mixed.filter(q => !q.warm), ...(warm ? [warm] : [])].map(q => ({ id: q.id, ask: q.ask, example: q.example })) }
   }
 
   async photo(pass: unknown, small: string, large: string): Promise<Reply> {

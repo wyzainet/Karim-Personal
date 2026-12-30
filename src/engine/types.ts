@@ -71,7 +71,7 @@ export interface PhaseSpec {
 /** One line in the score book. (key, player) is unique, so nobody can be paid twice for the same thing. */
 export interface Award { game: GameId | 'fix'; key: string; player: PlayerId; points: number; reason: Reason }
 export type Reason =
-  | 'match' | 'crowned' | 'correct' | 'speed' | 'travel' | 'fooled' | 'word' | 'actor' | 'bet' | 'referee'
+  | 'match' | 'near' | 'crowned' | 'correct' | 'speed' | 'travel' | 'fooled' | 'word' | 'actor' | 'bet' | 'referee'
   | 'truth' | 'writer' | 'artist' | 'masterpiece' | 'disaster' | 'fix'
 /** The score book added up by game, reason and player. */
 export interface Sum { game: GameId | 'fix'; reason: Reason; player: PlayerId; n: number; points: number }
@@ -86,6 +86,8 @@ export interface GameResult {
   night: Record<PlayerId, number>
   topPlayers: PlayerId[]
   teamAvg: number[]
+  /** place points: with six teams the best average earns 6, the next 5 … */
+  teamPts: number[]
   topTeams: number[]
   /** extra trophy text, e.g. the Generation Cup */
   extra?: { title: string; text: string }
@@ -114,6 +116,8 @@ export interface RoomState {
   used: Record<string, string[]>
   /** how often each person has been put in the spotlight */
   spot: Record<PlayerId, number>
+  /** per game: questions asked so far, and how many each person was here for */
+  attend: Partial<Record<GameId, { n: number; by: Record<PlayerId, number> }>>
   /** screens in a row each person has not answered */
   missed: Record<PlayerId, number>
   results: GameResult[]
@@ -155,6 +159,8 @@ export interface Step<S> {
   over?: false
   s: S
   phase: PhaseSpec
+  /** this screen opens a new question or turn, for team averages; by default every screen that takes answers does */
+  counts?: boolean
   awards?: Award[]
   /** people who were just put in the spotlight */
   spot?: PlayerId[]

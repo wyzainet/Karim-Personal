@@ -172,7 +172,7 @@ function Mouth({ mood, y }: { mood: Mood; y: number }) {
   return <path d={`M50 ${y} Q55 ${y + 7} 60 ${y + 1} Q65 ${y + 7} 70 ${y}`} fill="none" {...S} strokeWidth={3.6} />
 }
 
-function HatArt({ hat, c }: { hat: Hat; c: string }) {
+export function HatArt({ hat, c }: { hat: Hat; c: string }) {
   const alt = c === '#FFFFFF' ? '#F04A3A' : '#FFFFFF'
   switch (hat) {
     case 'cone': return <g transform="rotate(-9 60 34)"><path d="M43 37 L60 1 L77 37 Q60 44 43 37 Z" fill={c} {...S} /><path d="M49 25 L64 9 M46 34 L71 24" stroke={alt} strokeWidth="4" strokeLinecap="round" /><circle cx="60" cy="1" r="6" fill={alt} {...S} strokeWidth={3} /></g>
@@ -186,7 +186,7 @@ function HatArt({ hat, c }: { hat: Hat; c: string }) {
   }
 }
 
-const CROWN = <g><path d="M32 38 L27 9 L45 22 L60 3 L75 22 L93 9 L88 38 Q60 46 32 38 Z" fill="#FFCB3D" {...S} /><circle cx="60" cy="27" r="4.6" fill="#F04A3A" /><circle cx="42" cy="31" r="3.6" fill="#4FB3EA" /><circle cx="78" cy="31" r="3.6" fill="#4FB3EA" /></g>
+export const CROWN = <g><path d="M32 38 L27 9 L45 22 L60 3 L75 22 L93 9 L88 38 Q60 46 32 38 Z" fill="#FFCB3D" {...S} /><circle cx="60" cy="27" r="4.6" fill="#F04A3A" /><circle cx="42" cy="31" r="3.6" fill="#4FB3EA" /><circle cx="78" cy="31" r="3.6" fill="#4FB3EA" /></g>
 
 export interface CritterProps {
   look: Look
