@@ -160,7 +160,20 @@ describe('things that go wrong at parties', () => {
     const lastWinners = totals.winners!.at(-1)
     expect(lastWinners).toBe(null)
     for (const k in totals) if (k.startsWith('finale.')) expect(totals[k]!.every(t => t === null)).toBe(true)
-    expect(totals.after![0]).toBeGreaterThanOrEqual(0)
+    expect(totals.after?.[0] ?? -1).toBeGreaterThanOrEqual(0)
+  })
+
+  it('the trophy screen after every game, the last one included, sends its winners and nothing else', async () => {
+    const night = await party(9)
+    const seen: any[] = []
+    await night.playAll(night.ids, async kind => { if (kind === 'winners') seen.push((await night.svc.hello(night.tv)).view.data) })
+    expect(seen.length).toBeGreaterThan(0)
+    for (const d of seen) {
+      expect(Object.keys(d).sort()).toEqual(['game', 'info', 'last', 'result'])
+      expect(Object.keys(d.result).sort().filter(k => k !== 'extra')).toEqual(['topPlayers', 'topTeams'])
+      expect(d.result.topPlayers.length).toBeGreaterThan(0)
+    }
+    expect(seen.at(-1).last).toBe(true)
   })
 
   it('a latecomer never lowers the team average', async () => {

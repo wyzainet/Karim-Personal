@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useClient, usePhone } from '../live/useShow'
 import { Btn, Face } from '../kit'
 import { AnimalPicker, HatPicker, Selfie, useLocalSelfie } from './Selfie'
@@ -44,7 +44,7 @@ export function Secrets({ onDone }: { onDone: () => void }) {
 }
 
 /** Waiting for the show: selfie, then questions, then "look at the TV". Everything can be changed until the start. */
-export function Lobby() {
+export function Lobby({ children }: { children?: ReactNode }) {
   const { view } = usePhone()
   const c = useClient()
   const me = view!.me
@@ -55,7 +55,7 @@ export function Lobby() {
   if (step === 'secrets') return <Secrets onDone={() => setStep('ready')} />
   if (step === 'hat') return <div className={s.center}><Face p={me} local={local} size={170} /><HatPicker look={me.look} onPick={look => void c.op('profile', { look }).catch(() => {})} /><Btn kind="main" onClick={() => setStep('ready')}>Done</Btn></div>
   return (
-    <div className={s.center}>
+    <><div className={s.center}>
       <Face p={me} local={local} size={170} />
       <div className={s.big}>You're in, {me.name}!</div>
       <p className={s.small}>Find yourself on the TV. The show starts when everybody is here.</p>
@@ -63,6 +63,6 @@ export function Lobby() {
         {me.secrets.length < 3 && <Btn kind="main" onClick={() => setStep('secrets')}>Answer {3 - me.secrets.length} more secret question{me.secrets.length === 2 ? '' : 's'}</Btn>}
         <div className={s.row}><Btn kind="soft" onClick={() => setStep('selfie')}>{me.photo || local ? 'New selfie' : 'Add a selfie'}</Btn><Btn kind="soft" onClick={() => setStep('hat')}>Change hat</Btn></div>
       </div>
-    </div>
+    </div>{children}</>
   )
 }

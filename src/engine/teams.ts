@@ -6,8 +6,8 @@ import type { Rng } from './rng'
 export const TEAMS: Team[] = [
   { color: '#FF5D4D', ink: '#1B1033', colorName: 'Red', name: 'Extra Spicy', mascot: { animal: 'fox', hat: 'cone', tint: 'tomato' } },
   { color: '#7D92FF', ink: '#1B1033', colorName: 'Blue', name: 'The Loud Table', mascot: { animal: 'penguin', hat: 'tophat', tint: 'sky' } },
-  { color: '#FFE23B', ink: '#1B1033', colorName: 'Yellow', name: 'Lemon Squad', mascot: { animal: 'chick', hat: 'propeller', tint: 'butter' } },
-  { color: '#E3F1FA', ink: '#1B1033', colorName: 'White', name: 'Labneh United', mascot: { animal: 'cat', hat: 'beret', tint: 'snow' } },
+  { color: '#FFE23B', ink: '#1B1033', colorName: 'Yellow', name: 'Sunny Side Up', mascot: { animal: 'chick', hat: 'propeller', tint: 'butter' } },
+  { color: '#E3F1FA', ink: '#1B1033', colorName: 'White', name: 'Fashionably Late', mascot: { animal: 'cat', hat: 'beret', tint: 'snow' } },
   { color: '#2EE6A8', ink: '#1B1033', colorName: 'Green', name: 'Extra Parsley', mascot: { animal: 'frog', hat: 'flower', tint: 'mint' } },
   { color: '#F08CC0', ink: '#1B1033', colorName: 'Pink', name: 'The Rosewaters', mascot: { animal: 'pig', hat: 'bow', tint: 'pink' } },
 ]

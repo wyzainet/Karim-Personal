@@ -297,9 +297,11 @@ function frameData(e: Env): Record<string, unknown> {
   const game = currentGame(s)
   switch (s.phase.kind) {
     case 'title': case 'tutorial': return { game, info: game && GAME_INFO[game], ready: e.subs.filter(x => x.key === 'a').map(x => x.player), short: s.plan[s.gi]?.short }
-    // the board after the last game would give the podium away
-    case 'winners': if (nextIndex(s) < 0) return { state: startFinale(e), awards: [] }
-      return { game, info: game && GAME_INFO[game], result: s.results.at(-1) }
+    case 'winners': {
+      const r = s.results.at(-1)
+      // only what this screen shows: the full result would give totals away before the podium
+      return { game, info: game && GAME_INFO[game], result: r && { topPlayers: r.topPlayers, topTeams: r.topTeams, extra: r.extra }, last: nextIndex(s) < 0 }
+    }
     case 'board': {
       const nx = s.plan[nextIndex(s)]?.game ?? null
       return { rows: boardRows(s, e.players), teamRows: teamStandings(s.results, s.teams.length), lastGame: s.results.at(-1)?.game, next: nx && GAME_INFO[nx], final: !nx }
@@ -347,19 +349,27 @@ export function tvView(e: Env): TvView {
   }
 }
 
+/** On a phone the leaderboard is about you: your place, how far you moved, and who is just ahead. */
+function boardPhone(rows: BoardRow[], me: Player, f: Record<string, unknown>): PhoneScreen {
+  const mine = rows.find(r => r.id === me.id)
+  const ahead = mine && rows.filter(r => r.total > mine.total).at(-1)
+  return { next: f.next, mine, of: rows.length, ahead: ahead && { id: ahead.id, gap: ahead.total - mine!.total }, tied: mine ? rows.filter(r => r.place === mine.place).length - 1 : 0, people: ahead ? [ahead.id] : [], lookUp: true }
+}
+
 export function phoneView(e: Env, me: Player): PhoneView {
   const s = e.state
   const m = moduleOf(s)
   const c = m === (finale as GameModule) ? fctx(e) : ctx(e)
   let data: PhoneScreen
+  const rows = s.results.length && !sealed(s) ? boardRows(s, e.players) : []
+  const board = rows.find(r => r.id === me.id)
   if (m) data = m.phone(c, s.game, me)
   else {
     const f = frameData(e)
-    data = s.phase.kind === 'winners' ? { ...f, people: ((f.result as { topPlayers: PlayerId[] } | undefined)?.topPlayers ?? []).slice(0, 6), lookUp: true }
-      : s.phase.kind === 'board' ? { ...f, rows: (f.rows as BoardRow[]).filter((r, i) => i < 5 || r.id === me.id), people: (f.rows as BoardRow[]).slice(0, 5).map(r => r.id) }
+    data = s.phase.kind === 'winners' ? { ...f, people: ((f.result as { topPlayers: PlayerId[] } | undefined)?.topPlayers ?? []).slice(0, 6), lookUp: true, gain: board?.gain ?? null }
+      : s.phase.kind === 'board' ? boardPhone(rows, me, f)
       : s.phase.kind === 'tutorial' ? { ...f, ready: undefined, people: [] } : s.phase.kind === 'seats' ? { people: 'all' } : { ...f, people: [] }
   }
-  const board = s.results.length && !sealed(s) ? boardRows(s, e.players).find(r => r.id === me.id) : undefined
   const ids = data.people === 'all' ? null : new Set([...(data.people ?? []), me.id])
   return {
     who: 'phone', code: s.code, phase: s.phase, level: levelOf(s), data: { ...data, people: undefined }, people: active(e.players).filter(p => !ids || ids.has(p.id)).map(pub), teams: s.teams,

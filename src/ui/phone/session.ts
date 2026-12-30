@@ -14,6 +14,9 @@ export function clearPass() {
   document.cookie = `${KEY}=; max-age=0; path=/`
 }
 
+/** Lets the phone sleep, for the food break. */
+export function letSleep() { wanted = false; void lock?.release().catch(() => {}) }
+
 /** Keeps the screen on while the show is open. Must first be asked for inside a tap; asked again whenever the phone comes back. */
 let lock: WakeLockSentinel | null = null
 let wanted = false

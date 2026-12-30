@@ -24,10 +24,10 @@
 @keyframes squash { 0% { transform: none } 40% { transform: scale(1.15, .84) } to { transform: none } }
 
 /* ---------- lobby ---------- */
-.lobby { display: grid; grid-template-columns: 560px 1fr; gap: 60px; height: 100%; }
+.lobby { display: grid; grid-template-columns: 640px 1fr; gap: 60px; height: 100%; }
 .join { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; text-align: center; }
 .qr { background: #fff; border-radius: 36px; padding: 26px; box-shadow: 0 14px 0 var(--enamel-deep), 0 30px 60px rgba(5, 2, 25, .5); }
-.qr svg { display: block; width: 400px; height: 400px; }
+.qr svg { display: block; }
 .code { font-family: var(--display); font-size: 120px; line-height: 1; letter-spacing: .06em; padding-left: .06em; }
 .crowd { display: grid; align-content: center; justify-content: center; gap: 14px 10px; }
 .guest { display: flex; flex-direction: column; align-items: center; font-weight: 700; }

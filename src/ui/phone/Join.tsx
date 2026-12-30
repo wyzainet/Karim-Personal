@@ -13,6 +13,9 @@ const GENS: { id: Generation; name: string; hint: string }[] = [
   { id: 'legends', name: 'Legends', hint: '60 and up' },
 ]
 
+/** On their own these fit half the room, so ask which one. */
+const WHICH = new Set(['teta', 'jeddo', 'jiddo', 'sitto', 'nana', 'mama', 'baba', 'papa', 'mom', 'mum', 'dad', 'ammo', 'khalo', 'khalto', 'ammto', 'tante', 'uncle', 'aunt', 'auntie', 'grandma', 'grandpa'])
+
 export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: string | null }) {
   const [code, setCode] = useState('')
   const [room, setRoom] = useState<{ code: string; started: boolean; lost: { id: string; name: string }[] } | null>(null)
@@ -22,6 +25,7 @@ export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: 
   const [hostKey, setHostKey] = useState<string | undefined>()
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(notice ?? null)
+  const [twin, setTwin] = useState<{ id: string; name: string } | null>(null)
 
   const find = async (c: string) => {
     setBusy(true); setErr(null)
@@ -41,11 +45,16 @@ export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: 
   const enter = async (op: 'join' | 'reclaim', body: object) => {
     // asked for inside the tap, because browsers only allow it there
     void keepAwake()
-    setBusy(true); setErr(null)
+    if (op === 'join' && WHICH.has(name.trim().toLowerCase())) { const w = name.trim(); setErr(`Which ${w}? Add a name, like "${w} Souad".`); return }
+    setBusy(true); setErr(null); setTwin(null)
     try {
       const r = await api<{ pass: string }>(op, { code: room!.code, ...body }, 9000)
       savePass(r.pass); history.replaceState(null, '', '/'); onIn(r.pass)
-    } catch (e) { setErr((e as Error).message); setBusy(false) }
+    } catch (e) {
+      setErr((e as Error).message); setBusy(false)
+      // the name belongs to a phone that has gone quiet: perhaps it's the same person on a new phone
+      if (op === 'join') try { const r = await api<any>('peek', { code: room!.code }); setTwin(r.lost.find((p: { name: string }) => p.name.toLowerCase() === name.trim().toLowerCase()) ?? null) } catch { /* the message above is enough */ }
+    }
   }
 
   return (
@@ -77,6 +86,7 @@ export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: 
               <div className={s.gens}>{GENS.map(g => <button key={g.id} type="button" className={s.gen} aria-pressed={gen === g.id} onClick={() => { setGen(g.id); (document.activeElement as HTMLElement | null)?.blur?.() }}>{g.name}<small>{g.hint}</small></button>)}</div>
             </fieldset>
             <p className={s.small}>Sharing one phone? Use both names, like "Nour + Adam".</p>
+            {twin && <Btn disabled={busy} onClick={() => void enter('reclaim', { id: twin.id })}>That's me, I'm {twin.name}</Btn>}
             <Btn kind="main" type="submit" disabled={busy || !name.trim() || !gen}>{busy ? 'Coming in…' : 'Join the party'}</Btn>
           </form>
         )}

@@ -19,8 +19,8 @@ export function Btn({ kind, on, className, ...p }: BtnProps) {
 }
 
 /** A Beirut street sign. Font size is set by the parent, so it works on both the TV and a phone. */
-export function Sign({ top, children, style, className }: { top?: ReactNode; children: ReactNode; style?: CSSProperties; className?: string }) {
-  return <div className={`${s.sign} ${className ?? ''}`} style={style}>{top && <div className={s.signTop}>{top}</div>}{children}</div>
+export function Sign({ top, children, style, className, line }: { top?: ReactNode; children: ReactNode; style?: CSSProperties; className?: string; /** never break onto a second line */ line?: boolean }) {
+  return <div className={`${s.sign} ${className ?? ''}`} style={line ? { whiteSpace: 'nowrap', maxWidth: 'none', ...style } : style}>{top && <div className={s.signTop}>{top}</div>}{children}</div>
 }
 
 /** One shrinking bar, animated by the browser alone. Follows pauses and reloads exactly. */

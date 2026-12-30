@@ -51,15 +51,16 @@ export function LobbyTv() {
   )
   return (
     <div className={s.scene}>
-      <div className={s.lobby} style={{ gridTemplateColumns: '640px 1fr' }}>
+      <div className={s.lobby}>
         <div className={s.join}>
-          <div style={{ fontSize: 58 }}><Sign top="New Year's Eve">The Countdown Show</Sign></div>
-          <div className={s.qr}><Qr url={`${origin}/?c=${code}`} size={520} /></div>
+          <div className={s.qr}><Qr url={`${origin}/?c=${code}`} size={570} /></div>
           <div style={{ fontWeight: 700, fontSize: 38 }}>Point your camera here, or open<br />{site}</div>
           <div className={`${s.code} ${s.shade}`}>{code}</div>
         </div>
-        {people.length ? <div style={{ position: 'relative' }}><Crowd people={people} w={1100} h={870} /><div style={{ textAlign: 'center', fontWeight: 750, fontSize: 44, textShadow: '0 3px 12px var(--night)' }}>{people.length === 1 ? '1 person is here' : `${people.length} people are here`}</div></div>
-          : <div className={s.center} style={{ display: 'flex' }}><div className={`${s.display} ${s.shade}`} style={{ fontSize: 110 }}>Who's coming<br />to the party?</div></div>}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', minWidth: 0 }}>
+          <div style={{ fontSize: 56 }}><Sign line top={people.length === 0 ? "New Year's Eve" : people.length === 1 ? '1 person is here' : `${people.length} people are here`}>The Countdown Show</Sign></div>
+          {people.length ? <Crowd people={people} w={1100} h={780} /> : <div className={`${s.display} ${s.shade} ${s.center}`} style={{ display: 'flex', flex: 1, fontSize: 110, textAlign: 'center' }}>Who's coming<br />to the party?</div>}
+        </div>
       </div>
     </div>
   )
@@ -74,7 +75,7 @@ export function Welcome() {
     <div className={`${s.scene} ${s.center}`} style={{ gap: 50 }}>
       {hit && <Confetti rain n={90} />}
       <div className={`${s.display} ${s.shade} ${s.up}`} style={{ ...at(300), fontSize: 80 }}>Ladies, gentlemen, and Teta</div>
-      <div className={s.slam} style={{ ...at(2300), fontSize: 170 }}><Sign>The Countdown Show</Sign></div>
+      <div className={s.slam} style={{ ...at(2300), fontSize: 146 }}><Sign line>The Countdown Show</Sign></div>
       <div className={s.up} style={{ ...at(3600), fontSize: 56, fontWeight: 700, textShadow: '0 3px 14px var(--night)' }}>Six games. One leaderboard. One new year.</div>
       <CrowdStrip label={false} who={view!.people} />
     </div>
@@ -109,14 +110,15 @@ export function Seats() {
   const { view } = useTv()
   useCues([[0, () => sound.music('lobby')]])
   const cols = view!.teams.length <= 3 ? view!.teams.length : view!.teams.length === 4 ? 2 : 3
-  const face = view!.people.length > 40 ? 62 : 78
+  const most = Math.max(...view!.teams.map((_, i) => view!.people.filter(p => p.team === i).length))
+  const face = cols < 3 && view!.teams.length <= 3 ? 84 : most <= 6 ? 60 : most <= 8 ? 50 : 42
   return (
     <div className={s.scene} style={{ gap: 34 }}>
       <div className={`${s.display} ${s.shade}`} style={{ fontSize: 96, textAlign: 'center' }}>Find your team and sit together</div>
       <div style={{ flex: 1, display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 26 }}>
         {view!.teams.map((t, i) => <div key={i} className={s.panel} style={{ padding: 26, borderTop: `16px solid ${t.color}` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}><Face p={{ look: t.mascot, photo: null, name: t.name }} size={80} /><span className={s.display} style={{ fontSize: 56, color: t.color }}>{t.name}</span></div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 22px', marginTop: 18 }}>{view!.people.filter(p => p.team === i).map(p => <span key={p.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontWeight: 700, fontSize: 34 }}><Face p={p} size={face} teams={view!.teams} />{p.name}</span>)}</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 24px', marginTop: 14 }}>{view!.people.filter(p => p.team === i).map(p => <span key={p.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 10, fontWeight: 700, fontSize: 32, minWidth: '42%' }}><Face p={p} size={face} teams={view!.teams} />{p.name}</span>)}</div>
         </div>)}
       </div>
     </div>
@@ -163,7 +165,7 @@ export function Tutorial() {
     <div className={s.scene} style={{ gap: 40 }}>
       <div className={s.qtop} style={{ fontSize: 74 }}><Sign top="How to play">{d.info.title}</Sign></div>
       <div className={s.steps3}>{t.steps.map((x, i) => <div key={i} className={s.how} data-on={step === i ? 'true' : i < step ? 'past' : 'false'}><x.Scene key={String(step === i)} play={step === i} /><p>{x.text}</p></div>)}</div>
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 170, textAlign: 'center', fontSize: 34, fontWeight: 700, textShadow: '0 2px 10px var(--night)' }}>{ready ? `${ready} of ${view!.people.length} are ready` : "Tap “I'm ready” on your phone"}</div>
+      <div style={{ position: 'absolute', right: 60, top: 96, width: 330, textAlign: 'right', fontSize: 36, fontWeight: 700, textShadow: '0 2px 10px var(--night)' }}>{ready ? `${ready} of ${view!.people.length} are ready` : "Tap “I'm ready” on your phone"}</div>
       <CrowdStrip label={false} />
     </div>
   )

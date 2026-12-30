@@ -155,7 +155,7 @@ export function AnimalPicker({ onDone }: { onDone: () => void }) {
   return (
     <div className={s.center} style={{ justifyContent: 'flex-start', gap: 10 }}>
       <Face p={{ ...view!.me, photo: null, look }} size={118} />
-      <div className={`${s.hats}`} style={{ flexWrap: 'wrap', justifyContent: 'center', overflowY: 'auto' }}>
+      <div className={s.hats} style={{ flexWrap: 'wrap', justifyContent: 'center', overflowY: 'auto', flex: '0 1 auto', minHeight: 90 }}>
         {ANIMALS.map(animal => <button key={animal} type="button" aria-label={animal} aria-pressed={animal === look.animal} onClick={() => setLook({ ...look, animal })}><Face p={{ look: { ...look, animal }, photo: null, name: '' }} size={44} /></button>)}
       </div>
       <HatPicker look={look} onPick={setLook} />

@@ -1,18 +1,25 @@
 'use client'
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { PublicPlayer } from '@/engine/types'
 import { sceneTime, useBeat, useClient, useSecondsLeft, useTv } from '../live/useShow'
 import { Face, Sign } from '../kit'
 import { sound } from '../sound/sound'
 import s from './tv.module.css'
 
-/** Elapsed scene time at first render, so CSS delays can go negative after a reload and land in the right place. */
+/**
+ * at(1700) starts an element's entrance 1.7 s into the scene. The delay is worked out once, when the element first appears,
+ * so it is right for parts that mount late, and negative after a reload, which lands the animation where it should be.
+ */
 export function useStart(): (ms: number) => CSSProperties {
   const c = useClient()
   const { view } = useTv()
   const p = view!.phase
-  const t0 = useMemo(() => sceneTime(p, c.now()), [p.id]) // eslint-disable-line react-hooks/exhaustive-deps
-  return ms => ({ ['--d' as string]: `${Math.round(ms - t0)}ms` })
+  const known = useRef(new Map<string, number>())
+  return ms => {
+    const k = `${p.id}|${ms}`
+    if (!known.current.has(k)) known.current.set(k, Math.round(ms - sceneTime(p, c.now())))
+    return { ['--d' as string]: `${known.current.get(k)}ms` }
+  }
 }
 
 /** Plays effects at fixed moments of a scene. Moments already past are skipped, so a reload never fires a burst of old sounds. */
@@ -127,7 +134,8 @@ export function crowdGrid(n: number, w: number, h: number): { cols: number; face
   let best = { cols: 1, face: 0, font: 28 }
   for (let cols = 1; cols <= cap; cols++) {
     const rows = Math.ceil(cap / cols), cw = w / cols - 10, ch = h / rows - 14
-    const face = Math.floor(Math.min(cw * 0.86, (ch - 34) / 1.08, 250))
+    // name under the face: its size follows the face, never under 28 px
+    const face = Math.floor(Math.min(cw * 0.86, ch / 1.4, (ch - 36) / 1.08, 250))
     if (face > best.face) best = { cols, face, font: Math.max(28, Math.min(40, Math.floor(face / 4.2))) }
   }
   return best

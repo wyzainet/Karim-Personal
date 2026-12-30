@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { gameOf } from '@/engine/info'
 import type { GameId } from '@/engine/types'
 import { PHONES } from '../games/phones'
@@ -11,7 +11,7 @@ import { HostSheet, PinSheet, nextLabel } from './Host'
 import { Lobby } from './Lobby'
 import { useLocalSelfie, useSelfieUpload } from './Selfie'
 import { LookUp, Reacts, useNote } from './parts'
-import { clearPass, keepAwake, loadPass } from './session'
+import { clearPass, keepAwake, letSleep, loadPass } from './session'
 import s from './phone.module.css'
 
 export function PhoneApp() {
@@ -36,34 +36,53 @@ function Frame({ onEnded }: { onEnded: (why: string) => void }) {
   const local = useLocalSelfie()
   useSelfieUpload()
   useEffect(() => { if (link === 'ended') onEnded(error ?? 'That show has ended.') }, [link]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const f = () => { void keepAwake(); c.touch() }; window.addEventListener('pointerdown', f, { passive: true }); return () => window.removeEventListener('pointerdown', f) }, [])
+  const resting = view?.phase.kind === 'break' || view?.phase.kind === 'after'
+  useEffect(() => {
+    if (resting) letSleep()
+    const f = () => { if (!resting) void keepAwake(); c.touch() }
+    window.addEventListener('pointerdown', f, { passive: true })
+    return () => window.removeEventListener('pointerdown', f)
+  }, [resting, c])
+  // one spare history entry, so a slip on the Back button doesn't leave the show. Browsers only count it after a real tap
+  useEffect(() => {
+    const arm = () => { if (!(history.state as { show?: boolean } | null)?.show) history.pushState({ show: true }, '') }
+    const back = () => say("You're still in the show.")
+    window.addEventListener('click', arm); window.addEventListener('popstate', back)
+    return () => { window.removeEventListener('click', arm); window.removeEventListener('popstate', back) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // a finger already on its way down when the screen changes must not answer the new question
+  const fresh = useRef(0), n = view?.phase.n
+  useEffect(() => { fresh.current = performance.now() }, [n])
   if (!view) return <main className={s.app}><div className={s.center}><div className={s.big}>Coming in…</div>{link === 'lost' && <p className={s.small}>Your phone has no internet right now. Try switching between wifi and mobile data.</p>}</div></main>
 
   const { phase, me, host } = view
   const team = me.team !== null ? view.teams[me.team] : undefined
   const dark = !!view.data.lookUp && phase.pausedAt === null
   const waits = phase.endsAt === null && !['lobby', 'after'].includes(phase.kind)
+  const hostBar = (
+    <div className={s.row} style={{ paddingTop: 10 }}>
+      <Btn kind="main" onClick={async () => { try { await c.host({ c: phase.pausedAt !== null ? 'resume' : 'next' }) } catch (e) { say((e as Error).message) } }}>{phase.pausedAt !== null ? 'Carry on' : nextLabel(phase.kind)}</Btn>
+      {phase.kind === 'lobby' && <Btn kind="soft" style={{ flex: '0 0 84px' }} onClick={() => setSheet('host')}>More</Btn>}
+    </div>
+  )
   return (
     <main className={s.app} data-dark={dark} style={team ? { ['--accent' as string]: team.color } : undefined}>
       {phase.kind !== 'lobby' && (
         <header className={s.head}>
           <Face p={me} size={36} teams={view.teams} local={local} /><b>{me.name}</b>
-          {team && phase.kind !== 'teams' && <span className={s.team} style={{ background: team.color }}>{team.name}</span>}
+          {team && !['welcome', 'teams'].includes(phase.kind) && <span className={s.team} style={{ background: team.color }}>{team.name}</span>}
           {view.total !== null && <span className={s.score} style={{ fontVariantNumeric: 'tabular-nums' }}>{view.total}<small>{ordinal(view.place!)}</small></span>}
-          {host && <button type="button" className={s.hostBtn} style={view.total === null ? { marginLeft: 'auto' } : undefined} onClick={() => setSheet('host')}>Host</button>}
+          {view.sealed && <span className={s.score}>?<small>until the podium</small></span>}
+          {host && <button type="button" className={s.hostBtn} style={view.total === null && !view.sealed ? { marginLeft: 'auto' } : undefined} onClick={() => setSheet('host')}>Host</button>}
         </header>
       )}
-      <div key={phase.kind.split('.')[0] + phase.n} className={s.body}><Body /></div>
-      {host && (phase.kind === 'lobby' || waits || (phase.pausedAt !== null && !view.midnight)) && (
-        <div className={s.row} style={{ paddingTop: 10 }}>
-          <Btn kind="main" onClick={async () => { try { await c.host({ c: phase.pausedAt !== null ? 'resume' : 'next' }) } catch (e) { say((e as Error).message) } }}>{phase.pausedAt !== null ? 'Carry on' : nextLabel(phase.kind)}</Btn>
-          {phase.kind === 'lobby' && <Btn kind="soft" style={{ flex: '0 0 84px' }} onClick={() => setSheet('host')}>More</Btn>}
-        </div>
-      )}
+      <div key={phase.kind.split('.')[0] + phase.n} className={s.body} onClickCapture={e => { if (performance.now() - fresh.current < 350) { e.preventDefault(); e.stopPropagation() } }}><Body lobby={host && hostBar} /></div>
+      {host && phase.kind !== 'lobby' && (waits || (phase.pausedAt !== null && !view.midnight)) && hostBar}
       {!host && phase.kind === 'lobby' && <button type="button" onClick={() => setSheet('pin')} style={{ background: 'none', border: 0, minHeight: 44, opacity: 0.65, fontSize: '.9rem' }}>I'm a host too</button>}
       {sheet === 'host' && host && <HostSheet onClose={() => setSheet(null)} />}
       {sheet === 'pin' && <PinSheet onClose={() => setSheet(null)} />}
       {link === 'lost' && <div className={s.note} role="status">No connection. Trying again…</div>}
+      {view.away && link !== 'lost' && !view.midnight && phase.pausedAt === null && !resting && <div className={s.note} role="status">Still playing? Tap anywhere.</div>}
       {note}
     </main>
   )
@@ -71,7 +90,7 @@ function Frame({ onEnded }: { onEnded: (why: string) => void }) {
 
 const ordinal = (n: number) => `${n}${['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? 'th'} place`
 
-function Body() {
+function Body({ lobby }: { lobby: ReactNode }) {
   const { view, sent } = usePhone()
   const c = useClient()
   const who = usePeople()
@@ -82,7 +101,7 @@ function Body() {
   const game = gameOf(phase.kind)
   if (game) { const P = PHONES[game]; return P ? <P /> : null }
   switch (phase.kind) {
-    case 'lobby': return <Lobby />
+    case 'lobby': return <Lobby>{lobby}</Lobby>
     case 'teams': return <MyTeam />
     case 'seats': {
       const mates = view!.people.filter(p => p.team === me.team), t = view!.teams[me.team ?? 0]
@@ -108,22 +127,38 @@ function Body() {
     case 'winners': return (
       <LookUp>
         {d.result?.topPlayers?.includes(me.id) ? <><Face p={me} size={140} crowned teams={view!.teams} /><div className={s.big}>You won {d.info?.title}!</div></> : <><div className={s.big}>{(d.result?.topPlayers ?? []).slice(0, 3).map((id: string) => who(id)?.name).filter(Boolean).join(' and ')} won {d.info?.title}</div></>}
-        <p>You get <b>{d.result?.night?.[me.id] ?? 0}</b> points for this game.</p>
+        <p>{d.gain !== null && d.gain !== undefined ? <>You get <b>{d.gain}</b> points for this game.</> : 'Your points are safe. The final places are revealed on the podium.'}</p>
       </LookUp>
     )
-    case 'board': return (
-      <>
-        <div className={s.q}>{d.final ? 'Before the finale' : 'The leaderboard'}</div>
-        <div className={s.stack} style={{ gap: 7 }}>
-          {d.rows.map((r: any) => { const p = who(r.id); return p && <div key={r.id} className={s.row} style={{ background: r.id === me.id ? 'var(--accent)' : 'rgba(255,255,255,.1)', color: r.id === me.id ? 'var(--ink)' : '#fff', borderRadius: 16, padding: '6px 14px 6px 10px' }}><b style={{ flex: '0 0 1.9em', textAlign: 'center' }}>{r.place}</b><span style={{ flex: 'none' }}><Face p={p} size={40} teams={view!.teams} /></span><b>{r.id === me.id ? 'You' : p.name}</b><b style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{r.total}</b></div> })}
-        </div>
-        <Reacts />
-      </>
-    )
+    case 'board': return <MyPlace d={d} />
     case 'break': return <div className={s.center}><div className={s.huge}>Food break</div><p>Your phone can sleep. Come back when the TV calls you.</p>{d.next && <p className={s.small}>Next up: {d.next.title}</p>}</div>
     case 'after': return <div className={s.center}><div style={{ fontSize: '1.6rem' }}><Sign>Happy New Year!</Sign></div><Face p={me} size={150} teams={view!.teams} /><p>Thank you for playing, {me.name}.</p><Reacts /></div>
     default: return <LookUp />
   }
+}
+
+/** Your own place, after the TV has finished moving the rows. */
+function MyPlace({ d }: { d: any }) {
+  const { view } = usePhone()
+  const who = usePeople()
+  const { me, teams } = view!
+  const hit = useBeat(3600)
+  const m = d.mine as { place: number; before: number; total: number; gain: number } | undefined
+  if (!hit || !m) return <LookUp />
+  const up = m.before - m.place, ahead = d.ahead && who(d.ahead.id)
+  return (
+    <>
+      <div className={s.center}>
+        <Face p={me} size={120} teams={teams} crowned={m.place === 1} mood={up > 0 ? 'wow' : undefined} />
+        <div className={s.huge}>{ordinal(m.place)}</div>
+        <p><b>{m.total}</b> points{d.tied > 0 ? `, tied with ${d.tied} ${d.tied === 1 ? 'other' : 'others'}` : ''}</p>
+        {up !== 0 && <p style={{ fontWeight: 750, color: up > 0 ? 'var(--mint)' : undefined }}>{up > 0 ? `Up ${up} ${up === 1 ? 'place' : 'places'}` : `Down ${-up} ${up === -1 ? 'place' : 'places'}`}</p>}
+        {ahead ? <p>{d.ahead.gap} {d.ahead.gap === 1 ? 'point' : 'points'} behind <b>{ahead.name}</b></p> : m.place === 1 && <p>Everyone is chasing you.</p>}
+        {d.next && <p className={s.small}>Next: {d.next.title}</p>}
+      </div>
+      <Reacts />
+    </>
+  )
 }
 
 /** Your colour arrives at the exact moment your team is called on the TV. */
