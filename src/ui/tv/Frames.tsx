@@ -8,7 +8,7 @@ import { TUTORIALS } from '../games/tutorials'
 import { useBeat, useBeats, useClient, usePeople, useTv } from '../live/useShow'
 import { CountUp, Face, Sign } from '../kit'
 import { BulbNumber } from '../scene/BulbNumber'
-import { sound } from '../sound/sound'
+import { sound } from '../sound'
 import { Confetti, Crowd, CrowdStrip, useCues, useStart } from './parts'
 import s from './tv.module.css'
 

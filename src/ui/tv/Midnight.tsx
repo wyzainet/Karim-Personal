@@ -4,7 +4,7 @@ import { useClient, useTv } from '../live/useShow'
 import { Face, Sign } from '../kit'
 import { BulbNumber } from '../scene/BulbNumber'
 import { Fireworks } from '../scene/Fireworks'
-import { sound } from '../sound/sound'
+import { sound } from '../sound'
 import s from './tv.module.css'
 
 /** Everything here is worked out from the shared clock, so a reload lands on the right second. */

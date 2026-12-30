@@ -1,24 +1,35 @@
 :root {
-  /* the rooftop at night */
-  --night: #120B2E;
-  --night-2: #1E1248;
-  --dusk: #40207A;
-  --ink: #1B1033;
-  --paper: #FFFFFF;
-  /* Beirut street-sign enamel */
-  --enamel: #1B3FC4;
-  --enamel-deep: #112A8C;
-  /* lights */
-  --bulb: #FFC93C;
-  --coral: #FF5D4D;
-  --rose: #FF86B3;
-  --sky: #6FC3FF;
-  --mint: #2EE6A8;
-  --lilac: #B79CFF;
-  --orange: #FF8A45;
-  --accent: var(--bulb);
-  --display: 'Bagel Fat One', system-ui, sans-serif;
-  --body: 'Onest Variable', system-ui, sans-serif;
+  /* a snowy mountain village at night */
+  --night: #13204a;
+  --night-2: #1b2c5e;
+  --dusk: #34457f;
+  --cream: #fbe8c6;
+  --red: #b8322a;
+  --cedar: #23573f;
+  --blue: #23508c;
+  --amber: #ffc24d;
+  --snow: #eef4ff;
+  --ink: #17223f;
+  --paper: #fffaf0;
+  /* carved wood */
+  --wood: #4a2a18;
+  --wood-dark: #2a150a;
+  /* light wool, for marks and backgrounds that carry dark ink */
+  --bulb: var(--amber);
+  --coral: #f0705c;
+  --rose: #f08cc0;
+  --sky: #9fcbe4;
+  --mint: #7fe0ae;
+  --lilac: #b9a5e8;
+  --orange: #f0994a;
+  /* older names, kept so nothing breaks */
+  --enamel: var(--wood);
+  --enamel-deep: var(--wood-dark);
+  --accent: var(--amber);
+  /* names and titles; sentences; numbers and capitals */
+  --display: 'Kavoon', Georgia, serif;
+  --body: 'Averia Serif Libre', Georgia, serif;
+  --num: 'Rammetto One', 'Averia Serif Libre', Georgia, serif;
   /* motion: from the measured timing table in the design */
   --tap: 90ms; --quick: 180ms; --pop: 320ms; --move: 500ms; --wipe: 350ms; --climb: 900ms;
   --out: cubic-bezier(.22,1,.36,1);
@@ -27,6 +38,6 @@
 }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; color-scheme: only light; }
-body { background: var(--night); color: var(--paper); font-family: var(--body); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+body { background: var(--night); color: var(--cream); font-family: var(--body); font-weight: 700; font-synthesis: none; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 button, input, textarea { font: inherit; color: inherit; }
 button { touch-action: manipulation; }

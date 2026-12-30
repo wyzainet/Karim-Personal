@@ -2,15 +2,19 @@
 import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 import type { PublicPlayer } from '@/engine/types'
 import { sceneTime, useClient, usePhone, useSecondsLeft, useSnap } from '../live/useShow'
-import { Face } from './Face'
+import { PhoneFace } from '../phone/PhoneFace'
+import { Face as TvFace, type FaceProps } from './Face'
 import s from './kit.module.css'
 
-export { Face } from './Face'
+/** A guest's face. Phones get the same picture with much lighter wool, because many are on slow connections. */
+export function Face(p: FaceProps) {
+  return useClient()?.kind === 'phone' ? <PhoneFace {...p} /> : <TvFace {...p} />
+}
 
-/** Colours for A, B, C, D. Each has its own letter too, so colour is never the only clue. */
+/** Paint for A, B, C, D and on. Each has its own letter too, so colour is never the only clue. */
 export const CHOICE = [
-  { letter: 'A', color: '#FFC93C' }, { letter: 'B', color: '#6FC3FF' }, { letter: 'C', color: '#FF86B3' }, { letter: 'D', color: '#2EE6A8' },
-  { letter: 'E', color: '#FF8A45' }, { letter: 'F', color: '#B79CFF' }, { letter: 'G', color: '#E3F1FA' },
+  { letter: 'A', color: '#b8322a' }, { letter: 'B', color: '#23508c' }, { letter: 'C', color: '#23694a' }, { letter: 'D', color: '#965a10' },
+  { letter: 'E', color: '#6d3f7f' }, { letter: 'F', color: '#1d6a73' }, { letter: 'G', color: '#565d78' },
 ]
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'main' | 'answer' | 'soft' | 'danger'; on?: boolean }
@@ -18,12 +22,12 @@ export function Btn({ kind, on, className, ...p }: BtnProps) {
   return <button type="button" {...p} data-on={on || undefined} className={`${s.btn} ${kind ? s[kind] : ''} ${className ?? ''}`} />
 }
 
-/** A Beirut street sign. Font size is set by the parent, so it works on both the TV and a phone. */
+/** A wooden board with snow on top. Font size is set by the parent, so it works on both the TV and a phone. */
 export function Sign({ top, children, style, className, line }: { top?: ReactNode; children: ReactNode; style?: CSSProperties; className?: string; /** never break onto a second line */ line?: boolean }) {
   return <div className={`${s.sign} ${className ?? ''}`} style={line ? { whiteSpace: 'nowrap', maxWidth: 'none', ...style } : style}>{top && <div className={s.signTop}>{top}</div>}{children}</div>
 }
 
-/** One shrinking bar, animated by the browser alone. Follows pauses and reloads exactly. */
+/** A strand of wool pulled away by the browser alone, and the seconds. Follows pauses and reloads exactly. */
 export function TimerBar() {
   const c = useClient()
   const { view } = useSnap()
@@ -32,10 +36,13 @@ export function TimerBar() {
   if (p.endsAt === null) return null
   const total = p.endsAt - p.opensAt
   const t = sceneTime(p, c.now()) - (p.opensAt - p.startsAt)
+  // while the question is being read out the whole time is still there
+  const secs = Math.min(left ?? 0, Math.round(total / 1000))
   const held = p.pausedAt !== null || (p.resumeAt !== null && c.now() < p.resumeAt)
   return (
-    <div className={s.timer} data-last={left !== null && left <= 5 && t > 0} role="timer" aria-label={`${left} seconds left`}>
-      <i key={`${p.id}|${p.startsAt}|${p.endsAt}|${held}`} style={{ animationDuration: `${total}ms`, animationDelay: `${-t}ms`, animationPlayState: held ? 'paused' : 'running' }} />
+    <div className={s.timer} data-last={secs <= 5 && t > 0} role="timer" aria-label={`${secs} seconds left`}>
+      <span className={s.strand}><i key={`${p.id}|${p.startsAt}|${p.endsAt}|${held}`} style={{ animationDuration: `${total}ms`, animationDelay: `${-t}ms`, animationPlayState: held ? 'paused' : 'running' }} /></span>
+      <b className={s.secs}><span key={secs}>{secs}</span></b>
     </div>
   )
 }
@@ -68,7 +75,7 @@ export function PersonPicker({ people, onPick, verb, disabled, not }: { people: 
         <div className={s.jumps}>
           {jumps.map(j => (
             <button key={j.id} type="button" onClick={() => { const el = box.current?.querySelector<HTMLElement>(`[data-id="${j.id}"]`); if (el && box.current) box.current.scrollTo({ top: el.offsetTop - box.current.offsetTop, behavior: 'smooth' }) }}>
-              {j.from === j.to ? j.from : `${j.from}–${j.to}`}
+              {j.from === j.to ? j.from : `${j.from} to ${j.to}`}
             </button>
           ))}
         </div>
@@ -76,7 +83,7 @@ export function PersonPicker({ people, onPick, verb, disabled, not }: { people: 
       <div className={s.list} ref={box}>
         {sorted.map(p => (
           <button key={p.id} data-id={p.id} type="button" className={s.tile} aria-pressed={sel === p.id} disabled={disabled || not?.includes(p.id)} onClick={() => setSel(p.id)}>
-            <Face p={p} size={46} teams={view!.teams} /><span>{p.id === me ? 'You' : p.name}</span>
+            <Face p={p} size={54} teams={view!.teams} /><span>{p.id === me ? 'You' : p.name}</span>
           </button>
         ))}
       </div>

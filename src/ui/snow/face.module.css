@@ -1,0 +1,8 @@
+/* a guest: a round picture in a knitted ring. Nothing here is drawn by the browser itself, so sixty of them stay cheap. */
+.face { position: relative; display: inline-block; flex: none; aspect-ratio: 1; vertical-align: middle; }
+.ph { position: absolute; left: 10.5%; top: 10.5%; width: 79%; height: 79%; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 40% 28%, #fff8ea, #f1dcb8 70%, #d9b98a); box-shadow: 0 calc(var(--w) * .05) calc(var(--w) * .06) calc(var(--w) * .07) rgba(8, 12, 34, .42); }
+.ph > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ph > svg { position: absolute; left: -9%; top: -6%; width: 118%; height: 118%; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hat { position: absolute; left: 3%; top: -61%; width: 94%; height: auto; aspect-ratio: 560 / 600; display: block; }
+.low > svg { top: 0; }

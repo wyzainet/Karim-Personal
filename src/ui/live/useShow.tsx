@@ -4,7 +4,8 @@ import type { PhoneView, TvView } from '@/engine/show'
 import type { Phase, PublicPlayer } from '@/engine/types'
 import { ShowClient, type Snapshot } from './client'
 
-const Ctx = createContext<ShowClient<any> | null>(null)
+/** exported for the picture pages under /dev, which hand in a pretend client */
+export const Ctx = createContext<ShowClient<any> | null>(null)
 
 export function ShowProvider({ pass, kind, children }: { pass: string; kind: 'tv' | 'phone'; children: ReactNode }) {
   const client = useMemo(() => new ShowClient(pass, kind), [pass, kind])

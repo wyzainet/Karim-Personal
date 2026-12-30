@@ -166,7 +166,7 @@ describe('things that go wrong at parties', () => {
   it('the trophy screen after every game, the last one included, sends its winners and nothing else', async () => {
     const night = await party(9)
     const seen: any[] = []
-    await night.playAll(night.ids, async kind => { if (kind === 'winners') seen.push((await night.svc.hello(night.tv)).view.data) })
+    await night.playAll(night.ids, async kind => { if (kind === 'winners') seen.push((await night.svc.hello(night.tv)).view!.data) })
     expect(seen.length).toBeGreaterThan(0)
     for (const d of seen) {
       expect(Object.keys(d).sort()).toEqual(['game', 'info', 'last', 'result'])

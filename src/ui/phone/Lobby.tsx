@@ -44,7 +44,7 @@ export function Secrets({ onDone }: { onDone: () => void }) {
 }
 
 /** Waiting for the show: selfie, then questions, then "look at the TV". Everything can be changed until the start. */
-export function Lobby({ children }: { children?: ReactNode }) {
+export function Lobby({ children, onHelper }: { children?: ReactNode; onHelper?: () => void }) {
   const { view } = usePhone()
   const c = useClient()
   const me = view!.me

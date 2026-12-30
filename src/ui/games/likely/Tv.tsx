@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { makeRng } from '@/engine/rng'
 import { useBeat, usePeople, useTv } from '../../live/useShow'
 import { Face } from '../../kit'
-import { sound } from '../../sound/sound'
+import { sound } from '../../sound'
 import { Clock, Confetti, CrowdStrip, Question, useCues, useStart } from '../../tv/parts'
 import s from '../../tv/tv.module.css'
 

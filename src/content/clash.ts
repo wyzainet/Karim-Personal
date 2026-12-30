@@ -4,6 +4,7 @@ import type { ClashQuestion } from './types'
  * Game 5, Generation Clash: 64 questions, 16 from each generation's world.
  * `choices[0]` is always the right answer. Every answer was checked; see `source`.
  * Each world runs easy to hard, and strongest first within each level.
+ * Ids reach the screens before the answer does, so they never give it away.
  */
 export const CLASH: ClashQuestion[] = [
   // ───────────────────────── Legends: the 1950s to the 70s ─────────────────────────
@@ -17,7 +18,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://en.wikipedia.org/wiki/LP_record (33 1/3 rpm; 45 / 33.3 = 1.35 times faster, so higher)',
   },
   {
-    id: 'phone-lock',
+    id: 'telephone-lock',
     world: 'legends',
     text: 'In the 1970s, why did some parents put a little lock on the telephone?',
     choices: ['To stop the children calling', 'To stop it ringing at lunch', 'To keep the numbers clean', 'To stop burglars ringing'],
@@ -26,7 +27,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://en.wikipedia.org/wiki/Rotary_dial (dial locks) ; https://en.wikipedia.org/wiki/Pulse_dialing (tapping the switch hook dials digits; zero is ten pulses)',
   },
   {
-    id: 'elvis-hips',
+    id: 'elvis-on-tv',
     world: 'legends',
     text: 'In 1957, American TV showed Elvis only from the waist up. What was the problem?',
     choices: ['His hips moved too much', 'He forgot his trousers', 'His shoes were too shiny', 'The camera was stuck'],
@@ -35,7 +36,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.mentalfloss.com/entertainment/music/why-elvis-shown-waist-up-ed-sullivan',
   },
   {
-    id: 'telegram-words',
+    id: 'telegrams',
     world: 'legends',
     text: "Why did old telegrams sound so short and bossy? 'ARRIVING FRIDAY. COOK.'",
     choices: ['You paid for every word', 'The postman was in a hurry', 'Long words broke the machine', 'Capital letters were cheaper'],
@@ -44,7 +45,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://en.wikipedia.org/wiki/Telegram_style ; https://livescience.com/6989-era-ends-western-union-stops-sending-telegrams.html',
   },
   {
-    id: 'kibbeh-tray',
+    id: 'kibbeh-street',
     world: 'legends',
     text: "It's 1960 and jeddo is eight. Why is he carrying a tray of uncooked kibbeh down the street?",
     choices: ["To use the baker's oven", 'To sell it at school', 'To feed the street cats', 'To cool it in the sea air'],
@@ -71,7 +72,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.alyaum.com/ampArticle/841705 (quotes the line and names Husni el Burazan, Sah el Nom)',
   },
   {
-    id: 'umm-kulthum',
+    id: 'thursday-nights',
     world: 'legends',
     text: 'In the 1950s, why did Arab streets go empty on the first Thursday night of the month?',
     choices: ['Umm Kulthum was on the radio', 'All the cinemas were free', 'It was national bath night', 'The big match was on'],
@@ -80,7 +81,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.npr.org/2008/05/11/90326836/umm-kulthum-the-voice-of-egypt ; https://newarab.com/features/umm-kulthum-egypts-star-east-keeps-shining',
   },
   {
-    id: 'world-cup-dog',
+    id: 'stolen-world-cup',
     world: 'legends',
     text: 'In 1966, someone stole the World Cup trophy. Who found it?',
     choices: ['A dog called Pickles', 'A taxi driver called Bob', 'A boy playing football', 'A very bored policeman'],
@@ -89,7 +90,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.fifa.com/news/pickles-and-the-stolen-world-cup-2771152 ; https://nationalfootballmuseum.com/items/pickles-the-dogs-medals-1966/',
   },
   {
-    id: 'pet-rock',
+    id: 'pet-1975',
     world: 'legends',
     text: 'In 1975, over a million people bought a pet that never ate and never moved. What was it?',
     choices: ['A rock in a box', 'A plastic cactus', 'A wooden parrot', 'A sleeping cousin'],
@@ -107,7 +108,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://mylebanonmyhome.com/?p=933',
   },
   {
-    id: 'ironed-hair',
+    id: 'straight-hair',
     world: 'legends',
     text: 'In the 1960s, how did some girls straighten their hair at home?',
     choices: ['With a clothes iron', 'With a rolling pin', 'With olive oil and books', 'By hanging upside down'],
@@ -125,7 +126,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://spectrum.ieee.org/first-portable-telephone-call-made-40-years-ago-today ; https://www.aarp.org/politics-society/history/info-2018/first-cell-phone-call (called Joel Engel at Bell Labs; 2.5 pounds)',
   },
   {
-    id: 'moon-customs',
+    id: 'apollo-paperwork',
     world: 'legends',
     text: 'Back from the moon in 1969, what did the Apollo 11 astronauts have to sign?',
     choices: ['A customs form', 'A hotel bill', 'A parking ticket', 'A lost luggage form'],
@@ -134,7 +135,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.space.com/7044-moon-apollo-astronauts-customs.html',
   },
   {
-    id: 'scrambled-eggs',
+    id: 'beatles-yesterday',
     world: 'legends',
     text: "The Beatles' song 'Yesterday' first had a very silly title. What was it?",
     choices: ['Scrambled Eggs', 'Hot Potatoes', 'Burnt Toast', 'My Left Shoe'],
@@ -143,7 +144,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://en.wikipedia.org/wiki/Yesterday_(song)',
   },
   {
-    id: 'queen-email',
+    id: 'email-1976',
     world: 'legends',
     text: 'Which famous woman sent an email in 1976, years before almost everybody else?',
     choices: ['Queen Elizabeth', 'Sophia Loren', 'Mother Teresa', 'Audrey Hepburn'],
@@ -154,7 +155,7 @@ export const CLASH: ClashQuestion[] = [
 
   // ───────────────────────── Grown-ups: the 80s to the early 2000s ─────────────────────────
   {
-    id: 'roof-antenna',
+    id: 'dad-on-the-roof',
     world: 'grownups',
     text: "Dad's on the roof. You're at the TV yelling 'Better! No, worse!' What is he doing?",
     choices: ['Turning the antenna', 'Filling the water tank', 'Singing to the neighbours', 'Hiding from the guests'],
@@ -163,7 +164,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://physics.nus.edu.sg/cosmic-microwave-background ; https://en.wikipedia.org/wiki/Noise_(video)',
   },
   {
-    id: 'internet-phone',
+    id: 'get-off-the-internet',
     world: 'grownups',
     text: "It's 1998. Why is your mother shouting 'Get off the internet!'?",
     choices: ['She needs the phone', 'It uses the hot water', 'The internet is closing', "You've reached the last page"],
@@ -199,7 +200,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://en.wikipedia.org/wiki/Audio_tape_specifications (4.76 cm per second x 45 minutes = 128.5 m)',
   },
   {
-    id: 'cartridge-blow',
+    id: 'nintendo-start',
     world: 'grownups',
     text: "Your Nintendo game won't start. What did every child in the 80s and 90s do?",
     choices: ['Blow into the cartridge', 'Read the instructions', 'Put it in the freezer', 'Leave it in the sun'],
@@ -226,7 +227,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.mentalfloss.com/history/problems-caused-by-y2k ; https://www.deseret.com/2000/1/4/19551915/y2k-bug-tags-video-with-100-year-late-fee',
   },
   {
-    id: 'missed-call',
+    id: 'one-ring',
     world: 'grownups',
     text: "It's 2003. Your cousin rings your mobile once and hangs up on purpose. Why?",
     choices: ['To send a message for free', 'To hear your cool ringtone', "To check you're still awake", 'To use up his battery'],
@@ -244,7 +245,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://en.wikipedia.org/wiki/Captain_Tsubasa ; https://kotaku.com/the-soccer-anime-that-andres-iniesta-loves-1826595921 (Captain Majed is the Arabic Captain Tsubasa)',
   },
   {
-    id: 'nokia-s',
+    id: 'nokia-typing',
     world: 'grownups',
     text: 'On an old Nokia, how many times did you press 7 to type one letter S?',
     choices: ['Four times', 'Two times', 'Three times', 'Seven times'],
@@ -253,7 +254,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://en.wikipedia.org/wiki/Multi-tap (key 7 = P Q R S; Y=3, E=2, S=4 presses; N=2, O=3)',
   },
   {
-    id: 'studio-el-fan',
+    id: 'ragheb-first-show',
     world: 'grownups',
     text: 'Ragheb Alama, Wael Kfoury and Elissa all got their start on which TV show?',
     choices: ['Studio El Fan', 'Star Academy', 'Arab Idol', 'Iftah Ya Simsim'],
@@ -318,7 +319,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://en.wikipedia.org/wiki/Skull_emoji ; https://www.dictionary.com/e/gen-z-explains-emoji-to-millennials/',
   },
   {
-    id: 'shakhbat-wall',
+    id: 'shakhbat-shakhabit',
     world: 'twenties',
     text: "In Nancy Ajram's 'Shakhbat Shakhabit', what does the child scribble on?",
     choices: ['The wall', 'The sofa', 'The cat', 'The homework'],
@@ -327,7 +328,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://lyricstranslate.com/en/shakhbat-shakhabit-scrabbled-scribbles.html ; https://en.wikipedia.org/wiki/Shakhbat_Shakhabit',
   },
   {
-    id: 'mar7aba-seven',
+    id: 'mar7aba',
     world: 'twenties',
     text: "Why do people type 'mar7aba' (hello) with a 7 in the middle?",
     choices: ['It looks like an Arabic H', 'Seven is a lucky number', 'The H key was broken', 'We say hello seven times'],
@@ -336,7 +337,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://en.wikipedia.org/wiki/Arabic_chat_alphabet',
   },
   {
-    id: 'chrome-dino',
+    id: 'chrome-game',
     world: 'twenties',
     text: 'The internet cuts. Which animal does Google Chrome give you to play with?',
     choices: ['A dinosaur', 'A goldfish', 'A sad camel', 'A snail'],
@@ -354,7 +355,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.childnet.com/blog/what-is-a-snapchat-streak ; https://screenagersmovie.com/blog/how-many-snapstreaks-does-your-teen-have-going',
   },
   {
-    id: 'morocco-mothers',
+    id: 'morocco-dance',
     world: 'twenties',
     text: 'When Morocco kept winning at the 2022 World Cup, who did the players dance with?',
     choices: ['Their mothers', 'The referees', 'Their barbers', 'The losing team'],
@@ -372,7 +373,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.aljazeera.com/news/2022/9/15/lebanese-dance-act-crowned-winners-of-americas-got-talent-show',
   },
   {
-    id: 'instagram-egg',
+    id: 'instagram-2019',
     world: 'twenties',
     text: 'In 2019, one photo became the most liked ever on Instagram. What was in it?',
     choices: ['One brown egg', 'A cat in sunglasses', 'A sunset in Dubai', "Ronaldo's lunch"],
@@ -426,7 +427,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://abc7.com/post/about-75-people-gather-at-area-51-gate-2-people-detained/5555439/',
   },
   {
-    id: 'swift-quake',
+    id: 'swift-seattle',
     world: 'twenties',
     text: 'In 2023, Taylor Swift fans in Seattle danced so hard that something odd happened. What?',
     choices: ['Earthquake sensors noticed', 'The stadium roof fell in', 'The whole city lost power', 'The police joined in'],
@@ -435,7 +436,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://abc7ny.com/post/taylor-swift-eras-tour-concert-earthquake-seattle/13564308/',
   },
   {
-    id: 'fortnite-hole',
+    id: 'fortnite-gone',
     world: 'twenties',
     text: 'In 2019, the game Fortnite vanished for almost two days. What was left on the screen?',
     choices: ['A black hole', 'A sleeping llama', 'A white flag', "The word 'Sorry'"],
@@ -464,7 +465,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.pcgamer.com/someone-spent-over-dollar4000-on-this-gucci-bag-in-roblox',
   },
   {
-    id: 'wombat-poo',
+    id: 'wombat',
     world: 'kids',
     text: 'The wombat is a furry animal from Australia. What is special about its poo?',
     choices: ['It comes out in cubes', 'It glows in the dark', 'It smells of roses', 'It bounces like a ball'],
@@ -473,7 +474,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.smithsonianmag.com/smart-news/why-wombats-make-cube-shaped-poos-180970847/',
   },
   {
-    id: 'bluey-girl',
+    id: 'blue-cartoons',
     world: 'kids',
     text: 'Only one of these blue cartoon stars is a girl. Which one?',
     choices: ['Bluey', 'Sonic', 'Stitch', 'Papa Smurf'],
@@ -500,7 +501,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://npr.org/2025/06/18/g-s1-72939/what-is-labubu-pop-mart-explained ; https://www.ctvnews.ca/lifestyle/article/labubu-human-sized-figure-sells-for-over-us150000-at-beijing-auction/',
   },
   {
-    id: 'chicken-dinosaur',
+    id: 'living-dinosaur',
     world: 'kids',
     text: 'Scientists say one of these animals is a living dinosaur. Which one?',
     choices: ['The chicken', 'The crocodile', 'The iguana', 'The tortoise'],
@@ -509,7 +510,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://nhm.ac.uk/discover/how-dinosaurs-evolved-into-birds.html',
   },
   {
-    id: 'rima-pigeon',
+    id: 'yalla-tnam-rima',
     world: 'kids',
     text: "In the lullaby 'Yalla Tnam Rima', what do we promise to cook for Rima if she sleeps?",
     choices: ['A pigeon', 'A chicken', 'A big fish', 'Rice pudding'],
@@ -518,7 +519,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'Traditional Levantine lullaby, sung by Fairuz: https://lyricstranslate.com/en/yalla-tnam-oh-lord-help-her-sleep.html',
   },
   {
-    id: 'chicken-jockey',
+    id: 'minecraft-film',
     world: 'kids',
     text: 'In the 2025 Minecraft film, which two words made children throw popcorn in the air?',
     choices: ['Chicken jockey!', 'Diamond sword!', 'Zombie party!', 'No homework!'],
@@ -536,7 +537,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.smithsonianmag.com/smart-news/largest-manmade-block-ever-carved-was-just-discovered-lebanon-180953518 (1,650 t; a family car is about 1.5 t)',
   },
   {
-    id: 'kpop-boy-band',
+    id: 'kpop-demons',
     world: 'kids',
     text: "In 'KPop Demon Hunters', what do the demons disguise themselves as?",
     choices: ['A boy band', 'A football team', 'Maths teachers', 'Ice cream sellers'],
@@ -545,7 +546,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.guinnessworldrecords.com/world-records/781926-most-viewed-film-on-netflix ; https://www.goodmorningamerica.com/culture/story/kpop-demon-hunters-makes-history-2026-oscars-win-131031091',
   },
   {
-    id: 'purple-snails',
+    id: 'purple-dye',
     world: 'kids',
     text: 'The Phoenicians were famous for their purple dye. What did they make it from?',
     choices: ['Sea snails', 'Red onions', 'Black grapes', 'Wild berries'],
@@ -554,7 +555,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.worldhistory.org/Tyrian_Purple/ ; https://www.nationalgeographic.com/history/history-magazine/article/purple-reign-passion-phoenician-dye-built-vast-trading-empire',
   },
   {
-    id: 'trex-teta',
+    id: 'trex-time',
     world: 'kids',
     text: 'Which of these is closest in time to T. rex?',
     choices: ['You, sitting there', 'Stegosaurus', 'Diplodocus', 'Allosaurus'],
@@ -572,7 +573,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.jpl.nasa.gov/news/nasas-curiosity-rover-views-serene-sundown-on-mars/',
   },
   {
-    id: 'sharks-oldest',
+    id: 'longest-on-earth',
     world: 'kids',
     text: 'Which of these has been on Earth the longest?',
     choices: ['Sharks', 'Trees', 'Dinosaurs', "Jeddo's old Mercedes"],
@@ -590,3 +591,14 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://www.space.com/16688-what-does-space-smell-like.html ; https://www.smithsonianmag.com/smart-news/what-does-space-smell-like-3457620/',
   },
 ]
+
+/** The practice round: everybody gets it, so everybody sees all three ways to earn points. Never part of the real game. */
+export const CLASH_PRACTICE: ClashQuestion = {
+  id: 'practice-snowman',
+  world: 'kids',
+  text: 'You build a snowman. What do you use for his nose?',
+  choices: ['A carrot', 'A cold falafel', 'The TV remote', "Ammo's car key"],
+  level: 1,
+  fact: 'The tallest one ever stood 37 metres high in America. Her eyelashes were made of skis.',
+  source: 'https://www.guinnessworldrecords.com/world-records/tallest-snowman/ (Olympia, Bethel, Maine, 2008: 37.21 m) ; https://www.bangordailynews.com/2024/12/24/state/state-culture/maine-world-record-tallest-snowman-n6hjn1me0n',
+}

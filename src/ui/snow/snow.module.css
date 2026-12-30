@@ -1,0 +1,87 @@
+/* one-shot entrances. Delays come from --d (use useStart: style={at(900)}), so a reload lands in the right place. Things land heavily in snow. */
+.pop { animation: pop 620ms cubic-bezier(.3, .7, .3, 1) both; animation-delay: var(--d, 0ms); }
+/* falls in from above and squashes as it lands. --h: how far it falls, --rot: tilt while falling */
+.drop { animation: drop 850ms both; animation-delay: var(--d, 0ms); transform-origin: 50% 100%; }
+/* a sign swinging down on its ropes */
+.swing { animation: swing 1300ms cubic-bezier(.3, .6, .4, 1) both; animation-delay: var(--d, 0ms); transform-origin: 50% -160px; }
+/* thrown at the screen: names, punchlines */
+.slam { animation: slam 560ms both; animation-delay: var(--d, 0ms); }
+.up { animation: up 700ms cubic-bezier(.2, .7, .3, 1) both; animation-delay: var(--d, 0ms); }
+.slideL { animation: slideL 700ms cubic-bezier(.2, .7, .3, 1) both; animation-delay: var(--d, 0ms); }
+.slideR { animation: slideR 700ms cubic-bezier(.2, .7, .3, 1) both; animation-delay: var(--d, 0ms); }
+.fade { animation: fade 500ms linear both; animation-delay: var(--d, 0ms); }
+/* leaves: up and away */
+.out { animation: out 420ms ease-in both; animation-delay: var(--d, 0ms); }
+.shake { animation: shake 420ms both; animation-delay: var(--d, 0ms); }
+/* takes a hit and springs back, like a face when a hat lands on it */
+.squash { animation: squash 420ms both; animation-delay: var(--d, 0ms); transform-origin: 50% 90%; }
+/* these two go on for ever: use them for a handful of things, not for sixty */
+.bob { animation: bob 2.6s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+.sway { animation: sway 4.2s ease-in-out infinite; animation-delay: var(--d, 0ms); transform-origin: 50% 0; }
+@keyframes pop { 0% { transform: scale(.2) translateY(60px); opacity: 0 } 55% { transform: scale(1.12) translateY(-10px); opacity: 1 } 78% { transform: scale(.96) translateY(2px) } to { transform: none; opacity: 1 } }
+@keyframes drop {
+  0% { transform: translateY(calc(-1 * var(--h, 900px))) rotate(var(--rot, -3deg)); animation-timing-function: cubic-bezier(.55, .05, .9, .5) }
+  52% { transform: translateY(0) rotate(0) scale(1.05, .9); animation-timing-function: ease-out }
+  70% { transform: translateY(-16px) scale(.98, 1.03); animation-timing-function: ease-in }
+  85% { transform: translateY(0) scale(1.02, .98) }
+  to { transform: none }
+}
+@keyframes swing { 0% { transform: translateY(-900px) rotate(5deg) } 42% { transform: translateY(18px) rotate(-3deg) } 62% { transform: translateY(0) rotate(1.8deg) } 80% { transform: rotate(-.8deg) } to { transform: none } }
+@keyframes slam { 0% { transform: scale(2.3); opacity: 0; animation-timing-function: cubic-bezier(.55, 0, 1, .45) } 45% { transform: scale(.93, .9); opacity: 1; animation-timing-function: ease-out } 70% { transform: scale(1.03, 1.04) } to { transform: none; opacity: 1 } }
+@keyframes up { 0% { transform: translateY(var(--h, 260px)); opacity: 0 } 70% { transform: translateY(-8px); opacity: 1 } to { transform: none; opacity: 1 } }
+@keyframes slideL { 0% { transform: translateX(-900px); opacity: 0 } 70% { transform: translateX(26px); opacity: 1 } to { transform: none; opacity: 1 } }
+@keyframes slideR { 0% { transform: translateX(900px); opacity: 0 } 70% { transform: translateX(-26px); opacity: 1 } to { transform: none; opacity: 1 } }
+@keyframes fade { from { opacity: 0 } }
+@keyframes out { to { transform: translateY(-60px); opacity: 0 } }
+@keyframes shake { 0%, to { transform: none } 14% { transform: translate(5px, 14px) scale(1.03) } 30% { transform: translate(4px, -11px) scale(1.02) } 46% { transform: translate(-3px, 8px) } 62% { transform: translate(2px, -5px) } 80% { transform: translate(-1px, 2px) } }
+@keyframes squash { 0% { transform: none } 40% { transform: translateY(8px) scale(1.1, .87) } 70% { transform: scale(.97, 1.05) } to { transform: none } }
+@keyframes bob { 50% { transform: translateY(-9px) } }
+@keyframes sway { 0%, to { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
+
+/* ---------- places ---------- */
+.place { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; pointer-events: none; }
+.layer { position: absolute; inset: 0; }
+.layer[data-new='true'] { animation: fade 800ms linear both; }
+.layer > img, .layer > canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+.dark { position: absolute; inset: 0; background: linear-gradient(rgba(8, 14, 44, .8), rgba(6, 10, 34, 1)); transition: opacity 600ms linear; }
+.sky { position: absolute; inset: 0; background: linear-gradient(#0d1a42 0, #1c2f68 22%, #4d5191 38%, #a9708f 49%, #e79b78 57%, #f2b487 62%); }
+.sky[data-late='true'] { background: linear-gradient(#060c24 0, #0c1840 30%, #202c62 48%, #4b4478 58%, #7a5776 66%); }
+.moon { position: absolute; left: 841px; top: 152px; width: 128px; height: 128px; border-radius: 50%; box-shadow: 0 0 120px 60px rgba(255, 244, 214, .16);
+  background: radial-gradient(circle at 34% 62%, rgba(190, 176, 170, .55) 0 9%, transparent 11%), radial-gradient(circle at 62% 34%, rgba(196, 182, 174, .5) 0 13%, transparent 15%), radial-gradient(circle at 60% 72%, rgba(196, 182, 174, .45) 0 7%, transparent 9%), radial-gradient(circle at 40% 36%, #fffdf0, #fbeecb 62%, #e2cba4); }
+.canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; display: block; }
+
+/* ---------- wood ---------- */
+.board { position: relative; display: flex; align-items: center; justify-content: center; flex: none; border-style: solid; border-color: transparent; border-image-repeat: stretch; filter: drop-shadow(0 12px 10px rgba(5, 9, 28, .5)); }
+.board[data-dim='true'] { filter: brightness(.5); }
+/* letters routed into the wood and filled with cream paint */
+.cut { color: var(--cream); text-shadow: 0 -2px 1px #120803, 0 -3px 2px rgba(10, 4, 1, .8), 0 2px 1px rgba(255, 214, 160, .3); }
+.board[data-tone='amber'] { color: var(--amber); }
+/* on ice the letters are painted */
+.board[data-tone='ink'] { color: #17305f; text-shadow: 0 2px 1px rgba(255, 255, 255, .7); }
+.fit { display: flex; align-items: center; justify-content: center; text-align: center; flex: none; }
+.fit > div { text-wrap: balance; line-height: 1.14; }
+.rope { position: absolute; width: 9px; border-radius: 5px; box-shadow: 3px 3px 4px rgba(5, 9, 28, .4); background: repeating-linear-gradient(155deg, #e7cf9f 0 6px, #a9834e 6px 9px, #d6b981 9px 13px); }
+
+/* ---------- things ---------- */
+.cloth { display: block; }
+.shade { filter: drop-shadow(0 10px 9px rgba(5, 9, 28, .5)); }
+.sprite { display: block; position: relative; flex: none; pointer-events: none; }
+.sprite > img, .sprite > canvas { display: block; width: 100%; height: 100%; }
+.flip > img, .flip > canvas { transform: scaleX(-1); }
+.doll { position: relative; display: block; flex: none; }
+.arm { position: absolute; transform-origin: 50% 12%; transition: transform 380ms cubic-bezier(.34, 1.4, .64, 1); }
+.arm[data-move='wave'] { animation: wave 520ms ease-in-out infinite alternate; }
+@keyframes wave { from { transform: rotate(var(--from)) } to { transform: rotate(var(--to)) } }
+.globe { position: relative; display: block; flex: none; }
+.ball { position: absolute; left: 0; top: 0; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 20%, #27407e, #1a2c5e 45%, #4d5a95 78%, #c08a93); }
+.ball > svg, .ball > .inside { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ball > .inside > svg { width: 100%; height: 100%; display: block; }
+.glass { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.num { font-family: var(--num); font-weight: 400; }
+.scarf { position: absolute; left: -190px; top: -15px; z-index: 90; width: 2300px; height: 1110px; will-change: transform; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pop, .drop, .swing, .slam, .up, .slideL, .slideR, .squash { animation: fade 300ms linear both; animation-delay: var(--d, 0ms); }
+  .out { animation: gone 200ms linear both; animation-delay: var(--d, 0ms); }
+  .shake, .bob, .sway, .arm[data-move='wave'] { animation: none; }
+}
+@keyframes gone { to { opacity: 0 } }

@@ -1,27 +1,41 @@
 'use client'
 import { useEffect, useState, type ReactNode } from 'react'
+import type { PublicPlayer } from '@/engine/types'
 import { useBeat, useClient, usePhone } from '../live/useShow'
-import { TimerBar } from '../kit'
+import { Face, TimerBar } from '../kit'
+import { pic, shownAt, yarnOf } from './wool'
 import s from './phone.module.css'
+
+export { Choices } from './Choices'
+export { Result } from './Result'
+export { Field, Sheet } from './Sheet'
+export { hatOf } from './wool'
 
 export const REACTIONS = ['😂', '👏', '😱', '❤️', '🔥', '🙈']
 
 /** Six quick reactions that float up on the TV. */
 export function Reacts() {
   const c = useClient()
-  return <div className={s.reacts}>{REACTIONS.map((e, i) => <button key={e} type="button" aria-label={`React ${e}`} onClick={() => { if (c.react(i)) navigator.vibrate?.(12) }}>{e}</button>)}</div>
+  return <div className={s.reacts}>{REACTIONS.map((e, i) => <button key={e} type="button" aria-label={`React ${e}`} onClick={() => { if (c.react(i)) navigator.vibrate?.(12) }}><span>{e}</span></button>)}</div>
+}
+
+/** The mitten that points at the TV. */
+export function Mitten() {
+  const { view } = usePhone()
+  const t = view!.me.team === null ? undefined : view!.teams[view!.me.team]
+  return <img className={s.mitten} src={pic(`mitten-${yarnOf(t)}`)} width={105} height={123} alt="" draggable={false} />
 }
 
 /**
  * During a reveal the phone goes dark so everyone watches the TV together.
  * Whatever is inside appears only after the TV's punchline has landed.
  */
-export function LookUp({ children, text = 'Look up!' }: { children?: ReactNode; text?: string }) {
+export function LookUp({ children, text = 'Look up!', sub = "It's happening on the TV." }: { children?: ReactNode; text?: ReactNode; sub?: ReactNode }) {
   const { view } = usePhone()
-  const hit = useBeat(view!.phase.punch + 300)
+  const hit = useBeat(shownAt(view!.phase))
   return (
     <>
-      <div className={s.center}>{hit && children ? children : <><div className={s.huge}>{text}</div><p className={s.small}>It's happening on the TV.</p></>}</div>
+      <div className={s.center} aria-live="polite">{hit && children ? children : <><Mitten /><div className={s.huge}>{text}</div>{sub && <p className={s.small}>{sub}</p>}</>}</div>
       <Reacts />
     </>
   )
@@ -29,12 +43,18 @@ export function LookUp({ children, text = 'Look up!' }: { children?: ReactNode; 
 
 /** The question at the top and the answers below, with the timer on top. */
 export function Ask({ q, hint, children }: { q: ReactNode; hint?: ReactNode; children: ReactNode }) {
-  return <><div className={s.bar}><TimerBar /></div><div className={s.q}>{q}</div>{hint && <p className={s.small} style={{ margin: '-6px 0 12px' }}>{hint}</p>}{children}</>
+  return <><div className={s.bar}><TimerBar /></div><div className={s.ask}><h1 className={s.q}>{q}</h1>{hint && <p className={s.hint}>{hint}</p>}</div>{children}</>
 }
 
 /** Shown after answering, while the others finish. */
 export function Locked({ title = 'Locked in!', children }: { title?: ReactNode; children?: ReactNode }) {
-  return <div className={s.center}><div className={s.big}>{title}</div>{children}</div>
+  return <><div className={s.bar}><TimerBar /></div><div className={s.center}><div className={s.big}>{title}</div>{children}</div></>
+}
+
+/** Between things: one friendly line, with a face if it is about somebody. */
+export function Waiting({ who, text, sub, children }: { who?: PublicPlayer | null; text: ReactNode; sub?: ReactNode; children?: ReactNode }) {
+  const { view } = usePhone()
+  return <div className={s.center}>{who && <Face p={who} size={118} teams={view!.teams} />}<div className={s.big}>{text}</div>{sub && <p className={s.small}>{sub}</p>}{children}</div>
 }
 export const Points = ({ n }: { n: number }) => <span className={s.pts}>+{n}</span>
 

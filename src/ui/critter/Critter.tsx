@@ -192,13 +192,15 @@ export interface CritterProps {
   look: Look
   mood?: Mood
   crowned?: boolean
+  /** no hat of its own: a knitted one goes on top */
+  bare?: boolean
   size?: number | string
   title?: string
   className?: string
 }
 
 /** One party guest: head, scarf and hat. Drawn once and moved with transforms only. */
-export const Critter = memo(function Critter({ look, mood = 'happy', crowned, size = 96, title, className }: CritterProps) {
+export const Critter = memo(function Critter({ look, mood = 'happy', crowned, bare, size = 96, title, className }: CritterProps) {
   const a = ART[look.animal]
   const tint = TINT_HEX[look.tint]
   return (
@@ -214,7 +216,7 @@ export const Critter = memo(function Critter({ look, mood = 'happy', crowned, si
       {a.front}
       <path d="M31 99 Q60 113 89 99 L91 109 Q60 123 29 109 Z" fill={tint} {...S} />
       <path d="M74 107 L86 105 L90 122 L77 122 Z" fill={tint} {...S} />
-      {crowned ? CROWN : <HatArt hat={look.hat} c={tint} />}
+      {bare ? null : crowned ? CROWN : <HatArt hat={look.hat} c={tint} />}
     </svg>
   )
 })
