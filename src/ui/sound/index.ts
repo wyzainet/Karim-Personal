@@ -38,6 +38,8 @@ class Sound {
   private library = new Library(() => [this.wanted, this.deck?.name], () => this.tick())
   private deck?: Deck<Track>
   private wanted: Track | null = null
+  /** while a page that opened in the middle of a scene catches up: only the music asked for is remembered, nothing is played */
+  private missed: [Track | null, MusicOpts][] | null = null
   private opts: MusicOpts = {}
   private calledAt = 0
   /** where each track picks up when it comes back, in seconds */
@@ -140,6 +142,7 @@ class Sound {
   // ------------------------------------------------------------ effects
   /** Play an effect now, or `at` ms from now. `pitch` is in semitones; use `tone(i)` for things in a row. */
   fx(name: Fx, opts: { at?: number; pitch?: number; gain?: number } = {}) {
+    if (this.missed) return
     this.warm()
     if (!this.running) return
     const clip = this.library.fx.get(name), t = this.ctx!.currentTime + 0.005 + Math.max(0, opts.at ?? 0) / 1000
@@ -213,6 +216,7 @@ class Sound {
    * less time left pass `fromMs` (20000 starts with 40 s to go), and it keeps that appointment through any hiccup.
    */
   music(track: Track | null, opts: MusicOpts = {}) {
+    if (this.missed) { this.missed.push([track, opts]); return }
     if (this.mood !== 1) this.level(1, 600)
     if (track && !(track in TRACKS)) track = null
     if (track === this.wanted && !(track && this.deck?.over)) return
@@ -228,6 +232,12 @@ class Sound {
     }
     this.tick()
     this.changed()
+  }
+  /** A TV page that reloads in the middle of a scene: the effects it missed stay silent, but the music that should be playing starts. */
+  catchUp(cues: (() => void)[]) {
+    if (this.calledAt || !cues.length) return
+    this.missed = []
+    try { cues.forEach(f => f()) } finally { const last = this.missed.at(-1); this.missed = null; if (last) this.music(...last) }
   }
   /** Fetch and decode a track before it is needed. True when it is ready to start without a gap. */
   ready(track: Track): Promise<boolean> { return typeof window === 'undefined' ? Promise.resolve(false) : this.library.ready(track) }

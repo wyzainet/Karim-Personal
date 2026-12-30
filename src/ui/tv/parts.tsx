@@ -34,7 +34,9 @@ export function useCues(cues: [number, () => void][], key = '') {
   const p = view!.phase
   useEffect(() => {
     if (p.pausedAt !== null) return
-    const ts = cues.map(([ms, f]) => [p.startsAt + ms - c.now(), f] as const).filter(([ms]) => ms > -120).map(([ms, f]) => setTimeout(f, Math.max(0, ms)))
+    const all = cues.map(([ms, f]) => [p.startsAt + ms - c.now(), f] as const)
+    sound.catchUp(all.filter(([ms]) => ms <= -120).map(([, f]) => f))
+    const ts = all.filter(([ms]) => ms > -120).map(([ms, f]) => setTimeout(f, Math.max(0, ms)))
     return () => ts.forEach(clearTimeout)
   }, [p.id, p.startsAt, p.pausedAt, key]) // eslint-disable-line react-hooks/exhaustive-deps
 }
