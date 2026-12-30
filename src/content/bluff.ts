@@ -1,5 +1,16 @@
 import type { BluffFact } from './types'
 
+/** The practice round: easy to know, and even easier to lie about. */
+export const PRACTICE_BLUFF: BluffFact = {
+  id: 'polar-bear',
+  text: 'Polar bears look white, but the skin under their fur is ____.',
+  truth: 'black',
+  accept: ['black skin', 'dark black', 'dark', 'very dark'],
+  fakes: ['purple', 'bright blue', 'striped', 'ticklish', 'polka dot', 'frozen'],
+  fact: "The fur isn't really white either. Every hair is see-through, like a tiny straw.",
+  source: 'https://en.wikipedia.org/wiki/Polar_bear',
+}
+
 /**
  * Game 2. Strongest eight first. Every fact was checked against at least one source on 30 December 2026.
  * Ids never hint at the truth, because they end up in recording file names.

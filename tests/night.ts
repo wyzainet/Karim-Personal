@@ -4,6 +4,7 @@ import { MemoryStore } from '@/server/memory'
 import { Service } from '@/server/service'
 import { LocalLive, type LiveMessage } from '@/server/live'
 import type { Store } from '@/server/store'
+import { SECRETS } from '@/content/secrets'
 import { GENERATIONS } from '@/content/types'
 
 /** Plays a whole night through the real server code with a clock we control. */
@@ -36,6 +37,9 @@ export class Night {
   async join(name: string, gen = GENERATIONS[this.ids.length % 4]!, hostKey?: string) {
     const r = (await this.svc.join({ code: this.code, name, gen, hostKey })) as unknown as { pass: string; id: string; view: PhoneView }
     this.pass[r.id] = r.pass; this.ids.push(r.id)
+    // like a real guest, answer three questions while waiting; Who Said That? needs them
+    const n = this.ids.length
+    await this.svc.profile({ pass: r.pass, secrets: [0, 1, 2].map(k => SECRETS[(n * 3 + k) % SECRETS.length]!).map(q => ({ q: q.id, a: `${n}. ${q.example}` })) })
     return r.id
   }
   state = async () => (await this.store.load(this.code))!

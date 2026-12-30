@@ -113,7 +113,7 @@ export const likely: GameModule<LikelyState> = {
     const base = { i: s.i, n: s.prompts.length, text: p.text, step: s.step }
     if (s.step === 'vote') return base
     return {
-      ...base, crown: p.crown, places: s.places, crowned: s.crowned, silent: !s.tally.length,
+      ...base, id: p.id, crown: p.crown, places: s.places, crowned: s.crowned, silent: !s.tally.length, spread: s.tally.length,
       speech: Object.fromEntries(Object.entries(s.speech).map(([id, k]) => [id, REPLIES[s.i % REPLIES.length]![k]])),
     }
   },

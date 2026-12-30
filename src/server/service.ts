@@ -8,7 +8,9 @@ import {
 import { pause, resume } from '@/engine/phase'
 import { recompute } from '@/engine/score'
 import type { Player, PlayerId, Sub } from '@/engine/types'
-import { makePass, newCode, newId, newPin, readPass, topicFor } from './auth'
+import { makePass, newCode, newId, newPin, readPass, ticketId, topicFor } from './auth'
+import { withPhoto } from '@/engine/finale'
+import { keepsakeOf, keepToken, readKeepToken, WISH_MAX, wishId } from './keepsake'
 import { cleanName, cleanText, isRude } from './text'
 import type { Live, LiveInfo, LiveMessage } from './live'
 import type { Loaded, Store } from './store'
@@ -120,28 +122,38 @@ export class Service {
     if (!l) throw new Oops("That code isn't right. Look at the TV and try again.", 404)
     const ps = active(l.players)
     // people whose phone has gone quiet can be picked back up from another phone
-    return { code: l.state.code, started: l.state.phase.kind !== 'lobby', count: ps.length, lost: ps.filter(p => !p.bot && l.now - p.seenAt > 15_000).map(p => ({ id: p.id, name: p.name })) }
+    return { code: l.state.code, started: l.state.phase.kind !== 'lobby', count: ps.length, lost: ps.filter(p => !p.bot && l.now - p.seenAt > 15_000).map(p => ({ id: p.id, name: p.name, look: p.look, photo: p.photo })) }
   }
 
-  async join(b: { code: string; name: string; look?: Look; gen: Generation; hostKey?: string }) {
+  /**
+   * `ticket` is a random word the phone makes up once per form. If the answer to a join got lost on the way back,
+   * the phone asks again with the same ticket and gets the same seat instead of "that name is taken".
+   */
+  async join(b: { code: string; name: string; look?: Look; gen: Generation; hostKey?: string; ticket?: string }) {
     const l = await this.need(String(b.code).toUpperCase())
     const name = cleanName(b.name)
     if (!name) throw new Oops('Type your name first.')
     if (isRude(name)) throw new Oops("Let's use a name teta can read out loud.")
     if (!GENERATIONS.includes(b.gen)) throw new Oops('Pick your generation.')
+    const code = l.state.code
+    const id = typeof b.ticket === 'string' && b.ticket.length >= 12 ? ticketId(this.secret, code, b.ticket.slice(0, 64)) : newId()
+    const seat = async () => { const pass = makePass(this.secret, code, id); return { ...(await this.hello(pass)), pass } }
+    if (l.players.some(p => p.id === id && !p.removed)) return seat()
     if (active(l.players).length >= 80) throw new Oops('The show is full.')
     const isHost = !!b.hostKey && b.hostKey === l.state.hostKey
     const k = l.players.length
-    const id = newId()
     const okLook = b.look && ANIMALS.includes(b.look.animal) && HATS.includes(b.look.hat) && TINTS.includes(b.look.tint)
     const p: Player = {
       id, name, look: okLook ? b.look! : { animal: ANIMALS[(k * 7) % 16]!, hat: HATS[(k * 3) % 8]!, tint: TINTS[(k * 5) % 8]! }, photo: null, gen: b.gen,
       team: l.state.teams.length ? lateTeam(this.env(l)) : null, secrets: [], host: isHost, bot: false, removed: false, joinedAt: l.now, seenAt: l.now, hidden: false,
     }
-    if ((await this.store.addPlayer(l.state.code, p)) === 'name') throw new Oops(`Someone is already "${name}". Try "${name} 2" or add a last initial.`, 409)
-    await this.refresh(l.state.code)
-    const pass = makePass(this.secret, l.state.code, id)
-    return { ...(await this.hello(pass)), pass }
+    if ((await this.store.addPlayer(code, p)) === 'name') {
+      // two copies of the same request side by side: the other one won, and this phone is in
+      if ((await this.need(code)).players.some(q => q.id === id && !q.removed)) return seat()
+      throw new Oops(`Someone is already "${name}". Try "${name} 2" or add a last initial.`, 409)
+    }
+    await this.refresh(code)
+    return seat()
   }
 
   /** "Is this you?": take a quiet player back on a new phone. */
@@ -284,11 +296,12 @@ export class Service {
     return { now: Date.now() }
   }
 
-  async profile(b: { pass: string; name?: string; look?: Look; gen?: Generation; secrets?: { q: string; a: string }[] }): Promise<Reply> {
+  async profile(b: { pass: string; name?: string; look?: Look; /** null: be an animal after all */ photo?: null; gen?: Generation; secrets?: { q: string; a: string }[] }): Promise<Reply> {
     const { code, who } = this.who(b.pass)
     const patch: Parameters<Store['patchPlayer']>[2] = {}
     if (b.name !== undefined) { patch.name = cleanName(b.name); if (!patch.name || isRude(patch.name)) throw new Oops('Pick another name.') }
     if (b.look && ANIMALS.includes(b.look.animal) && HATS.includes(b.look.hat) && TINTS.includes(b.look.tint)) patch.look = { animal: b.look.animal, hat: b.look.hat, tint: b.look.tint }
+    if (b.photo === null) patch.photo = null
     if (b.gen && GENERATIONS.includes(b.gen)) patch.gen = b.gen
     if (b.secrets) {
       patch.secrets = b.secrets.slice(0, 5).filter(s => SECRETS.some(q => q.id === s.q)).map(s => ({ q: s.q, a: cleanText(s.a, 60) })).filter(s => s.a)
@@ -318,7 +331,8 @@ export class Service {
     const l = await this.refresh(code)
     return { now: l.now, v: l.v, view: this.viewFor(l, who) }
   }
-  media(id: string) { return this.store.getMedia(id) }
+  /** Wishes for next year are nobody's business until they are opened, not even for somebody who has the id. */
+  async media(id: string) { const m = await this.store.getMedia(id); return m?.kind === 'wish' ? null : m }
 
   // ---------- the host ----------
   async pin(b: { pass: string; pin: string }): Promise<Reply> {
@@ -383,11 +397,12 @@ export class Service {
     if (who !== 'tv') throw new Oops('no', 403)
     const l = await this.need(code)
     const { phase } = l.state
-    if (l.state.rehearsal && phase.pausedAt === null && phase.endsAt !== null) {
-      const len = phase.endsAt - phase.opensAt
+    // a screen without a timer (Act It Out waits for its actor) counts as 20 seconds
+    if (l.state.rehearsal && phase.pausedAt === null && (phase.endsAt !== null || phase.accepting)) {
+      const len = (phase.endsAt ?? phase.opensAt + 20_000) - phase.opensAt
       for (const p of active(l.players).filter(p => p.bot)) for (const a of this.botPlan(l, p)) {
         const at = phase.opensAt + a.at * len
-        if (at > l.now || l.subs.some((s: Sub) => s.player === p.id && s.key === a.key)) continue
+        if (at > l.now || l.subs.some((s: Sub) => s.player === p.id && s.key === (a.key === 'draw' ? 'd' : a.key))) continue
         await this.sendAs(code, p.id, { phaseId: phase.id, key: a.key, value: a.value, at })
       }
     }
@@ -400,4 +415,49 @@ export class Service {
     return m ? m.bot(ctx(this.env(l)), l.state.game, p, rng) : []
   }
   tvPass = (code: string) => makePass(this.secret, code, 'tv')
+
+  // ---------- what stays after the show ----------
+  /** The time capsule: a wish or a prediction for 2027. Without `text` it only tells the writer what they wrote. */
+  async wish(b: { pass: string; text?: unknown }) {
+    const { code, who } = this.who(b.pass)
+    const l = await this.need(code)
+    if (who === 'tv' || !l.players.some(p => p.id === who && !p.removed)) throw new Oops('Please join again.', 410)
+    const id = wishId(this.secret, code, who)
+    if (b.text === undefined) return { now: l.now, text: (await this.store.getMedia(id))?.body ?? null }
+    const text = cleanText(b.text, WISH_MAX)
+    if (text.length < 2) throw new Oops('Write a few words first.')
+    if (isRude(text)) throw new Oops('Teta will read this next year. Try other words.')
+    await this.store.putMedia(code, { id, kind: 'wish', owner: who, body: text, meta: {} })
+    return { now: l.now, text }
+  }
+
+  /** The family photo from the host's phone. It goes up on the TV at the end of the show, and on the keepsake page. */
+  async group(b: { pass: string; large: unknown }): Promise<Reply> {
+    const { code, who } = this.who(b.pass)
+    const { large } = b
+    if (typeof large !== 'string' || large.length > 1_400_000 || !/^[A-Za-z0-9+/=]+$/.test(large) || !(large.startsWith('/9j/') || large.startsWith('UklG'))) throw new Oops('That picture did not work. Take another one.')
+    let l = await this.need(code)
+    if (who !== 'tv' && !l.players.some(p => p.id === who && p.host && !p.removed)) throw new Oops('Only the host can do that.', 403)
+    const id = newId(15)
+    await this.store.putMedia(code, { id, kind: 'group', owner: who, body: large, meta: { at: l.now } })
+    for (let i = 0; i < 5; i++) {
+      const next = await this.save(l, { state: withPhoto(l.state, id, l.now), awards: [] })
+      if (next) { l = next; break }
+      l = await this.need(code)
+    }
+    return { now: l.now, v: l.v, result: 'ok', view: this.viewFor(l, who) }
+  }
+
+  /** The address of the keepsake page, once the winner is known. */
+  async keepsake(b: { pass: string }) {
+    const { code } = this.who(b.pass)
+    const l = await this.need(code)
+    return { now: l.now, path: ['after', 'finale.photo'].includes(l.state.phase.kind) ? `/keepsake/${keepToken(this.secret, code)}` : null }
+  }
+  /** Everything on the page. 'none': no such page. 'early': the show is still on. */
+  async keepsakePage(token: string) {
+    const code = readKeepToken(this.secret, token), l = code && (await this.store.load(code))
+    if (!l) return 'none'
+    return (await keepsakeOf(l, await this.store.listMedia(l.state.code, ['group', 'wish']), id => this.store.getMedia(id))) ?? 'early'
+  }
 }

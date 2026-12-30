@@ -1,5 +1,5 @@
 import { GAME_INFO, GAMES } from './registry'
-import { finale } from './finale'
+import { cardOf, FINALE_SECS, finale, finaleOf } from './finale'
 import { makePhase, pause, resume, tutorialBeats } from './phase'
 import { explain, earnedBy, rightOf, totalOf, type Earned } from './points'
 import { makeRng } from './rng'
@@ -149,7 +149,7 @@ function applyStep(e: Env, r: Step<unknown> | Over<unknown>, allIn: boolean): Ch
 
 /** The games are over: the TV looks at the clock by itself and counts down to midnight. A rehearsal shows the last 75 seconds. */
 function afterFinale(e: Env): RoomState {
-  const s = go(e.state, { kind: 'after', secs: null, say: [] }, e.now, { game: null })
+  const s = go(e.state, { kind: 'after', secs: null, say: [] }, e.now, { game: null, frame: e.state.game })
   const midnightAt = s.rehearsal ? e.now + 75_000 : s.midnightAt
   if (s.midnightDone || s.midnightOff || e.now > midnightAt + 60_000) return s
   return midnightStart({ ...s, midnightAt }, e.now)
@@ -233,7 +233,7 @@ const FRAME_SECS = 6 + 24 + 9 + 22
 /** one practice question and "now for real" */
 const PRACTICE_SECS = 40
 export const estimateGame = (g: GameId, n: number, short: boolean) => (GAMES[g]?.estimate(n, teamCount(n), short) ?? 0) + FRAME_SECS
-export const FINALE_SECS = 210
+export { FINALE_SECS }
 
 export function etaMs(s: RoomState, n: number, now: number): number {
   let secs = FINALE_SECS
@@ -254,6 +254,9 @@ export function fitClock(s: RoomState, n: number, now: number): RoomState {
 }
 
 // ---------- the host's buttons ----------
+
+/** The host stops a game half way: it keeps what it has counted so far, so a team game still gives its trophy to a team. */
+const ending = (e: Env): Over<unknown> => moduleOf(e.state)?.end?.(ctx(e), e.state.game) ?? { over: true, s: e.state.game }
 
 export type HostCmd =
   | { c: 'next' } | { c: 'pause' } | { c: 'resume' } | { c: 'skip' } | { c: 'undo' } | { c: 'endgame' } | { c: 'break' } | { c: 'finale' }
@@ -284,7 +287,7 @@ export function host(e: Env, cmd: HostCmd): Change | { error: string } {
     case 'skip': {
       const m = moduleOf(s)
       const before = JSON.stringify({ ...s, undo: null })
-      const r = m ? applyStep(e, m.skip(ctx(e), s.game), false) : advance(e)
+      const r = m ? applyStep(e, m.skip(m.id === ('finale' as GameId) ? fctx(e) : ctx(e), s.game), false) : advance(e)
       return { ...r, state: { ...r.state, undo: { until: e.now + 8000, state: before } } }
     }
     case 'undo': {
@@ -296,11 +299,14 @@ export function host(e: Env, cmd: HostCmd): Change | { error: string } {
     }
     case 'endgame': {
       if (!isGame(s.phase.kind)) return { error: 'No game is running.' }
-      return applyStep(e, { over: true, s: s.game }, false)
+      return applyStep(e, ending(e), false)
     }
     case 'break': return same(go(s, { kind: 'break', secs: null, say: ['break'] }, e.now, { breakTaken: true, frame: { until: e.now + 15 * 60_000 } }))
     case 'breakMore': return s.phase.kind === 'break' ? same({ ...s, frame: { until: Math.max(e.now, (s.frame as { until: number }).until) + 5 * 60_000 } }) : { error: 'Not on a break.' }
-    case 'finale': return same(startFinale({ ...e, state: isGame(s.phase.kind) ? (applyStep(e, { over: true, s: s.game }, false).state) : s }))
+    case 'finale': {
+      const r = isGame(s.phase.kind) ? applyStep(e, ending(e), false) : same(s)
+      return { state: startFinale({ ...e, state: r.state, sums: addSums(e.sums, r.awards) }), awards: r.awards }
+    }
     case 'midnight': return cmd.on
       ? same({ ...s, midnight: { mode: 'host', since: e.now }, phase: pause(s.phase, e.now, 'midnight') })
       : same({ ...s, midnight: null, midnightDone: s.midnightDone || e.now >= s.midnightAt, phase: s.phase.pauseWhy === 'midnight' ? back(s.phase, e.now) : s.phase })
@@ -353,6 +359,8 @@ function frameData(e: Env): Record<string, unknown> {
       const nx = s.plan[nextIndex(s)]?.game ?? null
       return { ...(s.frame as object), next: nx && { game: nx, ...GAME_INFO[nx] } }
     }
+    // the goodbye: the group photo stays on the wall
+    case 'after': return { photo: finaleOf(s)?.photo ?? null }
     default: return {}
   }
 }
@@ -364,7 +372,7 @@ export function levelOf(s: RoomState): number {
 }
 
 /** From the start of the last game until the winner stands on the podium, nobody sees totals or places. */
-export const sealed = (s: RoomState) => s.phase.kind !== 'after' && (s.phase.kind.startsWith('finale.') || (s.gi >= 0 && nextIndex(s) < 0))
+export const sealed = (s: RoomState) => !['after', 'finale.photo'].includes(s.phase.kind) && (s.phase.kind.startsWith('finale.') || (s.gi >= 0 && nextIndex(s) < 0))
 
 export interface TvView {
   who: 'tv'; code: string; phase: Phase; level: number; data: Record<string, unknown>; people: PublicPlayer[]; teams: RoomState['teams']
@@ -422,7 +430,9 @@ export function phoneView(e: Env, me: Player): PhoneView {
   if (m) data = m.phone(c, s.game, me)
   else {
     const f = frameData(e)
-    data = s.phase.kind === 'winners' ? { ...f, people: ((f.result as { topPlayers: PlayerId[] } | undefined)?.topPlayers ?? []).slice(0, 6), lookUp: true, gain: board?.gain ?? null }
+    const f2 = s.phase.kind === 'after' ? finaleOf(s) : null
+    data = f2 ? { ...cardOf({ players: active(e.players), sums: e.sums, state: s }, f2, me), people: [] }
+      : s.phase.kind === 'winners' ? { ...f, people: ((f.result as { topPlayers: PlayerId[] } | undefined)?.topPlayers ?? []).slice(0, 6), lookUp: true, gain: board?.gain ?? null }
       : s.phase.kind === 'board' ? boardPhone(rows, me, f)
       : s.phase.kind === 'tutorial' ? { ...f, ready: undefined, people: [] } : s.phase.kind === 'seats' ? { people: 'all' } : { ...f, people: [] }
   }

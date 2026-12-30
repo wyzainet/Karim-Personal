@@ -206,6 +206,8 @@ export interface GameModule<S = any> {
   next(c: GameCtx, s: S): Step<S> | Over<S>
   /** the host skipped before the reveal: move on, nobody scores */
   skip(c: GameCtx, s: S): Step<S> | Over<S>
+  /** the host ends the game early: the score so far, if the game keeps one of its own (team words, a cup) */
+  end?(c: GameCtx, s: S): Over<S>
   /** who must answer with key "a" before the screen may end early; [] if nobody */
   waitFor(c: GameCtx, s: S): PlayerId[]
   submit(c: GameCtx, s: S, player: Player, key: string, value: unknown): SubmitResult<S>

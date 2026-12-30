@@ -63,7 +63,7 @@ export const CLASH: ClashQuestion[] = [
     source: 'https://en.wikipedia.org/wiki/Sign-on_and_sign-off ; https://metv.com/stories/10-awesome-vintage-tv-station-sign-offs',
   },
   {
-    id: 'husni-brazil',
+    id: 'husni-italy',
     world: 'legends',
     text: "In the Syrian comedy 'Sah el Nom', Husni says: to know about Italy, you must first know about...?",
     choices: ['Brazil', 'France', 'Damascus', 'The hotel kitchen'],

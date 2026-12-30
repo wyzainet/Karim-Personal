@@ -159,7 +159,8 @@ describe('things that go wrong at parties', () => {
     const totals: Record<string, (number | null)[]> = {}
     await night.playAll(night.ids, async kind => { (totals[kind] ??= []).push(((await night.svc.hello(night.pass[night.ids[1]!]!)).view as PhoneView).total) })
     expect(totals.winners?.at(-1)).toBe(null)
-    for (const k in totals) if (k.startsWith('finale.')) expect(totals[k]!.every(t => t === null)).toBe(true)
+    // the last part of the finale is everybody's own card: by then the winner has stood on the podium
+    for (const k in totals) if (k.startsWith('finale.') && k !== 'finale.photo') expect(totals[k]!.every(t => t === null)).toBe(true)
     expect(totals.after?.[0] ?? -1).toBeGreaterThanOrEqual(0)
   })
 
@@ -267,5 +268,16 @@ describe('things that go wrong at parties', () => {
     let max = 0
     await night.playAll(night.ids, async () => { for (const m of night.seen.splice(0)) if (m.event === 'view') max = Math.max(max, JSON.stringify(m.payload).length) })
     expect(max).toBeLessThan(24_000)
+  })
+
+  it('a join whose answer got lost can be repeated and gives the same seat', async () => {
+    const night = Night.memory()
+    const v = await night.open()
+    const b = { code: v.code, name: 'Rima', gen: 'grownups' as const, ticket: 'a-long-random-ticket-1' }
+    const [one, two] = await Promise.all([night.svc.join(b), night.svc.join(b)])
+    const three = await night.svc.join(b)
+    expect([two.id, three.id]).toEqual([one.id, one.id])
+    expect((await night.state()).players.length).toBe(1)
+    await expect(night.svc.join({ ...b, ticket: 'somebody-elses-ticket' })).rejects.toThrow('already')
   })
 })

@@ -12,6 +12,8 @@ export function readPass(secret: string, pass: unknown): { code: string; who: st
   const want = sign(secret, `pass|${code}|${who}`)
   return mac.length === want.length && timingSafeEqual(Buffer.from(mac), Buffer.from(want)) ? { code, who } : null
 }
+/** The same join ticket always gives the same player id, and nobody can work out an id from the outside. */
+export const ticketId = (secret: string, code: string, ticket: string) => sign(secret, `join|${code}|${ticket}`).slice(0, 12)
 /** The live channel's name is itself a secret: only the device it belongs to is told. */
 export const topicFor = (secret: string, code: string, who: string) => `show-${sign(secret, `topic|${code}|${who}`)}`
 

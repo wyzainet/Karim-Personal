@@ -3,22 +3,51 @@
  * SITE=https://… SUPABASE_URL=… SUPABASE_PUBLISHABLE_KEY=… SHOW_SECRET=… npx tsx tests/live/crowd.ts 40 6
  *                                                                               phones ^  ^ minutes
  * The database access is only used to ask the games what a pretend guest would answer.
+ *
+ * Without SITE everything runs in this process, with pretend internet between the phones and the show:
+ * NET=good (default), NET=3g or NET=bad.  npx tsx tests/live/crowd.ts 40 6
  */
 export {}
-const SITE = process.env.SITE!, N = Number(process.argv[2] ?? 40), MINUTES = Number(process.argv[3] ?? 6), SHORT = process.argv[4] ?? ''
+const SITE = process.env.SITE ?? '', N = Number(process.argv[2] ?? 40), MINUTES = Number(process.argv[3] ?? 6), SHORT = process.argv[4] ?? ''
 const g = globalThis as any
 const noop = () => {}
 g.document = { visibilityState: 'visible', addEventListener: noop, removeEventListener: noop }
 g.window = Object.assign(g.window ?? {}, { addEventListener: noop, removeEventListener: noop })
 g.location = { reload: noop }
 const raw = globalThis.fetch
+/** one way: fixed part, wobble, share of messages that get lost or stuck */
+const NETS: Record<string, [number, number, number]> = { good: [45, 25, 0.005], '3g': [120, 90, 0.02], bad: [250, 250, 0.08] }
+const [BASE, WOBBLE, LOSS] = NETS[process.env.NET ?? 'good']!
+const oneWay = () => BASE + -Math.log(1 - Math.random()) * WOBBLE
+function wait(ms: number) { return new Promise(r => setTimeout(r, ms)) }
 const calls: Record<string, number[]> = {}
 let failed = 0
 g.fetch = async (u: any, o: any) => {
   if (typeof u !== 'string' || !u.startsWith('/')) return raw(u, o)
   const op = (() => { try { return JSON.parse(o.body).op ?? u } catch { return u } })()
   const t = performance.now()
-  try { const r = await raw(SITE + u, o); if (r.status >= 500) failed++; return r } catch (e) { failed++; throw e } finally { (calls[op] ??= []).push(performance.now() - t) }
+  try { const r = SITE ? await raw(SITE + u, o) : await pretend(u, o); if (r.status >= 500) failed++; return r } catch (e) { failed++; throw e } finally { (calls[op] ??= []).push(performance.now() - t) }
+}
+async function pretend(u: string, o: any): Promise<Response> {
+  const { POST } = await import('../../src/app/api/r/route')
+  await wait(oneWay())
+  if (Math.random() < LOSS) { await wait(2600); throw new Error('lost') }
+  const r = await POST(new Request('http://x' + u, { method: 'POST', body: o.body }))
+  await wait(oneWay())
+  if (Math.random() < LOSS) { await wait(2600); throw new Error('lost') }
+  return r
+}
+if (!SITE) {
+  const { boot } = await import('../../src/server/boot')
+  g.EventSource = class {
+    onopen = noop; onerror = noop; onmessage: (m: { data: string }) => void = noop; off: () => void
+    constructor(u: string) {
+      const topic = new URL(u, 'http://x').searchParams.get('topic')!, bus = boot().local!.bus
+      const hear = (m: unknown) => { if (Math.random() >= LOSS) setTimeout(() => this.onmessage({ data: JSON.stringify(m) }), oneWay()) }
+      bus.on(topic, hear); this.off = () => bus.off(topic, hear); setTimeout(() => this.onopen(), oneWay() * 3)
+    }
+    close() { this.off() }
+  }
 }
 const { ShowClient, api } = await import('../../src/ui/live/client')
 const { Service } = await import('../../src/server/service')
@@ -27,9 +56,8 @@ const { LocalLive } = await import('../../src/server/live')
 const { active } = await import('../../src/engine/show')
 const { GENERATIONS } = await import('../../src/content/types')
 const { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SHOW_SECRET } = process.env
-const store = new PostgresStore(supabaseRpc(SUPABASE_URL!, SUPABASE_PUBLISHABLE_KEY!, SHOW_SECRET!))
-const brain = new Service(store, new LocalLive(), SHOW_SECRET!, 'crowd')
-const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
+const store = SITE ? new PostgresStore(supabaseRpc(SUPABASE_URL!, SUPABASE_PUBLISHABLE_KEY!, SHOW_SECRET!)) : null
+const brain = store ? new Service(store, new LocalLive(), SHOW_SECRET!, 'crowd') : (await import('../../src/server/boot')).boot().service
 const pct = (a: number[]) => { const s = [...a].sort((x, y) => x - y), q = (p: number) => Math.round(s[Math.min(s.length - 1, Math.floor(p * s.length))] ?? 0); return `n=${s.length} half=${q(.5)} most(95%)=${q(.95)} worst=${q(1)} ms` }
 
 const room = await api<any>('create', { rehearsal: false }, 15000)
@@ -40,9 +68,9 @@ const phones: { id: string; c: InstanceType<typeof ShowClient<any>> }[] = []
 const joinT: number[] = []
 await Promise.all(Array.from({ length: N }, async (_, i) => {
   await wait(i * 120)
-  const t = performance.now()
-  for (let k = 0; k < 3; k++) try {
-    const r = await api<any>('join', { code, name: `Guest ${String.fromCharCode(65 + (i % 26))}${i}`, gen: GENERATIONS[i % 4], hostKey: i ? undefined : room.view.hostKey }, 15000)
+  const t = performance.now(), ticket = crypto.randomUUID()
+  for (let k = 0; k < 6; k++) try {
+    const r = await api<any>('join', { code, name: `Guest ${String.fromCharCode(65 + (i % 26))}${i}`, gen: GENERATIONS[i % 4], ticket, hostKey: i ? undefined : room.view.hostKey }, 15000)
     joinT.push(performance.now() - t)
     const c = new ShowClient<any>(r.pass, 'phone'); c.start(); phones.push({ id: r.id, c }); return
   } catch (e) { console.log('join', i, (e as Error).message); await wait(500) }
@@ -67,7 +95,7 @@ while (Date.now() < end) {
   if (!p || p.id === done) continue
   done = p.id; kinds.push(`${p.kind}${p.practice ? '*' : ''}`)
   if (p.kind === 'after') { await wait(4000); break }
-  const l = (await store.load(code))!
+  const l = (await (store ?? (brain as any).store).load(code))!
   if (l.state.phase.id !== p.id) { done = ''; continue }
   if (p.closesAt === null) { setTimeout(() => { if (tv.get().view?.phase.id === p.id) void tv.host({ c: 'next' }).catch(noop) }, 4000); if (!p.accepting) continue }
   for (const pl of active(l.players)) for (const a of brain.botPlan(l, pl)) {

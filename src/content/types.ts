@@ -41,6 +41,8 @@ export interface SecretQuestion {
 export interface ActWord {
   id: string
   word: string
+  /** the same words for the referee: the parts that must be said are in CAPITALS */
+  ref: string
   level: 'easy' | 'medium' | 'hard'
   /** fine for a 6-year-old to act */
   kids: boolean
