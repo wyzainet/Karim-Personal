@@ -288,7 +288,7 @@ export const SCRIPT: Record<string, string> = {
   'board-2': "The leaderboard! Look for your name. If it isn't at the top, keep looking. Keep looking.",
   'board-3': "Let's see who moved. Remember, it's only a game, said nobody in this family, ever.",
   'board-4': 'Here are the scores. Everything can still change, so nobody relax, and nobody cry.',
-  break: 'Food break! You have fifteen minutes. Eat like teta is watching, because she is.',
+  break: 'Food break! Keep an eye on the clock, and eat like teta is watching, because she is.',
   // ---------- The finale ----------
   'finale-open': 'It is time for the family awards. Nobody practised for these. But somebody earned every single one of them tonight.',
   'award-stone': 'The Best Liar. For the lie that worked far too well.',
@@ -320,7 +320,7 @@ export const SCRIPT: Record<string, string> = {
   'award-goat': 'The Greatest Goat. That is a good thing. Greatest Of All Tonight.',
   'award-alarm': 'Wide Awake. For being there, question after question.',
   'award-sport': 'The Good Sport. For playing along, whatever we asked.',
-  cabinet: "Six games, six trophies. Let's see who takes them home.",
+  cabinet: "And now, the trophies. Let's see who takes them home.",
   'team-night': "And now, the Team of the Night. Let's count the marshmallows.",
   third: 'The podium! In third place tonight...',
   second: 'So close to the top. In second place...',
