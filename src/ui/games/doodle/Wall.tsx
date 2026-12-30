@@ -54,7 +54,7 @@ export function Vote({ d }: { d: DoodleTv }) {
     <>
       {k > 0 && sets.length > 1 && <Page key={`o${k - 1}`} set={sets[(k - 1) % sets.length]!} start={0} out many={many} two={two} />}
       <Page key={sets.length > 1 ? k : 0} set={sets[k % sets.length]!} start={700 + (sets.length > 1 && k > 0 ? k * each + 260 : 0)} first={k === 0} many={many} two={two} />
-      <div className={snow.swing} style={{ ...at(60), position: 'absolute', left: 330, top: 0, width: 1180, height: 140 }}><Rope x={90} y2={40} /><Rope x={1090} y2={40} /><Board kind="plank" x={0} y={8} w={1180} h={134} size={72} lines={1}>{say(d)}</Board></div>
+      <div className={snow.swing} style={{ ...at(60), position: 'absolute', left: 362, top: 0, width: 1180, height: 140 }}><Rope x={90} y2={40} /><Rope x={1090} y2={40} /><Board kind="plank" x={0} y={8} w={1180} h={134} size={72} lines={1}>{say(d)}</Board></div>
       <Tag x={40} y={24}>{`Round ${d.round}`}</Tag>
       <Clock x={many ? 1646 : 1670} y={6} size={many ? 250 : 212} />
       <CrowdStrip label={false} />

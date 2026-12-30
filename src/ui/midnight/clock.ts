@@ -45,7 +45,7 @@ export function mood(t: number, calm = false): Mood {
     strings: ease(600, 588, left),
     push: calm ? 0 : t > 0 ? 1 - .55 * ease(64, 90, t) : ease(60, 0, left) ** 1.2,
     swirl: calm ? 0 : ease(62, 40, left) * (.45 + .55 * ease(12, 0, left)) * (1 - ease(4, 14, tail)),
-    ring: beat, strength: beat < 0 ? 0 : t >= 0 ? 1.5 : .62 + .05 * (10 - second) + (second <= 3 ? .18 : 0),
+    ring: calm ? -1 : beat, strength: beat < 0 || calm ? 0 : t >= 0 ? 1.5 : .62 + .05 * (10 - second) + (second <= 3 ? .18 : 0),
     breath: t < -.35 ? 0 : t < 0 ? .25 * ease(-.35, 0, t) : (.25 + .75 * ease(0, .55, t)) * (1 - ease(.8, 2.5, t)),
     warm: .5 + .5 * ease(12, 9, left) - .15 * ease(0, 1, t) - .45 * ease(62, 72, t),
     at: .5 - .115 * ease(62, 72, t), wide: .33 - .17 * ease(10.6, 9.6, left) + .08 * ease(0, 1.2, t) - .08 * ease(62, 72, t),

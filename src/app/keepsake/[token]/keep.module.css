@@ -41,7 +41,7 @@
 .quote { font: 400 1.2rem/1.2 var(--display); margin-top: 5px; overflow-wrap: anywhere; }
 .award .sketch { grid-column: 1 / -1; width: 100%; max-width: 280px; margin: 8px auto 6px; }
 /* next to the words on a laptop, so that a drawing doesn't stretch the award beside it */
-@media (min-width: 1040px) { .award:has(.sketch) { grid-template-columns: 27% 1fr 32%; } .award .sketch { grid-column: auto; margin: 0; } }
+@media (min-width: 1040px) { .award:has(.sketch) { grid-template-columns: 25% 1fr 30%; } .award:has(.sketch) h3 { font-size: 1.6rem; } .award .sketch { grid-column: auto; margin: 0; } }
 .also { font: 400 1.6rem/1.15 var(--display); margin: 44px 0 16px; text-wrap: balance; }
 .titles { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; text-align: left; }
 .titles li { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 18px; background: rgba(9, 16, 46, .5); }

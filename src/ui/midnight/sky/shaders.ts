@@ -18,10 +18,11 @@ const vec2 PIVOT = vec2(.5, .60);
 vec2 toPicture(vec2 s, float zoom, float near) { return (s - PIVOT - uCam.zw * near) / zoom + PIVOT; }
 vec2 fromPicture(vec2 b, float zoom, float near) { return (b - PIVOT) * zoom + PIVOT + uCam.zw * near; }
 `
-// The ring of light of the last ten seconds, running over the real ground: uRing is how far it has come (0 to 1), how strong, how wide.
+// The ring of light of the last ten seconds: it leaves the number and runs outwards over the whole valley, bright in front and soft behind.
 const RING = `
-uniform vec3 uRing;
-float ringAt(float d) { float q = (d - uRing.x) / (uRing.z * (d < uRing.x ? 1.9 : .8)); return exp(-q * q) * uRing.y; }
+uniform vec4 uRing;                        // how far it has come, how strong it still is, how wide it has grown, the height of the number
+float ringFront(vec2 s) { return length((s - vec2(.5, uRing.w)) * vec2(16. / 9., 1.12)) - uRing.x; }
+float ringAt(float d) { float q = d / (d < 0. ? .10 + uRing.z * .16 : .020 + uRing.z * .030); return exp(-q * q) * uRing.y; }
 `
 
 // ---------------------------------------------------------------- a star and the sparks behind it: one ribbon, whose points are the same star a little earlier
@@ -167,7 +168,7 @@ void main() {
   vec2 S = .5 + (vec2(uv.x, 1. - uv.y) - .5) * uVis, asp = vec2(uAspect, 1.);
   vec2 B = toPicture(S, uCam.x, .5), N = toPicture(S, uCam.y, 1.6), K = toPicture(S, 1. + (uCam.x - 1.) * .35, .15);
   vec4 base = texture(uBase, B), win = texture(uWin, B), a = texture(uMapA, B), b = texture(uMapB, B), fore = texture(uFore, N);
-  float solid = base.a, village = win.a, dist = b.r, ring = ringAt(dist);
+  float solid = base.a, village = win.a, dist = b.r, front = ringFront(S), ring = ringAt(front);
   a *= a; b.b *= b.b;
 
   // ---- the ground: moonlight, then every lamp that is on
@@ -175,11 +176,11 @@ void main() {
   vec3 albedo = base.rgb / (max(base.b, .004)) * vec3(1.32, 1.18, 1.); albedo = mix(vec3(.9), clamp(albedo, .2, 1.25), .6);
   float mine = hash2(vec2(floor(b.g * 90.), 3.)), on = smoothstep(b.g - .02, b.g + .02, uAwake * 1.04 - .02), hot = smoothstep(.22, .70, max(win.r, win.g));
   float round = mix(smoothstep(b.g - .26, b.g + .26, uAwake * 1.04), on, hot);                                     // the glass goes on at once; the light it throws on the wall blends with its neighbours'
-  c += win.rgb * mix(vec3(1.05, .92, .74), vec3(1.70, .76, .32), hot) * round * (.70 + .45 * mine) * (1. + ring * 1.3);
+  c += win.rgb * mix(vec3(1.05, .92, .74), vec3(1.70, .76, .32), hot) * round * (.70 + .45 * mine) * (1. + ring * 1.5);
   c += textureLod(uWin, B, 4.6).rgb * vec3(1., .74, .46) * on * (.12 + .13 * uAwake) * (1. + ring * 2.);              // the glow around a window on a cold night
-  c += b.b * albedo * WARM * .42 * smoothstep(.10, .30, uAwake) * (1. + ring * .6);
-  c += a.a * albedo * vec3(1., .56, .27) * .52 * uStrings * (1. + ring * .6);
-  c += ring * albedo * vec3(1., .70, .40) * (.07 + 3. * base.b) * mix(.35, 1., village) * solid; c *= 1. + ring * .35;
+  c += b.b * albedo * WARM * .42 * smoothstep(.10, .30, uAwake);
+  c += a.a * albedo * vec3(1., .56, .27) * .52 * uStrings;
+  c = c * (1. + ring * .55) + ring * vec3(1., .66, .32) * (.02 + .20 * min(base.b * 10., 1.6)) * solid;
 #ifdef SHOW
   vec3 wash = a.r * uWash[0] + a.g * uWash[1] + a.b * uWash[2]; c += wash * albedo;
   vec3 all = (uWash[0] + uWash[1] + uWash[2]) * .333;
@@ -209,7 +210,7 @@ void main() {
   // ---- the number shines into the air around it, and the sky behind it steps back a little
   vec2 q = vec2(max(abs(S.x - .5) - uText.y, 0.) * uAspect, S.y - uText.x); float near = exp(-dot(q, q) * 17.), shade = exp(-dot(q, q) * 34.) * uText.w;
 #ifdef SHOW
-  vec4 sp = texture(uSparks, uv); float front = clamp(sp.a / (max(sp.r, max(sp.g, sp.b)) + 1e-4), 0., 1.), seen = open + (solid - village) * front;
+  vec4 sp = texture(uSparks, uv); float before = clamp(sp.a / (max(sp.r, max(sp.g, sp.b)) + 1e-4), 0., 1.), seen = open + (solid - village) * before;
   vec3 haze = vec3(0.);
   for (int i = 0; i < uLN; i++) { vec2 d = (S - uLP[i].xy) * asp; float r2 = dot(d, d); haze += uLC[i] * (.040 * exp(-r2 * 9.) + .013 * exp(-r2 * 1.6)); }
   sky += haze * (1. + cloud * 1.6);
@@ -224,7 +225,7 @@ void main() {
 #endif
   c += vec3(1., .56, .20) * near * uText.z * (.008 + .020 * uText.z);
   c += albedo * base.b * WARM * uText.z * .55 * exp(-pow(length((S - vec2(.5, .80)) * vec2(1.5, 2.6)), 2.) * 5.);          // and falls on the snow below it
-  vec2 e = (S - vec2(.5, uText.x)) * asp; float er = length(e), sr = (er - .16 - uRing.x * 1.25) / (.10 + uRing.x * .16); c += WARM * exp(-sr * sr) * uRing.y * .050 * (1. - smoothstep(.1, .8, uRing.x)) * (1. - village * .5);
+  vec2 e = (S - vec2(.5, uText.x)) * asp; float er = length(e), line = front / (.008 + .010 * uRing.z); c += vec3(1., .66, .32) * (ring * .030 * open + exp(-line * line) * uRing.y * .042 * (1. - solid * .6));
   c *= 1. + uBreath * .8; c += vec3(1., .55, .20) * uBreath * (.34 * exp(-er * er * 11.) + .05 * exp(-er * er * 2.2));
 
   // ---- the trees right in front of us
@@ -244,7 +245,7 @@ void main() {
 export const BULB_VS = HEAD + `
 layout(location=0) in vec4 aBulb;          // where, how far, which colour
 layout(location=1) in vec2 aWhen;          // when it comes on (0 to 1), a random number
-uniform sampler2D uMapB; uniform float uT, uStrings, uAwake, uPx, uBreath;
+uniform float uT, uStrings, uAwake, uPx, uBreath;
 ${PLACE}
 ${CAMERA}
 ${RING}
@@ -253,9 +254,9 @@ void main() {
   float lamp = step(8.5, aBulb.w), on = lamp > .5 ? smoothstep(aWhen.x, aWhen.x + .04, uAwake) : smoothstep(aWhen.x, aWhen.x + .02, uStrings * 1.03), k = 70. / aBulb.z;
   vec3 c = aBulb.w < 1.5 ? vec3(1., .66, .30) : aBulb.w < 2.5 ? vec3(1., .20, .13) : aBulb.w < 3.5 ? vec3(.30, 1., .42) : aBulb.w < 4.5 ? vec3(1., .80, .36) : vec3(1., .68, .34);
   float tw = lamp > .5 ? 1. : .82 + .30 * sin(uT * (.7 + 1.6 * aWhen.y) + aWhen.y * 60.);
-  float d = textureLod(uMapB, aBulb.xy, 0.).r; tw *= 1. + ringAt(d) * .7 + uBreath * .3;
+  vec2 at = fromPicture(aBulb.xy, uCam.x, .5); tw *= 1. + ringAt(ringFront(at)) * .9 + uBreath * .3;
   float size = (lamp > .5 ? 60. : 38.) * k * uPx; vC = c * on * tw * (lamp > .5 ? 1. : .92); vCore = (lamp > .5 ? .085 : .105);
-  gl_PointSize = max(6., size); gl_Position = on <= 0. ? vec4(2., 2., 0., 1.) : atScene(fromPicture(aBulb.xy, uCam.x, .5));
+  gl_PointSize = max(6., size); gl_Position = on <= 0. ? vec4(2., 2., 0., 1.) : atScene(at);
 }`
 export const BULB_FS = HEAD + `
 in vec3 vC; in float vCore; out vec4 o;

@@ -31,10 +31,10 @@ export function useScore(now: () => number, midnightAt: number, quiet?: boolean)
       { key: 'ask', at: 150_000, until: 1000, do: ask },
       { key: 'last', at: 60_000, until: 300, do: () => { sound.music('lastminute', { fromMs: Math.max(0, 60_000 - left()), fadeMs: left() > 59_000 ? 500 : 200 }); sound.loop('wind', { gain: .2 }) } },
       { key: 'still', at: 12_000, until: 0, do: () => sound.loop(null, { fadeMs: 1500 }) },
-      { key: 'zero', at: 0, until: -900, do: () => { sound.loop(null); sound.fx('bell'); sound.fx('cheer', { at: 260 }); sound.fx('zaghrouta', { at: 1100, gain: .9 }); sound.fx('cheer', { at: 3000, gain: .8 }) } },
+      { key: 'zero', at: 0, until: -2000, do: () => { sound.loop(null); sound.fx('bell'); sound.fx('cheer', { at: 260 }); sound.fx('zaghrouta', { at: 1100, gain: .9 }); sound.fx('cheer', { at: 3000, gain: .8 }) } },
       { key: 'party', at: -6000, until: -Infinity, do: () => sound.music('party', { fadeMs: late ? 600 : 1400 }) },
     ]
-    for (let n = 10; n >= 0; n--) { const url = n ? COUNT[n - 1]! : WISH; plan.push({ key: `say${n}`, at: n * 1000, until: n * 1000 - 350, do: () => void sound.say(url).catch(() => {}) }) }
+    for (let n = 10; n >= 0; n--) { const url = n ? COUNT[n - 1]! : WISH; plan.push({ key: `say${n}`, at: n * 1000, until: n ? n * 1000 - 350 : -2500, do: () => void sound.say(url).catch(() => {}) }) }
     const step = () => {
       if (off) return
       const l = left(); let next = 1000

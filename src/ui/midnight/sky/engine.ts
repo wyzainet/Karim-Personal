@@ -21,7 +21,7 @@ export class Engine {
   private canvas = document.createElement('canvas'); private art?: Pictures
   private programme: Programme
   private raf = 0; private gone = false
-  private t = NaN; private read = NaN; private last = 0; private still = 0
+  private t = NaN; private read = NaN; private last = 0; private still = 0; private drawn = 0
   private pace = new Pace()
   private n = 0; private cpu = 0; private worst = 0; private since = 0
   private smoke: Shell[] = []; private wash = new Float32Array(9); private pool: Light[] = Array.from({ length: 48 }, () => ({ x: 0, y: 0, r: 0, g: 0, b: 0 })); private lights: Light[] = []
@@ -60,6 +60,8 @@ export class Engine {
     const k = Math.min(devicePixelRatio || 1, 1920 / b.width, 1080 / b.height) * (this.pace.quality > .5 ? 1 : .72)
     this.painter.resize(Math.round(b.width * k), Math.round(b.height * k)); this.still = 0
     const wide = b.width / b.height / (16 / 9); this.fit = Math.min(wide, 1 / wide); this.pen()
+    // a new size wipes the picture: draw it again before anybody can see the hole
+    if (Number.isFinite(this.t) && !this.painter.lost) this.painter.draw(this.picture(this.t, this.programme.at(this.t)))
   }
   /** Dots of the year's shape, for the sparks that write it: x, y (lines from the middle of the stage, up), when (seconds after midnight), a random number. */
   write(dots: Float32Array) { this.dots = dots; this.pen() }
@@ -79,6 +81,7 @@ export class Engine {
     const gap = this.last ? now - this.last : 16.7, start = performance.now(); this.last = now
     const before = this.t, t = this.clock(gap / 1000), painter = this.painter!
     if (painter.lost) return
+    if (t !== before && t < -12 && (++this.drawn === 60 || (before < -14 && t >= -14))) this.rehearse()
     if (t !== before) this.still = 0; else if (++this.still > 3) return   // a clock that stands still, for photos
     const shells = this.programme.at(t), near = t > -3 && this.o.onBoom && t > before && t - before < 1.5
     // Real booms trail the light by three seconds for each kilometre. These are about 500 m away, softened so that the two still feel joined.
@@ -86,13 +89,17 @@ export class Engine {
       this.programme.opened(before, t, (s) => { if (s.kind !== 'comet') this.o.onBoom!({ size: s.size * (s.near ? 1 : .6), delayMs: Math.round(Math.hypot(s.near ? 420 : 900, s.x * .55, s.y * .8) / 343 * 340) }) })
       this.programme.launched(before, t, (s) => this.o.onBoom!({ size: s.size, delayMs: s.near ? 200 : 700, launch: true }))
     }
+    painter.draw(this.picture(t, shells)); this.stats.shots++
+    this.measure(gap, performance.now() - start, now, shells.length)
+  }
+  private picture(t: number, shells: readonly Shell[]): Frame {
     this.smoke.length = 0; if (t > 0) this.programme.opened(t - SMOKE, t, this.keep)
     this.light(t, shells)
     const m = mood(t, this.calm.matches); m.at = .5 + (m.at - .5) * this.fit; m.wide *= this.fit
-    const f: Frame = { t, mood: m, shells, smoke: this.smoke, lights: this.lights, wash: this.wash, quality: this.pace.quality, calm: this.calm.matches }
-    painter.draw(f); this.stats.shots++
-    this.measure(gap, performance.now() - start, now, shells.length)
+    return { t, mood: m, shells, smoke: this.smoke, lights: this.lights, wash: this.wash, quality: this.pace.quality, calm: this.calm.matches }
   }
+  /** Graphics cards prepare each kind of drawing when it is first used, which can take a moment. So two pictures of the show are drawn early and covered at once by the real one: nobody sees them, and midnight doesn't stutter. */
+  private rehearse() { for (const t of [3, 55]) this.painter!.draw(this.picture(t, this.programme.at(t))); this.last = 0 }
   private keep = (s: Shell) => { if (this.smoke.length < 34) this.smoke.push(s) }
 
   /** How much each flower lights the valley. Bright ones flare up in a tenth of a second and fade; `soft` ones only swell. The sum has a soft ceiling. */

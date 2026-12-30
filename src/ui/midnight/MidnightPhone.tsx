@@ -38,7 +38,7 @@ export function MidnightPhone() {
       ) : (
         <div className={s.middle} role="timer" aria-label={`${text} left`}>
           {!last && <p className={s.text}>{left > 60_000 ? `until ${newYear(view!.midnightAt)}` : left > 20_000 ? 'Everyone up' : 'Find someone to hug'}</p>}
-          {last ? <div key={text} className={s.ten} data-end={left <= 3000 || undefined}>{text}</div> : <div className={s.timer} data-long={text.length > 5 || undefined}>{[...text].map((c, i) => <span key={text.length - i} data-colon={c === ':' || undefined}><em key={c}>{c}</em></span>)}</div>}
+          {last ? <div key={text} className={s.ten} data-end={left <= 3000 || undefined}>{text}</div> : <div className={s.timer} data-long={text.length > 5 || undefined}>{[...text].map((c, i) => <span key={text.length - i} data-c={c} data-colon={c === ':' || undefined}><em key={c}>{c}</em></span>)}</div>}
           {!last && <p className={s.small}>Come to the TV. This is the one to watch together.</p>}
         </div>
       )}

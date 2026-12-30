@@ -10,10 +10,13 @@
 .middle { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
 /* white-hot glass with a warm edge, like the numbers on the TV */
 .timer, .ten, .year, .wish { font-family: Gloock, Georgia, serif; font-weight: 400; color: #fff8e6; text-shadow: 0 0 .02em #ffd48a, 0 0 .10em rgb(255 176 84 / .85), 0 0 .34em rgb(255 140 50 / .5); line-height: 1; }
-.timer { display: flex; justify-content: center; font-size: min(7.2rem, 31vw); }
+.timer { display: flex; justify-content: center; font-size: min(7.2rem, 31vw); isolation: isolate; }
 .timer[data-long] { font-size: min(5.4rem, 20.5vw); }
 .timer span { width: .6em; display: grid; justify-items: center; }
-.timer span[data-colon] { width: .27em; }
+/* the glow lies under all the digits, so it never falls on the one next to it */
+.timer span::before { content: attr(data-c); grid-area: 1 / 1; z-index: -1; color: transparent; }
+.timer em { grid-area: 1 / 1; text-shadow: none; }
+.timer span[data-colon] { width: .31em; }
 .timer em, .ten { font-style: normal; animation: come 340ms cubic-bezier(.3, 0, .2, 1) backwards; }
 @keyframes come { from { opacity: 0; transform: translateY(.06em) } }
 .ten { font-size: min(17rem, 62vw, 40dvh); animation: land 420ms cubic-bezier(.16, .8, .3, 1) backwards; }

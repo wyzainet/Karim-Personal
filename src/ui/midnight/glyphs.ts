@@ -4,11 +4,14 @@
  */
 export const FONT = 'Gloock'
 /** Digits stand in cells of the same width, so nothing moves when one of them changes. In parts of the letter size. */
-export const CELL = .6, COLON = .27
+export const CELL = .625, COLON = .27
 /** Room around each letter for its halo, in parts of the letter size. */
 export const PAD = .36
 
-export interface Letter { sheet: HTMLCanvasElement; /** in parts of the letter size, halo included */ w: number; h: number }
+/** A painted canvas and its size, in parts of the letter size. */
+export interface Sheet { c: HTMLCanvasElement; w: number; h: number }
+/** Halo and letter are apart, so that no halo ever falls on the letter next to it. `wide`: the letter without its halo. */
+export interface Letter { halo: Sheet; ink: Sheet; wide: number }
 
 export async function paint(text: string, px: number, o: { cell?: number; glow?: number; spacing?: number } = {}): Promise<Letter> {
   await document.fonts.load(`${Math.round(px)}px "${FONT}"`, text)
@@ -26,8 +29,9 @@ export async function paint(text: string, px: number, o: { cell?: number; glow?:
   const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const b = s.getContext('2d')!; setUp(b)
   const glass = b.createLinearGradient(0, y - .7 * px, 0, y); glass.addColorStop(0, '#ffeec8'); glass.addColorStop(.5, '#ffd287'); glass.addColorStop(1, '#ffb65e'); b.fillStyle = glass; b.fillText(text, x, y)
   b.globalCompositeOperation = 'source-atop'; soft(b, 'rgb(255 247 226 / .92)', .034, 2)
-  g.drawImage(s, 0, 0)
-  s.width = 0; return { sheet: c, w: wide / px, h: high / px }
+  // only the halo needs all that room
+  const cut = Math.floor((PAD - .05) * px), ink = document.createElement('canvas'); ink.width = c.width - 2 * cut; ink.height = c.height - 2 * cut; ink.getContext('2d')!.drawImage(s, -cut, -cut); s.width = 0
+  return { halo: { c, w: c.width / px, h: c.height / px }, ink: { c: ink, w: ink.width / px, h: ink.height / px }, wide: wide / px - 2 * PAD }
 }
 
 /** Dots inside the letters, from left to right, for the sparks that write them. Across and down, in parts of the letter size from the middle of the text. */

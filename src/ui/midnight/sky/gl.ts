@@ -152,8 +152,8 @@ export class GLPainter implements Painter {
 
     const m = f.mood, t = f.t % 20000, drift = f.calm ? 0 : 1, zoom = 1.012 + .055 * m.push, near = 1.02 + .12 * m.push, aspect = WIDE / LINES
     const cam = [zoom, near, Math.sin(t * .11) * .0011 * drift, Math.sin(t * .083 + 1) * .0009 * drift] as const
-    const ring = m.ring < 0 ? [0, 0, 1] as const : [Math.pow(m.ring, .9) * (f.t >= 0 ? .5 : .58), m.strength * Math.exp(-m.ring * (f.t >= 0 ? .8 : 1.3)) * Math.min(1, m.ring * 9 + .15), .030 + m.ring * .045] as const
-    const use = (p: Program) => { gl.useProgram(p.p); const u = p.u; gl.uniform2f(u.uVis!, ...this.vis); if (u.uCam) gl.uniform4f(u.uCam, ...cam); if (u.uRing) gl.uniform3f(u.uRing, ...ring); if (u.uT) gl.uniform1f(u.uT, t); if (u.uPx) gl.uniform1f(u.uPx, this.h / 1080); return u }
+    const far = Math.max(0, m.ring) / (f.t >= 0 ? 2.6 : 1), ring = [.20 + (f.t >= 0 ? 1.1 : .88) * far ** .78, m.ring < 0 ? 0 : m.strength * .8 * (1 - far) ** 1.1 * Math.min(1, m.ring * 8), far, m.at] as const
+    const use = (p: Program) => { gl.useProgram(p.p); const u = p.u; gl.uniform2f(u.uVis!, ...this.vis); if (u.uCam) gl.uniform4f(u.uCam, ...cam); if (u.uRing) gl.uniform4f(u.uRing, ...ring); if (u.uT) gl.uniform1f(u.uT, t); if (u.uPx) gl.uniform1f(u.uPx, this.h / 1080); return u }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); gl.disable(gl.BLEND); gl.bindVertexArray(this.vao.none)
     let u = use(busy ? this.prog.show : this.prog.still)
@@ -168,7 +168,7 @@ export class GLPainter implements Painter {
 
     // small lights: brighter, never darker than what is behind them
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR)
-    u = use(this.prog.bulb); gl.activeTexture(gl.TEXTURE3); gl.uniform1i(u.uMapB!, 3); gl.uniform1f(u.uStrings!, m.strings); gl.uniform1f(u.uAwake!, m.awake); gl.uniform1f(u.uBreath!, m.breath)
+    u = use(this.prog.bulb); gl.uniform1f(u.uStrings!, m.strings); gl.uniform1f(u.uAwake!, m.awake); gl.uniform1f(u.uBreath!, m.breath)
     gl.bindVertexArray(this.vao.bulbs); gl.drawArrays(gl.POINTS, 0, BULBS.length)
     if (this.count.pen && f.t > 0 && f.t < 8) { u = use(this.prog.pen); gl.bindVertexArray(this.vao.pen); gl.drawArrays(gl.POINTS, 0, this.count.pen) }
 
