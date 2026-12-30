@@ -259,7 +259,7 @@ export function etaMs(s: RoomState, n: number, now: number): number {
 const breakEnd = (e: Env, s: RoomState) =>
   e.now + Math.max(5 * 60_000, Math.min(BREAK_MS, Math.floor((s.finishBy - etaMs({ ...s, breakTaken: true }, active(e.players).length, e.now)) / 60_000) * 60_000))
 
-const SHORTEN: GameId[] = ['bluff', 'doodle', 'clash', 'who', 'likely', 'act']
+const SHORTEN: GameId[] = ['bluff', 'doodle', 'act', 'clash', 'who', 'likely']
 /** Shorten what's left, least painful first, until the finale lands before the finish time. Never touches a choice the host made. */
 export function fitClock(s: RoomState, n: number, now: number): RoomState {
   let out: RoomState = { ...s, plan: s.plan.map(p => (p.done || p.lock ? p : { ...p, short: false })) }

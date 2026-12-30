@@ -13,7 +13,8 @@ export function makePhase(state: Pick<RoomState, 'phase' | 'tvDelay'> | null, sp
   const n = (state?.phase.n ?? 0) + 1
   const startsAt = now + (allIn ? LEAD + 700 : LEAD) + (state?.tvDelay ?? 0)
   const voice = voiceMs(spec.say)
-  const opensAt = spec.accept ? startsAt + Math.max(spec.readMs ?? 0, voice) : startsAt
+  // a question is read out first; a screen that waits for people instead of a clock takes their taps at once
+  const opensAt = spec.accept ? startsAt + Math.max(spec.readMs ?? 0, spec.secs === null ? 0 : voice) : startsAt
   const endsAt = spec.secs === null ? null : spec.accept ? opensAt + spec.secs * 1000 : startsAt + Math.max(spec.secs * 1000, voice + 400)
   return {
     id: `${n}-${spec.kind}`, n, kind: spec.kind, startsAt, opensAt, endsAt,
