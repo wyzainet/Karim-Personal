@@ -2,7 +2,7 @@
 .sign { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; position: relative; max-width: 100%; color: var(--cream); text-align: center; font-family: var(--display); font-weight: 400; line-height: 1.1; text-wrap: balance; padding: .66em .8em .5em;
   background: linear-gradient(rgba(255, 220, 170, .1), transparent 20%, rgba(0, 0, 0, .3)), repeating-linear-gradient(1.5deg, rgba(20, 8, 2, .26) 0 .05em, transparent .05em .17em, rgba(255, 200, 140, .05) .17em .2em), linear-gradient(#5a3520, var(--wood) 50%, #38200f);
   border-radius: .2em; box-shadow: 0 -.12em 0 var(--snow), 0 .1em 0 var(--wood-dark), 0 .26em .5em rgba(5, 8, 26, .5); text-shadow: 0 -.03em .02em #120803, 0 .03em .02em rgba(255, 214, 160, .3); }
-.signTop { font-family: var(--body); font-weight: 700; font-size: .5em; line-height: 1.2; margin-bottom: .3em; opacity: .95; }
+.signTop { font-family: var(--body); font-weight: 700; font-size: max(.5em, 1rem); line-height: 1.2; margin-bottom: .3em; opacity: .95; }
 
 /* ---------- phone buttons: they have weight ---------- */
 .btn { --face: var(--paper); --hi: #fff; --lo: #ecdcbc; --edge: #a98f63; --text: var(--ink); display: flex; align-items: center; justify-content: center; gap: .6rem; width: 100%; min-height: 58px; padding: .5rem 1rem; border: 0; border-radius: 18px; color: var(--text); background: linear-gradient(var(--hi), var(--face) 45%, var(--lo));

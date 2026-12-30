@@ -1,50 +1,94 @@
 'use client'
 import { useState } from 'react'
+import type { PublicPlayer } from '@/engine/types'
 import { useBeat, useClient, useOpen, usePeople, usePhone } from '../../live/useShow'
 import { Btn, Face, PersonPicker } from '../../kit'
-import { Ask, Locked, LookUp, Points, useNote, whyNot } from '../../phone/parts'
+import { Ask, Locked, LookUp, Result, useNote, whyNot } from '../../phone/parts'
 import s from '../../phone/phone.module.css'
 
-const SPEECH = [{ id: 'defend', t: 'I defend myself' }, { id: 'guilty', t: 'Guilty. No regrets' }, { id: 'recount', t: 'I demand a recount' }]
+interface Data {
+  step: 'vote' | 'reveal' | 'speech'; i: number; text: string
+  crowned?: string[]; iAmCrowned?: boolean
+  /** three things to say for yourself, and the one you said */
+  replies?: string[]; said?: string | null
+  also?: string
+}
+
+/** Said after voting. A different one every round. */
+const QUIET = ['Now look innocent.', "Don't look at them now.", 'They will never know. Unless you laugh.', 'Keep a straight face.', 'Whistle. Look at the ceiling.', 'If they ask, it was somebody else.', 'The snowman keeps secrets.', 'No smiling. They can tell.']
+const MYSELF = ['Honest. We like that.', 'Brave. Very brave.', 'You know yourself well.', 'Somebody had to say it.']
 
 export function Phone() {
+  const { view } = usePhone()
+  const d = view!.data as unknown as Data
+  if (d.step === 'vote') return <Vote d={d} />
+  if (d.step === 'speech') return d.iAmCrowned ? <Speak d={d} /> : <Listen d={d} />
+  return <Result>{d.also && <p className={s.small}>{d.also}</p>}</Result>
+}
+
+function Vote({ d }: { d: Data }) {
   const { view, sent } = usePhone()
-  const c = useClient()
-  const open = useOpen()
-  const who = usePeople()
+  const c = useClient(), open = useOpen(), who = usePeople()
   const [note, say] = useNote()
-  const [busy, setBusy] = useState(false)
-  const speechOpen = useBeat(1200)
-  const d = view!.data as any
-  if (d.step === 'vote') {
-    const mine = sent.a as string | undefined
-    if (mine) return <><Locked title={mine === view!.me.id ? 'You voted for yourself. Brave.' : <>You picked {who(mine)?.name}</>}>{who(mine) && <Face p={who(mine)!} size={130} teams={view!.teams} />}<p className={s.small}>Now look innocent.</p></Locked>{note}</>
+  const mine = who(sent.a as string | undefined)
+  if (mine) {
+    const self = mine.id === view!.me.id
     return (
-      <Ask q={<>Who is most likely to {d.text}?</>}>
-        <PersonPicker people={view!.people} disabled={!open} verb={n => `Vote for ${n}`} onPick={async id => { navigator.vibrate?.(15); const r = await c.send('a', id); if (r.result !== 'ok') say(whyNot(r)) }} />
-        {note}
-      </Ask>
+      <Locked title={self ? 'You picked yourself.' : `You picked ${mine.name}.`}>
+        <Face p={mine} size={150} teams={view!.teams} mood={self ? 'smug' : 'happy'} />
+        <p className={s.small}>{(self ? MYSELF : QUIET)[d.i % (self ? MYSELF : QUIET).length]}</p>
+      </Locked>
     )
   }
-  const crowned: string[] = d.crowned ?? []
-  if (d.step === 'speech' && d.iAmCrowned) {
-    return (
-      <div className={s.center}>
-        <Face p={view!.me} size={130} crowned teams={view!.teams} />
-        {d.speech ? <div className={s.big}>{SPEECH.find(x => x.id === d.speech)?.t}!</div> : (
-          <><div className={s.big}>What do you say to the family?</div>
-            <div className={s.stack} style={{ width: '100%' }}>{SPEECH.map(x => <Btn key={x.id} kind="main" disabled={busy || !speechOpen} onClick={async () => { setBusy(true); await c.send('speech', x.id); setBusy(false) }}>{x.t}</Btn>)}</div></>
-        )}
-      </div>
-    )
+  const vote = async (id: string) => {
+    navigator.vibrate?.([18, 40, 30])
+    const r = await c.send('a', id)
+    if (r.result !== 'ok') say(whyNot(r))
+  }
+  return <Ask q={`Who is most likely to ${d.text}?`}><PersonPicker people={view!.people} disabled={!open} verb={n => `Vote for ${n}`} onPick={vote} />{note}</Ask>
+}
+
+/** For the one with the hat: three things to say, and the TV says it for them. */
+function Speak({ d }: { d: Data }) {
+  const { view } = usePhone()
+  const c = useClient()
+  const [busy, setBusy] = useState(false)
+  const [note, tell] = useNote()
+  // the buttons wait a moment, so a tap meant for the screen before doesn't choose for you
+  const open = useBeat(700)
+  const speak = async (i: number) => {
+    setBusy(true); navigator.vibrate?.([20, 40, 60])
+    const r = await c.send('speech', i)
+    if (r.result !== 'ok') { tell(whyNot(r)); setBusy(false) }
   }
   return (
+    <div className={s.center}>
+      <Hatted p={view!.me} size={d.said ? 140 : 88} />
+      {d.said ? <><div className={s.big}>{d.said}</div><p className={s.small}>Look up! The whole family heard that.</p></> : (
+        <>
+          <div className={s.big}>What do you say to the family?</div>
+          <div className={s.stack} style={{ width: '100%' }}>{d.replies?.map((t, i) => <Btn key={t} kind={(['main', 'soft', undefined] as const)[i]} disabled={busy || !open} onClick={() => speak(i)}>{t}</Btn>)}</div>
+        </>
+      )}
+      {note}
+    </div>
+  )
+}
+
+function Listen({ d }: { d: Data }) {
+  const who = usePeople()
+  const ps = (d.crowned ?? []).map(who).filter((p): p is PublicPlayer => !!p)
+  return (
     <LookUp>
-      {d.iAmCrowned ? <><Face p={view!.me} size={130} crowned teams={view!.teams} /><div className={s.big}>{d.votesForMe} {d.votesForMe === 1 ? 'vote says' : 'votes say'} it's you</div></>
-        : d.points > 0 ? <div className={s.big}>You read this family well</div>
-          : !crowned.length ? <div className={s.big}>Nobody agrees on this one</div> : <div className={s.big}>{crowned.length > 1 ? 'The family picked other people' : `The family picked ${who(crowned[0])?.name ?? 'someone else'}`}</div>}
-      {d.points > 0 && <Points n={d.points} />}
-      {!d.iAmCrowned && crowned.length > 0 && d.votesForMe > 0 && <p className={s.small}>{d.votesForMe === 1 ? 'One person' : `${d.votesForMe} people`} picked you, by the way.</p>}
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 14 }}>{ps.map(p => <Hatted key={p.id} p={p} size={ps.length > 1 ? 84 : 128} />)}</div>
+      <div className={s.big}>{ps.length === 1 ? <>{ps[0]!.name}<br />has something to say</> : 'They have something to say'}</div>
+      <p className={s.small}>Look up!</p>
     </LookUp>
   )
+}
+
+/** The hat sticks out above the face, so it gets its own room. */
+function Hatted({ p, size }: { p: PublicPlayer; size: number }) {
+  const { view } = usePhone()
+  return <div style={{ paddingTop: size * 0.58, lineHeight: 0 }}><Face p={p} size={size} teams={view!.teams} crowned mood="smug" /></div>
 }

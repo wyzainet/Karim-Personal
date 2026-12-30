@@ -22,11 +22,12 @@ let fonts = false, version = 0
 const changed = () => { version++; subs.forEach(f => f()) }
 const nap = (ms: number) => new Promise(r => setTimeout(r, ms))
 
-export function load(n: Art): Promise<void> {
+/** `now`: a screen is waiting for it, so it goes ahead of everything else. */
+export function load(n: Art, now = false): Promise<void> {
   let p = asked.get(n)
   if (!p) {
     // a picture that fails is asked for again: the laptop's connection may have blinked
-    p = (async () => { for (let i = 0; i < 12; i++) { const im = new Image(); im.src = url(n); try { await im.decode(); got.set(n, im); changed(); return } catch { await nap(Math.min(8000, 400 * 2 ** i)) } } })()
+    p = (async () => { for (let i = 0; i < 12; i++) { const im = new Image(); if (now) im.fetchPriority = 'high'; im.src = url(n); try { await im.decode(); got.set(n, im); changed(); return } catch { await nap(Math.min(8000, 400 * 2 ** i)) } } })()
     asked.set(n, p)
   }
   return p
@@ -39,9 +40,11 @@ export function ready(): Promise<void> {
   all ??= (async () => {
     // the letters get a head start, then the parts every screen uses, then the places
     const face = Promise.all(["700 40px 'Averia Serif Libre'", "400 40px Kavoon", "400 40px 'Rammetto One'"].map(f => document.fonts.load(f).catch(() => 0))).then(() => { fonts = true; changed() })
-    const first: Art[] = ['stitch0', 'stitch1', 'stitch2', 'plank', 'panel', 'tag', 'bank', 'square', 'facade_dark', 'facade_lit']
-    const rest = (Object.keys(ART) as Art[]).filter(n => !first.includes(n))
-    await Promise.race([nap(12_000), (async () => { await Promise.all([face, ...first.map(load)]); await Promise.all(rest.map(load)) })()])
+    const first: Art[] = ['stitch0', 'stitch1', 'stitch2', 'plank', 'panel', 'tag', 'arrow', 'bank', 'facade_dark', 'facade_lit', 'wide', 'square']
+    // in the order of the evening, so even a slow connection stays ahead of the show
+    const places: Art[] = ['piste', 'shelf', 'stage', 'barn', 'slope', 'chalet', 'lake', 'wall', 'night', 'peak']
+    const rest = (Object.keys(ART) as Art[]).filter(n => !first.includes(n) && !places.includes(n))
+    await Promise.race([nap(12_000), (async () => { for (const group of [first, places, rest]) await Promise.all([face, ...group.map(n => load(n))]) })()])
   })()
   return all
 }
@@ -51,6 +54,7 @@ const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f
 export function useArt(...names: Art[]): boolean {
   useSyncExternalStore(subscribe, () => version, () => 0)
   if (typeof window === 'undefined') return false
-  void ready(); names.forEach(n => void load(n))
+  // what this screen needs goes first, then everything for the rest of the evening
+  names.forEach(n => void load(n, true)); void ready()
   return fonts && names.every(n => got.has(n))
 }

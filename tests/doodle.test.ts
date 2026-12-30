@@ -167,10 +167,10 @@ describe('Doodle Disaster', () => {
     await until(night, 'doodle.vote')
     await open(night)
     s = await game(night)
-    const own = s.papers.find(p => p.by === other)!.id
-    expect((await send(night, other, 'a', own)).message).toContain('your own')
-    expect((await send(night, other, 'a', 'nonsense')).result).toBe('refused')
-    expect((await send(night, other, 'a', s.wall.find(id => id !== own))).result).toBe('ok')
+    const own = s.wall[0]!, artist = s.papers.find(p => p.id === own)!.by
+    expect((await send(night, artist, 'a', own)).message).toContain('your own')
+    expect((await send(night, artist, 'a', 'nonsense')).result).toBe('refused')
+    expect((await send(night, artist, 'a', s.wall[1])).result).toBe('ok')
   })
 
   it('keeps a drawing on the shelf while it grows, collects it when the time is up, and never touches it again', async () => {

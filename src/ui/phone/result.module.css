@@ -1,8 +1,8 @@
 /* What happened to you. Only transform and opacity move; every delay is counted from the TV's punchline (--late: how long ago that was). */
-.res { position: relative; gap: 0; }
-.res > * { position: relative; }
+.res { position: relative; overflow: visible; }
+.inner { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
 /* (.res twice: this has to win over every `animation:` below) */
-.res.res [style*='--d'], .res.res .glow, .res.res .beam, .res.res .pic, .res.res .squash, .res.res .hat, .res.res .ball, .res.res .puff, .res.res .ice { animation-delay: calc(var(--d, 0ms) - var(--late, 0ms)); }
+.res.res [style*='--d'], .res.res .glow, .res.res .beam, .res.res .pic, .res.res .squash, .res.res .hat, .res.res .ball, .res.res .cap, .res.res .puff, .res.res .ice { animation-delay: calc(var(--d, 0ms) - var(--late, 0ms)); }
 
 /* the light */
 .res > .glow, .res > .beam { position: fixed; inset: 0; pointer-events: none; animation-name: warm; animation-duration: 1500ms; animation-fill-mode: both; animation-timing-function: ease-out; }
@@ -13,7 +13,7 @@
 @keyframes warm { 0% { opacity: 0 } 25% { opacity: 1 } 100% { opacity: .8 } }
 
 /* the picture: room for the hat above it */
-.stage { width: var(--f); height: calc(var(--f) * 1.62); flex: none; }
+.stage { position: relative; width: var(--f); height: calc(var(--f) * 1.62); flex: none; }
 .pic { position: absolute; left: 0; bottom: 0; width: var(--f); height: var(--f); animation: bounce 560ms both; }
 .squash { position: absolute; inset: 0; transform-origin: 50% 100%; animation: squash 420ms both; }
 .res .squash { --d: 640ms; }
@@ -55,7 +55,10 @@
 [data-mood='wrong'] .squash { --d: 520ms; }
 .ball { position: absolute; left: 18%; bottom: calc(var(--f) * 1.06); width: 64%; animation: plop 1100ms both; transform-origin: 50% 92%; }
 @keyframes tip { 0% { transform: none } 40% { transform: translateY(46%) rotate(9deg) scale(1.05, .92) } 65% { transform: translateY(36%) rotate(5deg) } 100% { transform: translateY(40%) rotate(7deg) } }
-@keyframes plop { 0% { transform: translate(-34vw, -70vh) rotate(-200deg) scale(.8); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .85, .6) } 47% { transform: translate(0, 0); animation-timing-function: ease-out } 60% { transform: translateY(34%) scale(1.42, .4) } 74% { transform: translateY(26%) scale(1.3, .52) } 100% { transform: translateY(30%) scale(1.32, .46); opacity: 1 } }
+@keyframes plop { 0% { transform: translate(-34vw, -70vh) rotate(-200deg) scale(.8); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .85, .6) } 47% { transform: translate(0, 34%); opacity: 1; animation-timing-function: ease-out } 53% { transform: translateY(48%) scale(1.3, .5); opacity: 0 } 100% { opacity: 0 } }
+/* what is left of it, on the crown of the hat */
+.cap { position: absolute; left: 15%; bottom: 73%; width: 66%; --d: 520ms; transform-origin: 50% 90%; animation: cap 420ms both; }
+@keyframes cap { 0% { transform: rotate(5deg) scale(.5, 1.5); opacity: 0 } 40% { transform: rotate(5deg) translateY(8%) scale(1.14, .72); opacity: 1 } 70% { transform: rotate(5deg) scale(.96, 1.08) } 100% { transform: rotate(5deg); opacity: 1 } }
 @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
 
 /* you believed it: onto the ice, once round, and down */
@@ -77,6 +80,7 @@
   .res .burst { display: none }
   .res .glow, .res .beam, .res .stage, .res .pic, .res .squash, .res .hat, .res .ball, .res .ice, .res .title, .res .line, .res .rise, .res .total, .res .would, .res .why li { animation-name: fade; animation-duration: 400ms; animation-timing-function: ease-out }
   .res[data-mood='wrong'] .hat { animation: none; transform: translateY(40%) rotate(7deg) }
-  .res[data-mood='wrong'] .ball { animation: none; transform: translateY(30%) scale(1.32, .46) }
+  .res[data-mood='wrong'] .ball { display: none }
+  .res[data-mood='wrong'] .cap { animation: none; transform: rotate(5deg) }
   .res[data-mood='fooled'] .pic { animation: none; transform: rotate(11deg) }
 }

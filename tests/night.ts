@@ -50,9 +50,11 @@ export class Night {
     if (l.state.phase.accepting || l.state.phase.endsAt) {
       const acts = active(l.players).filter(p => ids.includes(p.id)).flatMap(p => this.svc.botPlan(l, p).map(a => ({ id: p.id, ...a }))).sort((a, b) => a.at - b.at)
       const { opensAt, endsAt, id } = l.state.phase
+      let alive = this.t
       for (const a of acts) {
         this.t = Math.max(this.t, Math.round(opensAt + a.at * ((endsAt ?? opensAt + 20_000) - opensAt)))
-        await this.store.seen(this.code, a.id, false)
+        // real phones say hello all the time; on a long screen (drawing: 75 s) nobody may fall asleep between two answers
+        if (this.t - alive > 8000) { alive = this.t; await this.keepAlive(ids) } else await this.store.seen(this.code, a.id, false)
         const r = await this.svc.send({ pass: this.pass[a.id]!, phaseId: id, key: a.key, value: a.value, at: this.t })
         if (r.result === 'moved') break
       }

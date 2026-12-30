@@ -57,6 +57,8 @@ const S: Record<string, Over> = {
   midnight: { view: { midnight: { mode: 'auto', since: 0 }, midnightAt: Date.now() + 9500 } },
   lobby: { kind: 'lobby', team: null }, ready1: { kind: 'lobby', team: null, view: { ready: 1 } as never }, ready2: { kind: 'lobby', team: null, host: true, view: { ready: 1 } as never }, secrets: { kind: 'lobby', team: null, view: { ready: 2 } as never },
   hostgames: { host: true, body: () => <HostSheet onClose={() => {}} tab="games" /> }, hostpeople: { host: true, body: () => <HostSheet onClose={() => {}} tab="people" /> }, join: { join: '' }, name: { join: 'SNOW' }, back: { join: 'LATE' }, selfie: { team: null, body: () => <Selfie onDone={() => {}} onSkip={() => {}} /> }, animal: { team: null, body: () => <AnimalPicker onDone={() => {}} /> },
+  few: { kind: 'lobby', team: null, host: true, view: { ready: 1, host: { ...PANEL, crew: PANEL.crew.slice(0, 2) } } as never },
+  hostlate: { host: true, view: { host: { ...PANEL, midnightAt: PANEL.eta - 60_000, plan: PANEL.plan.map(p => ({ ...p, short: true })) } } as never, body: () => <HostSheet onClose={() => {}} /> },
   host: { host: true, body: () => <HostSheet onClose={() => {}} /> }, hostwait: { kind: 'seats', host: true },
 }
 

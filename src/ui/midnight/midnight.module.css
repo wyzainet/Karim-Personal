@@ -1,0 +1,18 @@
+/* ---------- TV: everything on the 1920 x 1080 stage ---------- */
+.scene { position: absolute; inset: 0; }
+/* the night sky until the pictures have arrived */
+.sky { position: absolute; background: linear-gradient(#0b1126, #1c2a52 60%, #2a3a68); overflow: hidden; }
+.words { position: absolute; inset: 0; pointer-events: none; }
+/* a few large flakes drift past in front of the number */
+.close { position: absolute; inset: 0; pointer-events: none; }
+.close i { position: absolute; top: -60px; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, rgb(236 243 255 / .55), rgb(226 236 255 / .22) 45%, transparent 70%); animation: past 15s linear infinite; }
+.close i:nth-child(1) { left: 12%; animation-delay: -3s }
+.close i:nth-child(2) { left: 31%; animation-delay: -11s; animation-duration: 18s; width: 24px; height: 24px }
+.close i:nth-child(3) { left: 44%; animation-delay: -6.5s; animation-duration: 21s; width: 20px; height: 20px }
+.close i:nth-child(4) { left: 57%; animation-delay: -14s; animation-duration: 17s; width: 28px; height: 28px }
+.close i:nth-child(5) { left: 70%; animation-delay: -1s; animation-duration: 20s; width: 22px; height: 22px }
+.close i:nth-child(6) { left: 83%; animation-delay: -9s; animation-duration: 16s }
+.close i:nth-child(7) { left: 95%; animation-delay: -12.5s; animation-duration: 19s; width: 26px; height: 26px }
+@keyframes past { 25% { transform: translate(34px, 300px) } 50% { transform: translate(10px, 600px) } 75% { transform: translate(52px, 900px) } to { transform: translate(30px, 1200px) } }
+
+@media (prefers-reduced-motion: reduce) { .close { display: none } }

@@ -17,7 +17,7 @@ import tv from '@/ui/tv/tv.module.css'
 const NAMES = ['Karim', 'Teta Salma', 'Jeddo Fouad', 'Abdel Rahman K', 'Nour', 'Ziad', 'Karma', 'Jad', 'Tala', 'Sami', 'Yara', 'Omar', 'Lynn', 'Rami', 'Dana', 'Fares', 'Maya', 'Walid', 'Hala', 'Rasha']
 const people = (n: number): PublicPlayer[] => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: NAMES[i % 20]! + (i >= 20 ? ` ${1 + Math.floor(i / 20)}` : ''), look: { animal: ANIMALS[(i * 7 + 15) % 16]!, hat: HATS[(i * 3) % 8]!, tint: TINTS[(i * 5) % 8]! }, photo: null, gen: 'grownups', team: i % Math.min(6, Math.max(2, Math.round(n / 5))) }))
 const WHY: Record<string, Partial<Won>> = {
-  halo: { why: '7 people believed this', quote: 'A VERY ANGRY GOAT' }, palette: { why: '5 votes for the best drawing of the night', quote: 'A nervous egg on a diving board', art: 'demo' }, melted: { why: '4 votes for the worst drawing. It was meant to be', quote: 'A camel who is late for a wedding', art: 'demo' },
+  halo: { why: '7 people believed this', quote: 'A VERY ANGRY GOAT' }, palette: { why: '5 votes for the best drawing', quote: 'A nervous egg on a diving board', art: 'demo' }, melted: { why: '4 votes for the worst drawing. It was meant to be', quote: 'A camel who is late for a wedding', art: 'demo' },
   poker: { why: '15 people never guessed whose secret this was', quote: 'My famous kibbeh? From the shop on the corner, every single time.' }, crown: { why: '11 votes for', quote: 'Most likely to send you home with food in a labneh tub, then ask for the tub back' },
 }
 
@@ -31,12 +31,12 @@ function make(q: URLSearchParams, t: number) {
     open: { trophies: ['cucumber', 'halo', 'fish', 'snail', 'crown', 'melted', 'poker', 'goat'] }, award: { i: 2, n: 8, award: won, line: def.line, trophies: [] },
     cabinet: { games: GAME_ORDER.slice(0, get('g', 6)).map((game, i) => ({ game, players: game === 'act' ? [] : ps.slice(i, i + 1 + (i % 3)).map(p => p.id), teams: game === 'act' ? [1] : [], ...(game === 'clash' ? { extra: { title: 'Generation Cup', text: 'The Kids' } } : {}) })) },
     team: { mugs: teams.map((_, i) => ({ team: i, n: [9, 14, 11, 12, 14, 8][i]! - (q.has('tie') || i !== 4 ? 0 : 3) })), top: q.has('tie') && teams.length > 4 ? [1, 4] : [1] },
-    third: { third: steps.third }, second: { third: steps.third, second: steps.second }, first: { ...steps, points: { first: 4350, second: 4250, third: 3900 }, gap: 'By only 100 points!' }, photo: { photo: null, held: q.has('held') }, after: { photo: null }, break: { until: Date.now() + 9e5 },
+    third: { third: steps.third, aka: 'The Golden Snail' }, second: { third: steps.third, second: steps.second, aka: 'The Human Encyclopaedia' }, first: { ...steps, points: { first: 4350, second: 4250, third: 3900 }, gap: 'By only 100 points!' }, photo: { photo: null, held: q.has('held') }, after: { photo: null }, break: { until: Date.now() + 9e5 },
   }[s] as object
   const mine = s === 'award' && q.has('won') ? { award: won } : s === 'first' && q.has('won') ? { won: true } : {}
   const startsAt = Date.now() - t, kind = ['after', 'break'].includes(s) ? s : `finale.${s}`
   const base = { code: 'SNOW', people: ps, teams, tvDelay: 0, midnight: null, midnightAt: Date.now() + 1e7, rehearsal: false, level: 6, phase: { id: `1-${kind}`, n: 1, kind, startsAt, opensAt: startsAt, endsAt: null, closesAt: null, accepting: false, punch, say: [], pausedAt: null, pauseWhy: null, resumeAt: null, allIn: false, slow: false, practice: false } }
-  const view = phone ? { ...base, who: 'phone', me: { ...ps[get('p', 3) % n]!, host: q.has('host'), secrets: [] }, data: { part: s, ...(['photo', 'after'].includes(s) ? { card, photo: null } : s === 'break' ? data : { lookUp: true, ...mine, ...(q.has('won') ? { result: { mood: 'star', title: '' } } : {}) }) }, mine: {}, earned: null, total: 2350, right: 17, place: 12, sealed: !['photo', 'after', 'break'].includes(s), away: false, host: null } : { ...base, who: 'tv', data: { part: s, ...data } }
+  const view = phone ? { ...base, who: 'phone', me: { ...ps[get('p', 3) % n]!, ...(q.has('selfie') ? { photo: 'photo' } : {}), host: q.has('host'), secrets: [] }, data: { part: s, ...(['photo', 'after'].includes(s) ? { card, photo: null } : s === 'break' ? data : { lookUp: true, ...mine, ...(q.has('won') ? { result: { mood: 'star', title: '' } } : {}) }) }, mine: {}, earned: null, total: 2350, right: 17, place: 12, sealed: !['photo', 'after', 'break'].includes(s), away: false, host: null } : { ...base, who: 'tv', data: { part: s, ...data } }
   const snap = { view, live: {}, link: 'ok', sent: {}, error: null }
   return { phone, s, client: { kind: phone ? 'phone' : 'tv', pass: '', get: () => snap, subscribe: () => () => {}, now: Date.now, touch() {}, react: () => true, onReact: () => () => {}, onNext: () => () => {}, send: async () => ({ result: 'ok' }), host: async () => ({}), check: async () => {}, op: async (op: string, b: { text?: string }) => (op === 'keepsake' ? { path: '/keepsake/' + '0a1b2c3d'.repeat(5) } : op === 'wish' ? { text: b.text ?? null } : {}) } }
 }
@@ -45,7 +45,7 @@ function Screen({ s }: { s: string }) { const ref = useStageFit(); return <div c
 export function Demo() {
   const [t, go] = useState<number | null>(null)
   // &wait=1: picture scripts start the clock themselves, once everything is loaded: __go(ms)
-  useEffect(() => { const q = new URLSearchParams(location.search); (window as never as { __go: (ms: number) => void }).__go = go; void ready(); if (!q.has('wait')) go(Number(q.get('t') ?? 0)) }, [])
+  useEffect(() => { const q = new URLSearchParams(location.search); const all = q.has('phone') ? Promise.resolve() : ready(); (window as never as { __go: (ms: number) => unknown }).__go = ms => all.then(() => go(ms)); if (!q.has('wait')) go(Number(q.get('t') ?? 0)) }, [])
   const d = useMemo(() => (t === null ? null : make(new URLSearchParams(location.search), t)), [t])
   if (!d) return null
   return <Ctx.Provider value={d.client as never}>{d.phone ? <Phone /> : <Screen s={d.s} />}</Ctx.Provider>

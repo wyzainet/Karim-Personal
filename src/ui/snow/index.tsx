@@ -14,10 +14,10 @@ import { Copy } from './places'
 import { AMBER, CEDAR, CREAM, mix, on, RED } from './wool'
 import s from './snow.module.css'
 
-export { ART, ready, useArt, type Art } from './art'
+export { ART, ready, url, useArt, type Art } from './art'
 export { split } from './draw'
 export { calm } from './flakes'
-export { Backdrop, BackdropHost, Puff, Snowfall, usePuffs, type Place } from './places'
+export { Backdrop, BackdropHost, Fire, Puff, Snowfall, usePuffs, type Place } from './places'
 export * from './wool'
 
 interface Spot { x?: number; y?: number; className?: string; style?: CSSProperties }
@@ -26,8 +26,9 @@ const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ')
 
 // ---------- letters that always fit ----------
 /** The largest letters between min and max that fit in w x h: measured, never cut off, measured again when the words or the fonts change. lines={1} keeps it on one line. */
-export function Fit({ max, min = 34, w, h, lines, children, className, style }: { max: number; min?: number; w: number; h: number; lines?: number; children: ReactNode; className?: string; style?: CSSProperties }) {
-  const ref = useRef<HTMLDivElement>(null), last = useRef('')
+export function Fit({ max: most, min = 34, w, h, lines, children, className, style }: { max: number; min?: number; w: number; h: number; lines?: number; children: ReactNode; className?: string; style?: CSSProperties }) {
+  // whole pixels only: the search below would never end on a size like 32.9
+  const max = Math.max(12, Math.floor(most)), ref = useRef<HTMLDivElement>(null), last = useRef('')
   const fonts = useArt()
   useLayoutEffect(() => {
     const e = ref.current!, sig = [e.textContent, max, w, h, lines, fonts].join('|')
@@ -59,7 +60,7 @@ export function Board({ kind = 'plank', w, h, size, lines, tone = kind === 'slab
 }) {
   useArt(kind)
   const [H, t, b, side] = EDGE[kind], q = ART[kind][1] / H, k = kind === 'panel' ? Math.min(0.62, h / 560) : h / H
-  const T = t * k, B = b * k, L = Math.min(side * k, w * 0.42), p = pad ?? (kind === 'arrow' ? 26 : kind === 'tag' ? 12 : kind === 'panel' ? 46 : 40)
+  const T = t * k, B = b * k, L = Math.min(side * k, w * 0.42), p = pad ?? (kind === 'arrow' ? 26 : kind === 'tag' ? 20 : kind === 'panel' ? 46 : 40)
   const top = T * 0.92, low = B * (kind === 'panel' ? 0.45 : 0.6), W = w - p * 2 - (kind === 'arrow' ? h * 0.35 : 0), I = h - top - low
   const box: CSSProperties = { width: w, height: h, borderWidth: 0, borderImageSource: `url(${url(kind)})`, borderImageSlice: `${t * q} ${side * q} ${b * q} ${side * q} fill`, borderImageWidth: `${T}px ${L}px ${B}px ${L}px`, padding: `${top}px ${p}px ${low}px`, ...(kind === 'arrow' ? { paddingRight: p + h * 0.35 } : {}), ...(font ? { fontFamily: `var(--${font})`, fontWeight: 400 } : {}) }
   return (
@@ -93,8 +94,8 @@ export function TeamScarf({ team, w, h = Math.round(w * 0.17), ...o }: Spot & { 
   return <Cloth k={knitKey(k)} of={() => knit(k)} w={w} label={team.name} {...o} />
 }
 /** Knits something in advance, so it is there at once when its screen comes. */
-export function prepare(...list: { team?: Pick<Team, 'name' | 'color'>; knit?: KnitProps; w?: number; h?: number }[]) {
-  for (const p of list) { if (p.knit) knit(spec(p.knit)); if (p.team && p.w) { const c = p.team.color, w = p.w, h = p.h ?? Math.round(w * 0.17); knit({ lines: [p.team.name], w, h, bg: c, fg: on(c), trim: mix(c, on(c), 0.55), fringe: Math.round(Math.min(44, w * 0.05)), ends: true }) } }
+export function prepare(...list: { team?: Pick<Team, 'name' | 'color'>; knit?: KnitProps; patch?: GameId; w?: number; h?: number }[]) {
+  for (const p of list) { if (p.knit) knit(spec(p.knit)); if (p.patch && p.w) patch(p.patch, p.w); if (p.team && p.w) { const c = p.team.color, w = p.w, h = p.h ?? Math.round(w * 0.17); knit({ lines: [p.team.name], w, h, bg: c, fg: on(c), trim: mix(c, on(c), 0.55), fringe: Math.round(Math.min(44, w * 0.05)), ends: true }) } }
 }
 /** A plain striped scarf without words, w long: a bar that shows how much. */
 export const Bar = ({ color, w, h = 84, ...o }: Spot & { color: string; w: number; h?: number }) => <Cloth k={`bar|${color}|${w}|${h}`} of={() => bar(color, w, h)} w={w} h={h} {...o} />

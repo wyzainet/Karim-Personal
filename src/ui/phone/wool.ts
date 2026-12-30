@@ -24,7 +24,7 @@ export const hatYarn = (c: string): Yarn => NAMED[c] ?? (nearest(Object.fromEntr
 /** What this screen paid me, as one number. */
 export const paid = (v: PhoneView) => (v.earned ?? []).reduce((a, e) => a + e.points, 0)
 /** The moment (ms from the screen's start) when the TV has said it and phones may show it. */
-export const shownAt = (p: Phase) => p.punch + 300
+export const shownAt = (p: Phase) => (p.kind === 'board' && !p.punch ? 3600 : p.punch + 300)
 export const ordinal = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
 export const num = (n: number) => n.toLocaleString('en')
 

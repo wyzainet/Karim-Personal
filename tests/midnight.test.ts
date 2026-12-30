@@ -52,5 +52,7 @@ describe('finding the right amount of drawing', () => {
   it('draws everything on a good computer', () => expect(run(() => 16.7).quality).toBe(1))
   it('draws less on a slow one, until it is smooth', () => { const cost = (q: number) => Math.max(16.7, 40 * q); expect(cost(run(cost).quality)).toBeLessThan(22) })
   it('is not fooled by a TV that shows 30 frames a second', () => expect(run(() => 33.3).quality).toBe(1))
+  it('gives up on the graphics card only when even the least is hopeless', () => { expect(run((q) => 60 + 500 * q, 400).hopeless).toBe(true); expect(run((q) => Math.max(16.7, 120 * q)).hopeless).toBe(false); expect(run(() => 33.3).hopeless).toBe(false) })
+  it('does not mind a laptop that slept', () => { const p = new Pace(); for (let i = 0; i < 900; i++) p.frame(i % 300 ? 16.7 : 9000); expect(p.quality).toBe(1) })
   it('still draws less when even 30 is too much', () => { const cost = (q: number) => Math.ceil(70 * q / 33.3) * 33.3; expect(cost(run(cost).quality)).toBeLessThan(34) })
 })

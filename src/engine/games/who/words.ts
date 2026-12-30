@@ -21,13 +21,13 @@ const LINES = {
   nobody: ['The secret walks free.', 'Not even a small guess? Okay.', 'Fine. Keep your secrets.'],
   zero: ['Not one of you. Do you even know each other?', 'The perfect crime. Nobody saw a thing.', 'Zero. What else are they hiding?', 'Nobody! And they were sitting right there.'],
   few: ['Almost nobody saw that coming.', "Keep an eye on this one.", 'All these years together, and look at you.', 'Such an innocent face. Such a lie.'],
-  half: ['Half of you are shocked. The other half always knew.', 'Some of you know far too much.', 'Look at the person next to you. Are you sure about them?', 'The family is divided. Again.'],
+  half: ['Some of you are shocked. The others always knew.', 'Some of you know far too much.', 'Look at the person next to you. Are you sure about them?', 'The family is divided. Again.'],
   most: ['Deep down, you all knew.', 'Of course it was.', 'The mask was a waste of good wool.', 'That face hides nothing.'],
   all: ['Everyone knew. Every single one of you.', 'Even the goat knew.', 'So much for the mask.', 'No secrets in this family. None.'],
 }
 /** One funny sentence under the unmasked face, by how many people knew. */
 export function revealLine(right: number, of: number, n: number): string {
-  const l = !of ? LINES.nobody : !right ? LINES.zero : right === of ? LINES.all : right / of < 0.34 ? LINES.few : right / of < 0.67 ? LINES.half : LINES.most
+  const l = !of ? LINES.nobody : !right ? LINES.zero : right === of ? LINES.all : right / of < 0.34 ? LINES.few : right / of < 0.6 ? LINES.half : LINES.most
   return l[n % l.length]!
 }
 

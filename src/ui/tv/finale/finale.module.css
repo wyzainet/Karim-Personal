@@ -1,0 +1,69 @@
+/* ---------- the chairlift ---------- */
+.cable { position: absolute; left: 0; width: 1920px; height: 200px; overflow: visible; }
+.cable path { fill: none; stroke: #1a2342; stroke-width: 5; }
+.cable path + path { stroke: #5a688f; stroke-width: 2; }
+.chair { position: relative; display: block; transform-origin: 50% 0; }
+.chair > img { position: absolute; }
+.train { position: absolute; left: 0; top: 96px; animation: train 11s linear both; animation-delay: var(--d, 0ms); }
+@keyframes train { from { transform: translate(1980px, 0) } to { transform: translate(-3400px, 10px) } }
+/* rides in from the left, stops over the snow, goes on when the trophy has hopped off */
+.ride { position: absolute; left: 150px; top: 84px; animation: ride 4600ms both; animation-delay: var(--d, 0ms); }
+@keyframes ride { 0% { transform: translateX(-620px) rotate(-5deg); animation-timing-function: cubic-bezier(.3, .3, .4, 1) } 38% { transform: translateX(0) rotate(4deg); animation-timing-function: ease-in-out } 46% { transform: rotate(-3deg) } 56% { transform: rotate(1deg); animation-timing-function: ease-in } 100% { transform: translate(-640px, 0) rotate(-4deg) } }
+.hopoff { position: absolute; animation: hopoff 1100ms both; animation-delay: var(--d, 0ms); transform-origin: 50% 100%; }
+@keyframes hopoff { 0% { transform: translateY(-300px) scale(.34); opacity: 0 } 8% { opacity: 1 } 24% { transform: translateY(-370px) scale(.6) rotate(-10deg); animation-timing-function: cubic-bezier(.55, 0, .9, .5) } 59% { transform: scale(1.06, .9); animation-timing-function: ease-out } 74% { transform: translateY(-22px) scale(.97, 1.04) } 88% { transform: scale(1.02, .98) } to { transform: none } }
+.hopoff > img { display: block; filter: drop-shadow(0 14px 12px rgba(5, 9, 28, .5)); transform-origin: 50% 96%; }
+.glad { animation: glad 900ms ease-in-out 3; }
+@keyframes glad { 25% { transform: rotate(-5deg) } 50% { transform: translateY(-18px) } 75% { transform: rotate(5deg) } }
+
+/* ---------- one award ---------- */
+.stand { position: absolute; top: 330px; width: 660px; height: 740px; }
+.flash { position: absolute; inset: 0; line-height: 0; opacity: 0; animation: flash 100ms linear both; animation-delay: var(--d, 0ms); }
+@keyframes flash { 0% { opacity: 1; transform: translateY(-16px) } 30% { transform: none } 99.5% { opacity: 1 } 100% { opacity: 0 } }
+.who { position: absolute; left: 0; top: 0; font-family: var(--num); color: #35508f; }
+.head { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.top { font-size: 40px; line-height: 1; color: var(--amber); }
+.title { font-family: var(--display); font-weight: 400; }
+.quote { display: block; margin-top: .3em; font-family: var(--display); font-weight: 400; color: var(--amber); line-height: 1.12; }
+.tilt { position: relative; transform: rotate(3deg); }
+.paper { position: absolute; background: var(--paper); }
+
+/* ---------- shelves and mugs ---------- */
+.shelf { position: absolute; display: flex; flex-wrap: wrap; align-items: flex-end; align-content: flex-end; justify-content: center; gap: 8px; }
+.mug { position: absolute; transition: transform 900ms cubic-bezier(.4, 0, .2, 1), opacity 500ms linear; }
+.mug[data-out] { opacity: 0; transform: translateY(160px); }
+.mug[data-up] { transform: translateX(var(--to)) scale(1.18); transform-origin: 30% 100%; }
+.mallow { position: absolute; border-radius: 30%; background: radial-gradient(ellipse at 36% 26%, #fff 0 32%, #f7ebe2 60%, #d9bfb2 100%); box-shadow: 0 3px 4px rgba(40, 20, 20, .35), inset 0 -3px 4px rgba(160, 110, 100, .28); animation: mallow 400ms cubic-bezier(.5, 0, .9, .6) both; animation-delay: var(--d, 0ms); transform: rotate(var(--turn)); }
+@keyframes mallow { 0% { transform: translateY(-760px) rotate(80deg); opacity: 0 } 12% { opacity: 1 } 84% { transform: translateY(3px) rotate(var(--turn)) scale(1.12, .82) } }
+.crowd { position: absolute; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 30px 8px; }
+
+/* ---------- podium ---------- */
+.camera { position: absolute; inset: 0; transform-origin: 960px 205px; transition: transform 1100ms cubic-bezier(.5, 0, .2, 1); }
+.camera[data-near] { transform: scale(1.32); transition: transform 1500ms cubic-bezier(.2, .7, .2, 1); }
+.rise { animation: rise 900ms both; animation-delay: var(--d, 0ms); }
+@keyframes rise { 0% { transform: translateY(480px); animation-timing-function: cubic-bezier(.2, .7, .3, 1) } 74% { transform: translateY(-16px) } 100% { transform: none } }
+.row, .squeeze { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: flex-end; }
+.squeeze { flex-wrap: wrap-reverse; gap: 40px 6px; bottom: 16px; }
+.bighat { position: absolute; left: 355px; top: -150px; animation: bighat 600ms cubic-bezier(.55, 0, .9, .5) both; animation-delay: var(--d, 0ms); }
+@keyframes bighat { from { transform: translateY(-700px) rotate(-24deg) } to { transform: translateY(20px) } }
+.beam { position: absolute; left: 660px; top: -420px; width: 600px; height: 1700px; transform-origin: 50% 0; background: linear-gradient(rgba(255, 236, 180, .5), rgba(255, 236, 180, .08) 85%, transparent); clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); animation: beam 4700ms ease-in-out both; animation-delay: var(--d, 0ms); }
+.other { animation-name: beam2; }
+@keyframes beam { 0% { transform: rotate(38deg); opacity: 0 } 8% { opacity: 1 } 30% { transform: rotate(-30deg) } 55% { transform: rotate(24deg) } 78% { transform: rotate(-12deg) } to { transform: none; opacity: 1 } }
+@keyframes beam2 { 0% { transform: rotate(-38deg); opacity: 0 } 8% { opacity: 1 } 30% { transform: rotate(26deg) } 55% { transform: rotate(-28deg) } 78% { transform: rotate(14deg) } to { transform: none; opacity: 1 } }
+.name { position: absolute; left: 340px; top: 800px; }
+
+/* ---------- the photo ---------- */
+.framed { align-items: flex-start !important; }
+.framed > img { flex: none; box-sizing: border-box; object-fit: cover; border: 8px solid var(--paper); }
+.hung { position: absolute; inset: 24px 0 auto; display: flex; justify-content: center; height: 890px; align-items: center; }
+.blink { position: absolute; inset: 0; background: #fff; opacity: 0; animation: blink 700ms ease-out both; }
+@keyframes blink { from { opacity: 1 } to { opacity: 0 } }
+.keep { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .train { animation: none; transform: translateX(60px); }
+  .ride { display: none; }
+  .hopoff, .rise, .bighat { animation: none; }
+  .glad, .beam, .mallow { animation: none; } .mug { transition: opacity 300ms; }
+  .camera { transition: none; }
+  .camera[data-near] { transform: none; }
+}

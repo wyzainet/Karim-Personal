@@ -1,4 +1,5 @@
 'use client'
+import './old'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { PhoneView } from '@/engine/show'
 import type { Team } from '@/engine/types'
@@ -7,10 +8,12 @@ import { PHONES } from '../games/phones'
 import { ShowProvider, useBeat, useClient, usePhone } from '../live/useShow'
 import { Btn, Face } from '../kit'
 import { Join } from './Join'
-import { HostSheet, PinSheet, nextLabel } from './Host'
+import { enough, HostSheet, Joined, nextLabel, PinSheet } from './Host'
 import { Lobby } from './Lobby'
-import { MidnightPhone } from './Midnight'
-import { After, Break, MyPlace, MyTeam, Ready, Seats, Title, Tutorial, Winners } from './Frames'
+import { MidnightPhone } from '../midnight/MidnightPhone'
+import { Break, MyPlace, MyTeam, Ready, Seats, Title, Tutorial, Winners } from './Frames'
+import { useFit } from './fit'
+import { CardButton, FinalePhone, Goodbye } from './Finale'
 import { useLocalSelfie, useSelfieUpload } from './Selfie'
 import { LookUp, useNote, Waiting } from './parts'
 import { clearPass, keepAwake, letSleep, loadPass } from './session'
@@ -73,13 +76,15 @@ function Frame({ onEnded }: { onEnded: (why: string) => void }) {
 }
 
 /** Everything around the current screen: the board at the top, the host's buttons, the way into the host's sheet. */
-export function Stage({ children }: { children?: ReactNode }) {
+export function Stage({ children, demo }: { children?: ReactNode; /** picture pages only: shown instead of the real screen */ demo?: ReactNode }) {
   const { view } = usePhone()
   const v = view!, { phase, me, host } = v
   const c = useClient()
   const [sheet, setSheet] = useState<'host' | 'pin' | null>(null)
   const [note, say] = useNote()
   const shown = useBeat(shownAt(phase))
+  const part = phase.kind.split('.')[0] + phase.n, body = useRef<HTMLDivElement>(null)
+  useFit(body, part)
   // a finger already on its way down when the screen changes must not answer the new question
   const fresh = useRef(0)
   useEffect(() => { fresh.current = performance.now() }, [phase.n])
@@ -89,19 +94,25 @@ export function Stage({ children }: { children?: ReactNode }) {
   useEffect(() => { if (mine) preload(`frame-${mine}`, `wool-${mine}`, `banner-${mine}`, `mitten-${mine}`) }, [mine])
   useEffect(() => { if (phase.kind === 'title') preload(`hat-${hatOf(me.look)}`, 'ball') }, [phase.kind]) // eslint-disable-line react-hooks/exhaustive-deps
   const halted = phase.pausedAt !== null
-  const dark = !!v.data.lookUp && !halted && !v.midnight && !(v.data.result && shown)
-  const waits = phase.endsAt === null && !['lobby', 'after'].includes(phase.kind)
+  // dark until the TV has said it, then the phone lights up with what it means for you
+  const dark = !!v.data.lookUp && !halted && !v.midnight && !(shown && (['winners', 'board'].includes(phase.kind) || (v.data.result && (v.data.result.mood !== 'watch' || paid(v) > 0))))
+  // act.ready has its own Start button, locked for a moment
+  const waits = phase.endsAt === null && !['lobby', 'after', 'act.ready'].includes(phase.kind)
   const next = async () => { try { await c.host({ c: halted ? 'resume' : 'next' }) } catch (e) { say((e as Error).message) } }
+  const lobby = phase.kind === 'lobby'
   const hostBar = (
-    <div className={s.row} style={{ paddingTop: 10, flex: 'none' }}>
-      <Btn kind="main" onClick={next}>{halted ? 'Carry on' : nextLabel(phase.kind)}</Btn>
-      {phase.kind === 'lobby' && <Btn kind="soft" style={{ flex: '0 0 88px', minHeight: 62 }} onClick={() => setSheet('host')}>More</Btn>}
+    <div style={{ paddingTop: 10, flex: 'none', display: 'grid', gap: 9 }}>
+      {lobby && <Joined />}
+      <div className={s.row}>
+        <Btn kind="main" disabled={lobby && !enough(v)} onClick={next}>{halted ? 'Carry on' : nextLabel(phase.kind)}</Btn>
+        {lobby && <Btn kind="soft" style={{ flex: '0 0 88px', minHeight: 62 }} onClick={() => setSheet('host')}>More</Btn>}
+      </div>
     </div>
   )
   return (
     <Shell team={team} dark={dark}>
       {phase.kind !== 'lobby' && <Head v={v} team={team} shown={shown} onHost={() => setSheet('host')} />}
-      <div key={phase.kind.split('.')[0] + phase.n} className={s.body} onClickCapture={e => { if (performance.now() - fresh.current < 350) { e.preventDefault(); e.stopPropagation() } }}><Body lobby={host && hostBar} onHelper={host ? undefined : () => setSheet('pin')} /></div>
+      <div key={part} ref={body} className={s.body} onClickCapture={e => { if (performance.now() - fresh.current < 350) { e.preventDefault(); e.stopPropagation() } }}>{demo ?? <Body lobby={host && hostBar} onHelper={host ? undefined : () => setSheet('pin')} />}</div>
       {host && phase.kind !== 'lobby' && (waits || (halted && !v.midnight)) && hostBar}
       {sheet === 'host' && host && <HostSheet onClose={() => setSheet(null)} />}
       {sheet === 'pin' && <PinSheet onClose={() => setSheet(null)} />}
@@ -116,11 +127,11 @@ function Head({ v, team, shown, onHost }: { v: PhoneView; team?: Team; shown: bo
   // the total already holds what this screen pays; keep that back until the TV has said it
   const total = v.total === null ? null : v.total - (shown || phase.practice ? 0 : paid(v))
   // the new place belongs to the leaderboard
-  const place = v.place !== null && !['winners', 'board'].includes(phase.kind) ? v.place : null
+  const place = v.place !== null && phase.kind !== 'winners' && (phase.kind !== 'board' || shown) ? v.place : null
   return (
     <header className={s.head}>
       <Face p={me} size={42} teams={v.teams} ring={team ? undefined : 'cream'} local={local} />
-      <div className={s.name}><b>{me.name}</b>{team && <span className={s.team}>{team.name}</span>}</div>
+      <div className={s.name}><b>{me.name}</b>{team && <span className={s.team}>{v.host ? `Team ${team.colorName}` : team.name}</span>}</div>
       {total !== null && <div className={s.score} aria-label={`${total} points${place ? `, ${ordinal(place)} place` : ''}`}>{num(total)}<small>{place ? ordinal(place) : 'points'}</small></div>}
       {v.sealed && !v.midnight && <div className={s.score} aria-label="Your score is secret until the podium">?<small>secret</small></div>}
       {v.host && <button type="button" className={s.hostBtn} onClick={onHost}>Host</button>}
@@ -131,7 +142,7 @@ function Head({ v, team, shown, onHost }: { v: PhoneView; team?: Team; shown: bo
 function Body({ lobby, onHelper }: { lobby: ReactNode; onHelper?: () => void }) {
   const { view } = usePhone()
   const { phase } = view!
-  if (view!.midnight) return <MidnightPhone />
+  if (view!.midnight) return <><MidnightPhone /><CardButton /></>
   if (phase.pausedAt !== null) return <Waiting text="Paused" sub={phase.pauseWhy === 'tv' ? 'Waiting for the TV to come back.' : 'Your points and answers are safe.'} />
   const game = gameOf(phase.kind)
   if (game) { const P = PHONES[game]; return P ? <P /> : <LookUp /> }
@@ -146,7 +157,7 @@ function Body({ lobby, onHelper }: { lobby: ReactNode; onHelper?: () => void }) 
     case 'winners': return <Winners />
     case 'board': return <MyPlace />
     case 'break': return <Break />
-    case 'after': return <After />
-    default: return <LookUp />
+    case 'after': return <Goodbye />
+    default: return phase.kind.startsWith('finale.') ? <FinalePhone /> : <LookUp />
   }
 }

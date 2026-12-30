@@ -76,8 +76,11 @@ export interface KnitSpec { lines: string[]; w: number; h?: number; bg: string; 
 export const knitKey = (o: KnitSpec) => `knit|${JSON.stringify(o)}`
 /** A knitted banner. The stitch size is worked out so the words fill the width (and height, if given). */
 export const knit = (o: KnitSpec) => keep(knitKey(o), () => {
-  const cap = o.cap ?? 14, fr = o.fringe ?? 0, room = o.w - fr * 2, T = letters(o.lines, cap), px = o.ends ? 9 : 5, py = 4
-  let cw = Math.min(14, room / (T.w + px * 2)); if (o.h) cw = Math.min(cw, o.h / ((T.h + py * 2) * 0.8 + 0.5)); cw = Math.max(3.4, Math.round(cw * 20) / 20)
+  const fr = o.fringe ?? 0, room = o.w - fr * 2, px = o.ends ? 9 : 5, py = 4
+  // long words get coarser letters before the stitches become too fine to see
+  let cap = o.cap ?? 14, T = letters(o.lines, cap)
+  while (!o.cap && cap > 11 && room / (T.w + px * 2) < 3.9) T = letters(o.lines, --cap)
+  let cw = Math.min(14, room / (T.w + px * 2)); if (o.h) cw = Math.min(cw, o.h / ((T.h + py * 2) * 0.8 + 0.5)); cw = Math.max(1.8, Math.floor(cw * 20) / 20)
   const ch = cw * 0.8, cols = Math.max(T.w + 4, Math.round(room / cw)), rows = o.h ? Math.max(T.h + 4, Math.round((o.h - cw * 0.5) / ch)) : T.h + py * 2, x0 = Math.round((cols - T.w) / 2), y0 = Math.round((rows - T.h) / 2)
   const fg = o.fg ?? on(o.bg), tr = o.trim ?? fg, c = canvas(cols * cw + fr * 2, rows * ch + cw * 0.5), g = ink(c)
   if (fr) { fringeOn(g, fr, rows * ch, o.bg, tr, -1, fr); fringeOn(g, c.width - fr, rows * ch, o.bg, tr, 1, fr) }

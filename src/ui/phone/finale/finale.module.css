@@ -1,0 +1,45 @@
+/* The end of the evening on a phone. */
+.won { width: min(34vw, 20vh, 150px); height: auto; animation: drop 620ms both; transform-origin: 50% 100%; }
+@keyframes drop { 0% { transform: translateY(-70vh); animation-timing-function: cubic-bezier(.55, .05, .9, .5) } 56% { transform: scale(1.07, .88); animation-timing-function: ease-out } 76% { transform: translateY(-9px) scale(.98, 1.03) } to { transform: none } }
+.amber { color: var(--amber); font-size: 1.15rem; }
+.champ { padding-top: 92px; animation: drop 620ms both; }
+
+/* ---------- everybody's own card, on the same wood as the signs on the TV ---------- */
+.card { position: relative; width: 100%; max-width: 400px; padding: 30px 18px 18px; margin-top: 4px; }
+.card::before { content: ''; position: absolute; inset: 0; z-index: -1; border-style: solid; border-width: 0; border-image: url(/snow/m/panel.webp) 39 49 29 fill / 26px 33px 19px stretch; filter: drop-shadow(0 9px 9px rgba(5, 8, 26, .5)); }
+.top { display: flex; align-items: flex-end; justify-content: center; gap: 22px; }
+.top > img { width: auto; height: min(22vh, 129px); }
+.me { padding-top: 58px; line-height: 0; }
+.earned { margin-top: 7px; font-size: 1.05rem; }
+.title { font-family: var(--display); font-weight: 400; font-size: min(2.05rem, 9vw); line-height: 1.06; color: var(--amber); text-wrap: balance; overflow-wrap: anywhere; }
+.why { margin-top: 5px; line-height: 1.24; text-wrap: balance; }
+.why em { display: block; font-style: normal; font-family: var(--display); font-weight: 400; }
+.facts { display: grid; grid-template-columns: .8fr 1fr 1.36fr; gap: 6px; margin: 11px 0 0; }
+.facts > div { display: flex; flex-direction: column-reverse; padding: 6px 2px 5px; border-radius: 12px; background: rgba(20, 9, 3, .42); }
+.facts dt { font-size: 1rem; line-height: 1.1; }
+.facts dd { margin: 0; font: 400 1.35rem/1.15 var(--num); color: var(--amber); }
+.best { margin-top: 9px; line-height: 1.25; }
+.foot { flex: none; display: grid; gap: 10px; padding-top: 11px; }
+.link { display: grid; place-items: center; min-height: 62px; padding: 6px 8px; border-radius: 17px; text-align: center; text-decoration: none; color: var(--ink); font-size: min(1.12rem, 4.7vw); line-height: 1.1; background: linear-gradient(#fffaf0, #fbe8c6 60%, #e6cc9b); box-shadow: 0 5px 0 #8a6a3a; }
+.foot button { font-size: min(1.25rem, 4.9vw); padding-left: 8px; padding-right: 8px; }
+.link:active { transform: translateY(4px); }
+
+/* ---------- a picture, large, with its buttons ---------- */
+.saved { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; padding: max(16px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); text-align: center; background: #101b40; }
+.saved > img { flex: 0 1 auto; min-height: 0; max-width: 100%; object-fit: contain; align-self: center; border-radius: 10px; box-shadow: 0 0 0 7px var(--paper), 0 14px 24px rgba(0, 0, 0, .5); -webkit-touch-callout: default; }
+.saved > p { flex: none; padding-top: 6px; }
+.saved > div, .saved > button { flex: none; }
+
+/* the card on top of the countdown */
+.over { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; padding: max(20px, env(safe-area-inset-top)) 22px max(20px, env(safe-area-inset-bottom)); background: linear-gradient(#101b40, #2a3d7c); }
+
+/* ---------- a wish for next year ---------- */
+.capsule { width: 100%; display: grid; gap: 10px; text-align: left; }
+.jar { display: flex; gap: 14px; align-items: center; }
+.jar > svg { flex: none; width: 74px; height: 88px; }
+.jar h2 { font-family: var(--display); font-weight: 400; font-size: 1.45rem; line-height: 1.1; }
+.sealed { background: var(--paper); color: var(--ink); border-radius: 14px; padding: 12px 14px; line-height: 1.3; overflow-wrap: anywhere; }
+
+@media (max-height: 620px) { .top { zoom: .8 } .title { font-size: min(1.8rem, 8.2vw) } .facts dd { font-size: 1.2rem } .card { padding: 24px 14px 15px } }
+@media (prefers-reduced-motion: reduce) { .won, .champ { animation: fade 300ms both } }
+@keyframes fade { from { opacity: 0 } }

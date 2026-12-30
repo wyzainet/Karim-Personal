@@ -4,10 +4,12 @@ import type { GameId, PlayerId } from '@/engine/types'
 import type { GAME_INFO } from '@/engine/info'
 import { TUTORIALS } from '../games/tutorials'
 import { useBeat, useClient, usePeople, usePhone } from '../live/useShow'
-import { Btn, CountUp, Face, Sign } from '../kit'
+import { Btn, CountUp, Face } from '../kit'
 import { on } from '../snow/wool'
+import { Capsule } from './Capsule'
 import { LookUp, Reacts, Waiting } from './parts'
-import { HAT_TINTS, hatOf, num, ordinal, pic, yarnOf } from './wool'
+import { useLocalSelfie } from './Selfie'
+import { HAT_TINTS, hatOf, num, ordinal, pic, shownAt, yarnOf } from './wool'
 import s from './phone.module.css'
 import f from './frames.module.css'
 
@@ -17,7 +19,7 @@ const useData = <T,>() => usePhone().view!.data as unknown as T
 /** Your colour arrives at the exact moment your team is called on the TV. */
 export function MyTeam() {
   const { view } = usePhone()
-  const { me, teams } = view!
+  const { me, teams } = view!, local = useLocalSelfie()
   const t = teams[me.team ?? 0]
   const hit = useBeat(2000 + 4500 * (me.team ?? 0) + 900)
   useEffect(() => { if (hit) navigator.vibrate?.([30, 60, 30]) }, [hit])
@@ -25,7 +27,7 @@ export function MyTeam() {
   const yarn = yarnOf(t)
   return (
     <div className={f.wool} style={{ backgroundImage: `url(${pic(`wool-${yarn}`)})`, backgroundColor: HAT_TINTS.find(h => h.yarn === yarn)!.hex, color: on(HAT_TINTS.find(h => h.yarn === yarn)!.hex) }}>
-      <div className={f.pop}><Face p={me} size={132} ring="cream" hat={hatOf(me.look)} /></div>
+      <div className={f.pop}><Face p={me} local={local} size={132} ring="cream" hat={hatOf(me.look)} /></div>
       <p className={f.tag}>{me.name}, you're in</p>
       <img className={f.banner} src={pic(`banner-${yarn}`)} alt={t.name} width={560} height={{ red: 155, blue: 202, yellow: 261, white: 148, green: 216, pink: 162 }[yarn]} />
       <p className={f.tag}>Team {t.colorName}</p>
@@ -36,12 +38,12 @@ export function MyTeam() {
 export function Seats() {
   const { view } = usePhone()
   const { me, teams, people } = view!
-  const t = teams[me.team ?? 0], mates = people.filter(p => p.team === me.team).sort((a, b) => Number(b.id === me.id) - Number(a.id === me.id) || a.name.localeCompare(b.name))
+  const t = teams[me.team ?? 0], many = people.filter(p => p.team === me.team).length > 9, low = typeof window !== 'undefined' && window.innerHeight < 640, mates = people.filter(p => p.team === me.team).sort((a, b) => Number(b.id === me.id) - Number(a.id === me.id) || a.name.localeCompare(b.name))
   return (
     <div className={s.center}>
       {t && <img className={f.banner} data-small src={pic(`banner-${yarnOf(t)}`)} alt={t.name} />}
       <p>Find your team and sit together.</p>
-      <div className={f.mates} data-many={mates.length > 9 || undefined}>{mates.map(p => <div key={p.id}><Face p={p} size={mates.length > 9 ? 50 : 62} teams={teams} /><span>{p.id === me.id ? 'You' : p.name}</span></div>)}</div>
+      <div className={f.mates} data-many={many || undefined} data-low={low || undefined}>{mates.map(p => <div key={p.id}><Face p={p} size={many ? 50 : low ? 54 : 62} teams={teams} /><span>{p.id === me.id ? 'You' : p.name}</span></div>)}</div>
     </div>
   )
 }
@@ -91,9 +93,9 @@ interface Near { id: PlayerId; place: number; total: number; right: number }
 export function MyPlace() {
   const { view } = usePhone()
   const who = usePeople()
-  const { me, teams, phase } = view!
+  const { me, teams, phase } = view!, local = useLocalSelfie()
   const d = useData<{ mine?: Near & { before: number; gain: number }; near?: Near[]; ahead?: { id: PlayerId; gap: number }; tied: number; next?: Info; left?: number }>()
-  const hit = useBeat(phase.punch > 0 ? phase.punch + 300 : 3600), m = d.mine
+  const hit = useBeat(shownAt(phase)), m = d.mine
   if (!hit || !m) return <LookUp text="The leaderboard!" sub="Where are you?" />
   const up = m.before - m.place, ahead = d.ahead && who(d.ahead.id)
   const same = new Set((d.near ?? []).filter((r, i, a) => a.some((q, j) => j !== i && q.total === r.total)).map(r => r.total))
@@ -101,7 +103,7 @@ export function MyPlace() {
     <>
       <div className={s.center} style={{ gap: 14 }}>
         <div className={f.place}>
-          <Face p={me} size={88} teams={teams} crowned={m.place === 1} hat={hatOf(me.look)} mood={up > 0 || m.place === 1 ? 'love' : undefined} />
+          <Face p={me} local={local} size={88} teams={teams} crowned={m.place === 1} hat={hatOf(me.look)} mood={up > 0 || m.place === 1 ? 'love' : undefined} />
           <div>
             <div className={f.nth}>{ordinal(m.place)} place</div>
             {up !== 0 && <p className={up > 0 ? f.up : undefined}>{up > 0 ? 'Up' : 'Down'} {Math.abs(up)} {Math.abs(up) === 1 ? 'place' : 'places'}</p>}
@@ -109,7 +111,7 @@ export function MyPlace() {
           </div>
         </div>
         <ol className={s.rows}>{(d.near ?? []).map(r => (
-          <li key={r.id} data-me={r.id === me.id || undefined}><i>{r.place}</i><span>{r.id === me.id ? 'You' : who(r.id)?.name}</span>{same.has(r.total) && <small>{r.right} right</small>}<b>{r.id === me.id && m.gain > 0 ? <CountUp from={r.total - m.gain} to={r.total} /> : num(r.total)}</b></li>
+          <li key={r.id} data-me={r.id === me.id || undefined}><i>{r.place}</i><span>{r.id === me.id ? 'You' : who(r.id)?.name}{same.has(r.total) && <small>{r.right} right</small>}</span><b>{r.id === me.id && m.gain > 0 ? <CountUp from={r.total - m.gain} to={r.total} /> : num(r.total)}</b></li>
         ))}</ol>
       </div>
       <Reacts />
@@ -123,13 +125,8 @@ export function Break() {
     <div className={s.center}>
       <div className={s.huge}>Food break</div>
       <p>Put your phone away and eat something. The TV will call you back{d.until ? ` around ${new Date(d.until).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}.</p>
+      <Capsule />
       {d.next && <p className={f.next}>Next up<b>{d.next.title}</b></p>}
     </div>
   )
-}
-
-export function After() {
-  const { view } = usePhone()
-  const { me, teams } = view!
-  return <><div className={s.center}><div style={{ fontSize: '2rem' }}><Sign top="2027">Happy New Year!</Sign></div><div className={f.hatRoom}><Face p={me} size={120} teams={teams} hat={hatOf(me.look)} /></div><p>Thank you for playing, {me.name}.</p></div><Reacts /></>
 }

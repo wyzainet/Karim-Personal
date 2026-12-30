@@ -1,10 +1,11 @@
 'use client'
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { PhoneScreen } from '@/engine/types'
 import { sceneTime, useBeat, useClient, usePhone } from '../live/useShow'
 import { CountUp } from '../kit'
 import { LookUp, Reacts } from './parts'
 import { PhoneFace } from './PhoneFace'
+import { useLocalSelfie } from './Selfie'
 import { choose, hatOf, num, paid, pic, preload, shownAt } from './wool'
 import s from './phone.module.css'
 import r from './result.module.css'
@@ -24,7 +25,7 @@ const TITLE: Record<Mood, string[]> = {
 }
 const BUZZ: Partial<Record<Mood, number[]>> = { right: [30, 60, 30, 60, 110], close: [25, 50, 25], wrong: [70], fooled: [20, 40, 20, 40, 20, 40, 80], star: [50, 60, 50, 60, 140] }
 /** Where the snow flies: angle (degrees), distance, size, delay. Written down once, so every phone draws the same burst. */
-const FLY = [[-92, 1, 22, 0], [-60, 0.86, 14, 30], [-30, 1.05, 26, 10], [-4, 0.82, 12, 50], [24, 1, 18, 0], [52, 0.9, 13, 40], [84, 0.74, 20, 20], [118, 0.92, 12, 0], [146, 1.02, 24, 30], [172, 0.84, 14, 10], [198, 1.06, 18, 50], [226, 0.88, 12, 20], [250, 1, 16, 40]] as const
+const FLY = [[-92, 1, 22, 0], [-60, 0.86, 14, 30], [-30, 1.05, 26, 10], [-4, 0.82, 12, 50], [24, 1, 18, 0], [52, 0.9, 13, 40], [84, 0.74, 20, 20], [118, 0.92, 12, 0], [146, 1.02, 24, 30], [172, 0.84, 14, 10], [198, 1.06, 18, 50], [232, 0.94, 14, 30]] as const
 
 /**
  * How this question went for you: `view.data.result` (the mood and the words) and `view.earned` (the points and why).
@@ -43,11 +44,17 @@ export function Result({ children }: { /** anything a game wants to add under it
 function Show({ mood: m, title, line, children }: { mood: Mood; title: string; line?: string; children?: ReactNode }) {
   const { view } = usePhone()
   const c = useClient()
-  const { phase, me, teams, total, sealed } = view!
+  const { phase, me, teams, total, sealed } = view!, local = useLocalSelfie()
   const seed = phase.id + me.id, sum = paid(view!), list = view!.earned ?? []
   // a reload or a phone picked up late lands where the others are
   const [late] = useState(() => Math.max(0, Math.round(sceneTime(phase, c.now()) - shownAt(phase))))
-  const [size] = useState(() => Math.round(Math.min(136, Math.max(84, window.innerHeight * 0.18, window.innerWidth * 0.24))))
+  const [size, setSize] = useState(() => Math.round(Math.min(136, Math.max(84, window.innerHeight * 0.18, window.innerWidth * 0.24))))
+  // no scrolling: when the words need the room (long names, large letters), the picture gives way
+  const box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = box.current, over = el ? el.offsetHeight - el.parentElement!.clientHeight : 0
+    if (over > 0) setSize(z => Math.max(56, Math.floor(z - over / 1.6)))
+  }, [])
   useEffect(() => { if (late < 700) navigator.vibrate?.(BUZZ[m] ?? 0) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const mood = m === 'watch' ? 'star' : m
   const face = { right: 'love', close: 'happy', wrong: 'sad', fooled: 'wow', star: 'smug' } as const
@@ -58,11 +65,13 @@ function Show({ mood: m, title, line, children }: { mood: Mood; title: string; l
   return (
     <div className={`${s.center} ${r.res}`} data-mood={mood} style={{ ['--late' as string]: `${late}ms`, ['--f' as string]: `${size}px` }} aria-live="polite">
       {mood === 'star' ? <i className={r.beam} /> : <i className={r.glow} />}
+      <div className={r.inner} ref={box} data-inner>
       <div className={r.stage}>
-        {(mood === 'right' || mood === 'close' || mood === 'wrong') && <Burst n={mood === 'right' ? 13 : mood === 'close' ? 6 : 5} low={mood === 'wrong'} />}
+        {(mood === 'right' || mood === 'close' || mood === 'wrong') && <Burst n={mood === 'right' ? 12 : mood === 'close' ? 6 : 5} low={mood === 'wrong'} />}
         {mood === 'fooled' && <i className={r.ice} />}
-        <div className={r.pic}><div className={r.squash}><PhoneFace p={me} size={size} teams={teams} mood={face[mood]} bare />
+        <div className={r.pic}><div className={r.squash}><PhoneFace p={me} local={local} size={size} teams={teams} mood={face[mood]} bare />
           <img className={r.hat} src={pic(`hat-${hatOf(me.look)}`)} alt="" draggable={false} />
+          {mood === 'wrong' && <svg className={r.cap} viewBox="0 0 100 52" aria-hidden><path d="M5 33C1 18 20 5 50 4s49 14 45 29c-2 9-11 9-13 2-2-6-8-5-9 2-1 11-12 11-13 1-1-7-8-7-10-1-2 9-12 9-13 0-1-7-9-7-11 0-3 10-17 9-21-4Z" fill="#a9bbe0" /><path d="M5 30C1 15 20 2 50 1s49 14 45 29c-2 7-11 7-13 1-2-6-8-5-9 1-1 10-12 10-13 1-1-7-8-7-10-1-2 8-12 8-13 0-1-7-9-7-11 0-3 9-17 8-21-3Z" fill="#f3f7ff" /></svg>}
         </div></div>
         {mood === 'wrong' && <img className={r.ball} src={pic('ball')} alt="" draggable={false} />}
       </div>
@@ -80,6 +89,7 @@ function Show({ mood: m, title, line, children }: { mood: Mood; title: string; l
       {sum > 0 && !phase.practice && (total !== null
         ? <p className={`${r.score} ${r.rise}`} style={at(score)}>Your score <b><CountUp from={total - sum} to={total} delay={Math.max(0, score - late)} ms={700} /></b></p>
         : sealed && <p className={`${r.score} ${r.rise}`} style={at(score)}>Your score is a secret until the podium.</p>)}
+      </div>
     </div>
   )
 }

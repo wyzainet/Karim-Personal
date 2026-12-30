@@ -22,7 +22,8 @@ const see = async (night: Night, id: string) => (await night.svc.hello(night.pas
 const tvSees = async (night: Night) => (await night.svc.hello(night.tv)).view as TvView & { data: any }
 const send = async (night: Night, id: string, key: string, value: unknown) => night.svc.send({ pass: night.pass[id]!, phaseId: (await night.state()).state.phase.id, key, value, at: night.t })
 const tap = async (night: Night, word: number, hit: Hit, by?: string) => { const { s } = await load(night); night.t += 900; return send(night, by ?? s.cast.ref!, 'ref', { turn: s.cast.n, word, hit }) }
-const until = async (night: Night, kind: string) => { for (let i = 0; i < 60; i++) { if ((await night.state()).state.phase.kind === kind) return load(night); await skipAhead(night) } throw new Error(`never reached ${kind}`) }
+/** goes on to that screen; one that waits for people is ready for taps once its line has been spoken, however long the recording is */
+const until = async (night: Night, kind: string) => { for (let i = 0; i < 60; i++) { const p = (await night.state()).state.phase; if (p.kind === kind) { if (p.endsAt === null) night.t = Math.max(night.t, p.opensAt); return load(night) } await skipAhead(night) } throw new Error(`never reached ${kind}`) }
 /** end this screen without anybody touching anything */
 const skipAhead = async (night: Night) => {
   const { phase } = await load(night)

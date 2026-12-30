@@ -1,9 +1,9 @@
 'use client'
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { useClient } from '../live/useShow'
-import { url, useArt, type Art } from './art'
+import { image, url, useArt, type Art } from './art'
 import { canvas, flake, keep, seeded, soft } from './draw'
-import { powder, snowfall, type PuffOpts } from './flakes'
+import { calm, powder, snowfall, type PuffOpts } from './flakes'
 import s from './snow.module.css'
 
 export type Place = 'square' | 'night' | 'wide' | 'stage' | 'facade_lit' | 'facade_dark' | 'chalet' | 'lake' | 'slope' | 'piste' | 'barn' | 'wall' | 'shelf' | 'peak'
@@ -25,16 +25,18 @@ function Picture({ n, blur, fresh }: { n: Place; blur: boolean; fresh: boolean }
     <div className={s.layer} data-new={fresh}>
       {SKY[n] && <><div className={s.sky} data-late={SKY[n] === 'late'} /><Copy k={SKY[n]!} of={() => stars(SKY[n] === 'late')} /></>}
       {n === 'peak' && <div className={s.moon} />}
-      {blur ? <Copy k={n} of={() => soft(n)} /> : <img src={url(n)} alt="" draggable={false} />}
+      {blur ? <Copy k={n} of={() => soft(n)} /> : <img src={url(n)} alt="" draggable={false} decoding="sync" />}
     </div>
   )
 }
 function Pictures({ n, dim, blur, snow }: Want) {
   const key = `${n}|${blur}`
   const [stack, set] = useState<{ n: Place; blur: boolean; key: string; id: number }[]>([{ n, blur, key, id: 0 }])
-  if (stack.at(-1)!.key !== key) set([...stack.slice(-1), { n, blur, key, id: stack.at(-1)!.id + 1 }])
+  // the old picture stays until the new one has really arrived: never an empty stage
+  const here = useArt(n)
+  if (stack.at(-1)!.key !== key) set([...stack.filter(l => image(l.n)).slice(-1), { n, blur, key, id: stack.at(-1)!.id + 1 }])
   const top = stack.at(-1)!.id
-  useEffect(() => { if (stack.length > 1) { const t = setTimeout(() => set(l => l.slice(-1)), 1000); return () => clearTimeout(t) } }, [top]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (here && stack.length > 1) { const t = setTimeout(() => set(l => l.slice(-1)), 1000); return () => clearTimeout(t) } }, [top, here]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={s.place}>
       {stack.map(l => <Picture key={l.id} n={l.n} blur={l.blur} fresh={l.id > 0} />)}
@@ -98,4 +100,32 @@ export function usePuffs(): [ReactNode, (x: number, y: number, power?: number, o
   useEffect(() => () => engine.current?.stop(), [])
   const puff = useRef((x: number, y: number, power?: number, o?: PuffOpts) => { if (!ref.current) return; engine.current ??= powder(ref.current, 1920, 1080); engine.current.burst(x, y, power, o) }).current
   return [<canvas key="puffs" ref={ref} width={1440} height={810} className={s.canvas} aria-hidden />, puff]
+}
+
+const spark = (k: number) => keep(`spark|${k}`, () => { const c = canvas(64, 64), g = c.getContext('2d')!, r = g.createRadialGradient(32, 32, 0, 32, 32, 32); (k ? [[0, 'rgba(255,236,170,.95)'], [0.35, 'rgba(255,170,60,.6)'], [1, 'rgba(255,90,10,0)']] as const : [[0, 'rgba(255,130,30,.7)'], [0.5, 'rgba(230,60,10,.34)'], [1, 'rgba(160,20,0,0)']] as const).forEach(([o, v]) => r.addColorStop(o, v)); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c })
+/** The fire in the fireplace, with its glow on the room. Fits the "chalet" picture as it is; put it right after the Backdrop. */
+export function Fire({ x = 640, y = 905, w = 300 }: { x?: number; y?: number; w?: number }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const c = ref.current!, g = c.getContext('2d')!, W = 240, k = W / w, L: { x: number; s: number; l: number; t: number; r: number; p: number; k: number }[] = []
+    let raf = 0, last = performance.now(), turn = 0
+    const step = (now: number) => {
+      raf = requestAnimationFrame(step)
+      if (turn++ % 2) return // thirty pictures a second are enough for a fire
+      const dt = Math.min(0.1, (now - last) / 1000), t = now / 1000; last = now
+      g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'lighter'
+      if (L.length < 60) for (let i = 0; i < 2; i++) { const s = Math.random() * 2 - 1; L.push({ x: W * 0.8 + s * W * 0.34, s, l: 0.55 + Math.random() * 0.6 * (1.2 - Math.abs(s)), t: 0, r: W * (0.12 + Math.random() * 0.12), p: Math.random() * 9, k: Math.random() < 0.5 ? 1 : 0 }) }
+      for (let i = L.length - 1; i >= 0; i--) {
+        const p = L[i]!; p.t += dt; const u = p.t / p.l
+        if (u >= 1) { L.splice(i, 1); continue }
+        const Y = W * 1.08 - u * W * 0.78 * (1.15 - Math.abs(p.s) * 0.6), X = p.x - p.s * u * W * 0.2 + Math.sin(t * 7 + p.p + u * 5) * 9 * k * u, r = p.r * (1 - u * 0.72)
+        g.globalAlpha = Math.min(1, u * 6) * (1 - u); g.drawImage(spark(p.k), X - r, Y - r * 1.7, r * 2, r * 3.4)
+      }
+      g.globalAlpha = 1
+      if (calm() && L.length > 40) cancelAnimationFrame(raf)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [w])
+  return <><canvas ref={ref} width={384} height={312} style={{ position: 'absolute', left: x - w * 0.8, top: y - w * 1.16, width: w * 1.6, height: w * 1.3, mixBlendMode: 'screen' }} aria-hidden /><div className={s.glow} style={{ position: 'absolute', left: x - 900, top: y - 940, width: 1800, height: 1800 }} /></>
 }

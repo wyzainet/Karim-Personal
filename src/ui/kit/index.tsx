@@ -33,15 +33,19 @@ export function TimerBar() {
   const { view } = useSnap()
   const p = view!.phase
   const left = useSecondsLeft()
+  const from = useRef({ key: '', t: 0 })
   if (p.endsAt === null) return null
   const total = p.endsAt - p.opensAt
   const t = sceneTime(p, c.now()) - (p.opensAt - p.startsAt)
   // while the question is being read out the whole time is still there
   const secs = Math.min(left ?? 0, Math.round(total / 1000))
   const held = p.pausedAt !== null || (p.resumeAt !== null && c.now() < p.resumeAt)
+  // set once per strand: a delay that changes on every tick would make a running animation go twice as fast
+  const key = `${p.id}|${p.startsAt}|${p.endsAt}|${held}`
+  if (from.current.key !== key) from.current = { key, t }
   return (
     <div className={s.timer} data-last={secs <= 5 && t > 0} role="timer" aria-label={`${secs} seconds left`}>
-      <span className={s.strand}><i key={`${p.id}|${p.startsAt}|${p.endsAt}|${held}`} style={{ animationDuration: `${total}ms`, animationDelay: `${-t}ms`, animationPlayState: held ? 'paused' : 'running' }} /></span>
+      <span className={s.strand}><i key={key} style={{ animationDuration: `${total}ms`, animationDelay: `${-from.current.t}ms`, animationPlayState: held ? 'paused' : 'running' }} /></span>
       <b className={s.secs}><span key={secs}>{secs}</span></b>
     </div>
   )

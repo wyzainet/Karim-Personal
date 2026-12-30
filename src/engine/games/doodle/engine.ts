@@ -1,90 +1,20 @@
 import { PORTRAIT_TWISTS, SCENES } from '@/content/doodle'
-import { decoys, deal, fairOrder } from '../../pick'
+import { decoys, fairOrder } from '../../pick'
 import { give } from '../../points'
 import { readFor } from '../../phase'
-import type { Rng } from '../../rng'
 import type { Award, GameCtx, GameModule, Note, Over, PhaseSpec, PhoneScreen, Player, PlayerId, Step } from '../../types'
+import { inked, lonely, mine, portraits, scenes, sheet, type DoodleState, type Kind, type Paper } from './paper'
 import { pretend } from './pretend'
 import { usable } from './strokes'
 import { artistResult, crownLine, crownResult, guessLine, guessResult } from './words'
 
 /** Game 1. Everyone draws on their phone; the family guesses, laughs and votes. */
-export type Kind = 'scene' | 'portrait' | 'cat'
-/** One sheet of paper. Its id is where the picture is kept, so it is only told to the person drawing until the paper is collected. */
-export interface Paper {
-  id: string; by: PlayerId; kind: Kind
-  /** scene id, or the person being drawn */
-  what: string
-  /** portraits: an idea for people who are stuck */
-  idea?: string
-  n: number; ms: number
-  /** when it was handed out during the round; 0 for the first ones */
-  at: number
-  /** a second sheet, drawn for somebody who had no portrait yet */
-  extra?: true
-}
-export interface DoodleState {
-  step: 'draw' | 'cats' | 'guess' | 'reveal' | 'vote' | 'crown' | 'gift'
-  /** 0 practice, 1 silly scenes, 2 family portraits */
-  round: 0 | 1 | 2
-  papers: Paper[]
-  /** the drawings the family guesses this round, and which one is on */
-  shown: string[]
-  i: number
-  choices: string[]
-  right: number
-  guesses: Record<PlayerId, number>
-  /** the drawings on the wall, in no particular order, and who voted for which */
-  wall: string[]
-  votes: Record<PlayerId, string>
-  winners: string[]
-  /** each person's own portrait */
-  gifts: Record<PlayerId, string>
-}
+export type { DoodleState, Kind, Paper }
 
 const DRAW_SECS = 75, PRACTICE_SECS = 15, GUESS_SECS = 20, REVEAL_SECS = 11, VOTE_SECS = 25, CROWN_SECS = 11, GIFT_SECS = 12, CATS_SECS = 9
 /** ms into the screen when the TV shows the answer */
 export const PUNCH = { reveal: 3400, crown: 4300, cats: 1500 }
 const featured = (s: DoodleState, short: boolean) => (s.round === 1 && !short ? 4 : short ? 3 : 6)
-
-// ---------- handing out paper ----------
-
-const newId = (rng: Rng) => `d${Array.from({ length: 19 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[rng.int(32)]).join('')}`
-function sheet(c: GameCtx, taken: Paper[], by: PlayerId, kind: Kind, what: string, more: Partial<Paper> = {}): Paper {
-  let id = newId(c.rng)
-  while (taken.some(p => p.id === id)) id = newId(c.rng)
-  return { id, by, kind, what, n: 0, ms: 0, at: 0, ...more }
-}
-/** Everyone a different scene. Kids choose first, from the ones a child understands. */
-function scenes(c: GameCtx): Paper[] {
-  const people = c.rng.shuffle(c.present), kids = people.filter(p => p.gen === 'kids'), out: Paper[] = [], gone = new Set<string>()
-  const hand = (who: Player[], ok: (id: string, kids?: boolean) => boolean) => deal(c, 'doodle', SCENES, who.length, x => !gone.has(x.id) && ok(x.id, x.kids)).forEach((x, i) => { gone.add(x.id); out.push(sheet(c, out, who[i]!.id, 'scene', x.id)) })
-  hand(kids, (_, k) => !!k)
-  hand(people.filter(p => !out.some(o => o.by === p.id)), () => true)
-  return out
-}
-/**
- * One big circle: everyone draws the next person and is drawn by the one before.
- * People whose phone is asleep stand together, so at most one person who is here depends on somebody who may not draw.
- */
-function portraits(c: GameCtx): Paper[] {
-  const awake = new Set(c.here.map(p => p.id)), all = c.rng.shuffle(c.present)
-  const ring = [...all.filter(p => awake.has(p.id)), ...all.filter(p => !awake.has(p.id))], out: Paper[] = []
-  if (ring.length < 2) return []
-  const ideas = c.rng.shuffle(PORTRAIT_TWISTS)
-  ring.forEach((p, i) => out.push(sheet(c, out, p.id, 'portrait', ring[(i + 1) % ring.length]!.id, { idea: ideas[i % ideas.length] })))
-  return out
-}
-/** The sheet somebody is drawing on: their newest. */
-const mine = (s: DoodleState, id: PlayerId) => s.papers.filter(p => p.by === id).at(-1)
-const inked = (c: GameCtx, p: Paper) => (c.subs.find(x => x.key === 'd' && x.player === p.by && x.at >= p.at)?.value ?? p) as { n: number; ms: number }
-
-/** Somebody here whose portrait nobody is drawing: they came late, or the person who should do it has left or fallen asleep. */
-function lonely(c: GameCtx, s: DoodleState, me: PlayerId): Player | undefined {
-  if (s.round !== 2) return
-  const awake = new Set(c.here.map(p => p.id))
-  return c.present.find(p => p.id !== me && !s.papers.some(q => q.what === p.id && (q.by === me || q.extra || q.at > 0 || awake.has(q.by) || inked(c, q).n > 0)))
-}
 
 const lateWords = 'Late, but not too late.'
 
@@ -207,6 +137,8 @@ export const doodle: GameModule<DoodleState> = {
     const known = new Set(c.players.map(p => p.id)), i = s.shown.findIndex((id, k) => { const q = s.papers.find(p => p.id === id)!; return k > s.i && known.has(q.by) && (q.kind !== 'portrait' || known.has(q.what)) })
     return i > 0 ? guess(c, s, i) : vote(c, s)
   },
+  /** the host ends the game on the last screen: what people kept to themselves stays private */
+  end(c, s) { return { over: true, s, ...(s.step === 'gift' ? { notes: hidden(c, s) } : {}) } },
   waitFor(c, s) {
     const all = c.present.map(p => p.id)
     if (s.step === 'guess') { const by = s.papers.find(p => p.id === s.shown[s.i])!.by; return all.filter(id => id !== by) }
@@ -308,7 +240,7 @@ export const doodle: GameModule<DoodleState> = {
       const p = mine(s, me.id)
       if (!p) return [{ key: 'paper', value: true, at: 0.1 }]
       if (rng() < 0.04) return []
-      const at = 0.3 + 0.55 * rng(), pic = pretend(p.kind, rng)
+      const at = 0.3 + 0.55 * rng(), pic = pretend(p.kind, rng, s.papers.indexOf(p)) // neighbours draw different things, so a rehearsal has some variety
       return [{ key: 'draw', value: pic, at }, ...(rng() < 0.85 ? [{ key: 'a', value: true, at: at + 0.03 + 0.08 * rng() }] : [])]
     }
     if (s.step === 'guess') {

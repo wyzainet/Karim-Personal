@@ -8,7 +8,7 @@ import { Face } from '../kit/Face'
 import { Board, calm, Fit, mix, Mound, Patch, Rope, Sprite, useArt } from '../snow'
 import { flake, sized } from '../snow/draw'
 import w from '../snow/snow.module.css'
-import { sound } from '../sound'
+import { sound, tone, type Track } from '../sound'
 import s from './tv.module.css'
 
 /**
@@ -38,6 +38,9 @@ export function useCues(cues: [number, () => void][], key = '') {
     return () => ts.forEach(clearTimeout)
   }, [p.id, p.startsAt, p.pausedAt, key]) // eslint-disable-line react-hooks/exhaustive-deps
 }
+
+/** Starts a track; null fades to silence. */
+export const music = (track: Track | null, o?: { fadeMs?: number }) => sound.music(track, o)
 
 /** Top left of every game screen: the game's patch and where we are ("Question 3 of 8"). In a practice round it adds "Practice, no points" by itself. */
 export function Tag({ children, game, x = 48, y = 14 }: { children?: ReactNode; game?: GameId; x?: number; y?: number }) {
@@ -142,21 +145,21 @@ export function Answers({ choices, right, at: when = 0, picked, still = right !=
   )
 }
 
-/** Everybody along the bottom, up to their hats in the snow; they jump up with a tick when their answer arrives. One row up to 34 people, two rows up to 60 and more. Takes the bottom 190 px (240 with two rows). `label`: where the "24 of 30 have answered" board goes ([x, y], false for none). */
-export function CrowdStrip({ who, label = [1500, 742] }: { who?: PublicPlayer[]; label?: boolean | [number, number] }) {
+/** Everybody along the bottom, up to their hats in the snow; they jump up with a tick when their answer arrives. One row up to 34 people, two rows up to 60 and more. Takes the bottom 180 px (230 with two rows). `label`: where the "24 of 30 have answered" board goes ([x, y], false for none). */
+export function CrowdStrip({ who, label = [1500, 730] }: { who?: PublicPlayer[]; label?: boolean | [number, number] }) {
   const { view, live } = useTv()
   const people = who ?? view!.people
   const done = new Set<string>((live.answered as string[] | undefined) ?? view!.answered)
   const n = people.filter(p => done.has(p.id)).length
   const prev = useRef({ id: view!.phase.id, n })
   useEffect(() => {
-    if (prev.current.id === view!.phase.id && n > prev.current.n) sound.fx('pop', { pitch: [0, 2, 4, 7, 9][n % 5]! + 12 * Math.floor((n % 15) / 5), gain: 0.6 })
+    if (prev.current.id === view!.phase.id && n > prev.current.n) sound.fx('pop', { pitch: tone(n), gain: 0.6 })
     prev.current = { id: view!.phase.id, n }
   }, [n, view!.phase.id]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!people.length) return null
   const rows = people.length > 34 ? 2 : 1, per = Math.ceil(people.length / rows), size = rows === 2 ? 108 : Math.min(150, Math.max(112, 1840 / (per * 0.78))), step = Math.min(size * 1.06, (1840 - size) / Math.max(1, per - 1))
   const left = people.length - n, slow = people.filter(p => !done.has(p.id)).map(p => p.name)
-  const spot = label === true ? [1500, 742] as const : label
+  const spot = label === true ? [1500, 730] as const : label
   return (
     <>
       <div className={s.strip}>
@@ -166,7 +169,7 @@ export function CrowdStrip({ who, label = [1500, 742] }: { who?: PublicPlayer[];
         })}
         <Sprite n="bank" w={2000} x={-40} y={rows === 2 ? 190 : 186} style={{ zIndex: 9 }} />
       </div>
-      {spot && n > 0 && <Board kind="tag" className={w.pop} x={spot[0]} y={spot[1]} w={380} h={left > 0 && left <= 3 ? 136 : 112} size={46} lines={2}>{left === 0 ? 'All in!' : left <= 3 ? `Waiting for ${slow.length > 1 ? `${slow.slice(0, -1).join(', ')} and ${slow.at(-1)}` : slow[0]}` : `${n} of ${people.length} have answered`}</Board>}
+      {spot && n > 0 && <Board kind="plank" className={w.pop} x={spot[0]} y={spot[1]} w={380} h={148} size={46} lines={3}>{left === 0 ? 'All in!' : left <= 3 ? `Waiting for ${slow.length > 1 ? `${slow.slice(0, -1).join(', ')} and ${slow.at(-1)}` : slow[0]}` : `${n} of ${people.length} have answered`}</Board>}
     </>
   )
 }

@@ -85,17 +85,17 @@ export const finale: GameModule<FinaleState> = {
     if (part === 'cabinet') return { part, games: cabinet(c.state.results) }
     if (part === 'team') return { part, mugs: teamStandings(c.state.results, c.state.teams.length).map(r => ({ team: r.team, n: r.total })).sort((a, b) => a.team - b.team), top: topTeams(c) }
     if (part === 'photo') return { part, photo: s.photo, held: s.held }
-    const p = podium(c)
+    const p = podium(c), alone = part === 'first' || p[part as Steps].length !== 1 ? undefined : s.titles[p[part as Steps][0]!.id]?.title
     return {
-      part, third: ids(p.third), ...(part === 'third' ? {} : { second: ids(p.second) }),
+      part, ...(alone ? { aka: alone } : {}), third: ids(p.third), ...(part === 'third' ? {} : { second: ids(p.second) }),
       ...(part === 'first' ? { first: ids(p.first), points: Object.fromEntries((['first', 'second', 'third'] as const).map(k => [k, p[k][0]?.total ?? 0])), gap: gapLine(p) } : {}),
     }
   },
   phone(c0, s, me) {
     const c = c0 as FinaleCtx, mine = s.part === 'award' ? s.awards[s.k]! : null
     if (s.part === 'photo') return { ...cardOf(c, s, me), people: [] }
-    if (s.part === 'first' && podium(c).first.some(r => r.id === me.id)) return { part: 'first', won: true, lookUp: true, people: [] }
-    return { part: s.part, lookUp: true, people: [], ...(mine?.id === me.id ? { award: mine } : {}) }
+    if (s.part === 'first' && podium(c).first.some(r => r.id === me.id)) return { part: 'first', won: true, result: { mood: 'star', title: 'You won the night!' }, lookUp: true, people: [] }
+    return { part: s.part, lookUp: true, people: [], ...(mine?.id === me.id ? { award: mine, result: { mood: 'star', title: mine.title } } : {}) }
   },
   bot: () => [],
   estimate: () => FINALE_SECS,

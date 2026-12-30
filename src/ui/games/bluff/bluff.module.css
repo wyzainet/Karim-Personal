@@ -1,0 +1,73 @@
+/* ---------- the gap in the fact ---------- */
+.gap { position: relative; display: inline-block; min-width: 3.4em; height: .98em; vertical-align: -.16em; border-radius: .2em; padding: 0 .3em; background: #160a04; box-shadow: inset 0 .08em .12em rgba(0, 0, 0, .9), 0 2px 1px rgba(255, 220, 170, .3); }
+.gap b { display: block; line-height: .98em; font-size: .86em; font-family: var(--num); font-weight: 400; color: var(--amber); text-shadow: none; white-space: nowrap; animation: stamp 420ms cubic-bezier(.4, 0, .4, 1.4) both; animation-delay: var(--d, 0ms); }
+.gap i { position: absolute; inset: 22% 12%; border-radius: .1em; background: rgba(255, 194, 77, .5); animation: blink 1.8s ease-in-out infinite; }
+@keyframes stamp { from { transform: translateY(-60px) scale(1.7); opacity: 0 } }
+@keyframes blink { 0%, to { opacity: .1 } 50% { opacity: .7 } }
+
+/* ---------- a slab of ice ---------- */
+.label { display: flex; align-items: center; justify-content: center; gap: 22px; width: 100%; padding-right: 22px; }
+.label > b { flex: none; display: grid; place-items: center; border-radius: 50%; font-family: var(--num); font-weight: 400; color: #fffaf0; line-height: 1; text-shadow: 0 2px 2px rgba(0, 0, 0, .35); box-shadow: 0 0 0 5px rgba(255, 255, 255, .75), 0 6px 6px 4px rgba(20, 50, 100, .28); }
+.label > span { flex: 1; text-align: center; line-height: 1.04; }
+.label i { display: block; font-style: normal; white-space: nowrap; }
+.float { animation: float 4.4s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+@keyframes float { 0%, to { transform: translateY(0) rotate(-.25deg) } 50% { transform: translateY(6px) rotate(.3deg) } }
+.shadow { position: absolute; left: 2%; right: 2%; bottom: -13px; height: 34px; border-radius: 50%; background: rgba(3, 8, 28, .6); }
+
+.off { animation: vanish 1ms linear both; animation-delay: var(--d); }
+.whole { position: absolute; inset: 0; animation: vanish 1ms linear both; animation-delay: var(--d); }
+@keyframes vanish { to { opacity: 0 } }
+.tremble { animation: tremble 520ms linear both; animation-delay: var(--d); }
+@keyframes tremble { 0%, to { transform: none } 12% { transform: translate(-4px, 3px) } 24% { transform: translate(5px, -2px) rotate(.3deg) } 40% { transform: translate(-6px, 2px) rotate(-.4deg) } 56% { transform: translate(6px, 3px) rotate(.5deg) } 72% { transform: translate(-7px, -3px) rotate(-.5deg) } 88% { transform: translate(6px, 5px) rotate(.4deg) } }
+.cracks { position: absolute; left: 3%; right: 3%; top: 10%; width: 94%; height: 84%; overflow: visible; }
+.crack { animation: show 40ms linear both; animation-delay: var(--d); }
+.crack path { fill: none; stroke: #12325f; stroke-width: 7; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.crack .light { stroke: rgba(255, 255, 255, .8); stroke-width: 13; }
+@keyframes show { from { opacity: 0 } }
+.piece { position: absolute; inset: 0; animation: sink 1050ms cubic-bezier(.35, 0, .75, .6) both; animation-delay: var(--d); }
+@keyframes sink { 0% { transform: none; opacity: 0 } 1% { opacity: 1 } 22% { transform: translateY(-12px) rotate(calc(var(--rot) * -.35)) } 70% { opacity: .85 } to { transform: translateY(70px) rotate(var(--rot)) scale(.72); opacity: 0 } }
+
+/* ---------- the water ---------- */
+.hole { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: open 260ms cubic-bezier(.3, .7, .3, 1) both; animation-delay: var(--d); transform-origin: 50% 62%; }
+@keyframes open { from { transform: scale(.82, .4); opacity: 0 } }
+.gone { animation: vanish 480ms ease-in both; animation-delay: var(--d); }
+
+/* ---------- people ---------- */
+.stand { position: absolute; animation: hop 760ms both; animation-delay: var(--d); }
+@keyframes hop { 0% { transform: translate(var(--hx, 0px), 760px) rotate(-20deg); opacity: 0; animation-timing-function: cubic-bezier(.2, .7, .4, 1) } 10% { opacity: 1 } 58% { transform: translate(0, -46px) rotate(6deg); animation-timing-function: cubic-bezier(.5, 0, .9, .5) } 80% { transform: scale(1.1, .84); animation-timing-function: ease-out } to { transform: none } }
+.fall { position: relative; display: block; line-height: 0; animation: fall 820ms both; animation-delay: var(--d); }
+@keyframes fall { 0% { transform: none; animation-timing-function: cubic-bezier(.2, .6, .4, 1) } 30% { transform: translate(calc(var(--fx) * .4), -64px) rotate(calc(var(--rot) * .6)); animation-timing-function: cubic-bezier(.5, 0, .9, .5) } 72% { transform: translate(var(--fx), calc(var(--fy) + 26px)) rotate(var(--rot)); animation-timing-function: ease-out } 86% { transform: translate(var(--fx), calc(var(--fy) - 10px)) rotate(calc(var(--rot) * .5)) } to { transform: translate(var(--fx), var(--fy)) rotate(calc(var(--rot) * .4)) } }
+.swim { animation: float 2.7s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+.more { display: grid; place-items: center; border-radius: 50%; background: var(--amber); color: #3a1a06; font-family: var(--num); line-height: 1; box-shadow: 0 5px 8px rgba(5, 9, 28, .5); }
+
+/* the golden slab floats to the middle from wherever it was */
+.rise { position: absolute; animation: rise 640ms cubic-bezier(.4, 0, .25, 1.12) both; animation-delay: var(--d); transform-origin: 0 0; }
+@keyframes rise { from { transform: translate(var(--x0), var(--y0)) scale(var(--k0)) } to { transform: none } }
+.shine { position: absolute; inset: 0; animation: show 300ms linear both; animation-delay: var(--d); }
+.gold { isolation: isolate; color: #4a1c08; }
+.gold::before { content: ''; position: absolute; z-index: -1; left: 2.8%; right: 2.8%; top: 21%; bottom: 7%; border-radius: 10px; background: linear-gradient(#ffe19a, #ffc24d 45%, #f0a02c); mix-blend-mode: multiply; }
+
+/* ---------- fishing for lies ---------- */
+.leap { position: absolute; animation: leap 1050ms both; animation-delay: var(--d, 0ms); }
+@keyframes leap { 0% { transform: translate(var(--fx), var(--fy)) rotate(-80deg) scale(.5); opacity: 0; animation-timing-function: cubic-bezier(.1, .7, .5, 1) } 6% { opacity: 1 } 45% { transform: translate(calc(var(--fx) * .5), -190px) rotate(10deg) scale(1.15); animation-timing-function: cubic-bezier(.5, 0, .9, .5) } 80% { transform: scale(1.12, .8) rotate(0deg); animation-timing-function: ease-out } 90% { transform: translateY(-12px) rotate(-6deg) } to { transform: none } }
+.flop { display: block; animation: flop 900ms ease-in-out infinite; animation-delay: var(--d, 0ms); }
+@keyframes flop { 0%, 55%, to { transform: none } 12% { transform: translateY(-13px) rotate(-14deg) } 25% { transform: none } 38% { transform: translateY(-8px) rotate(11deg) } }
+.ripple { animation: ripple 3.6s ease-out infinite; animation-delay: var(--d, 0ms); transform-origin: 50% 50%; transform-box: fill-box; }
+@keyframes ripple { from { transform: scale(.25); opacity: .9 } to { transform: scale(1); opacity: 0 } }
+
+@media (prefers-reduced-motion: reduce) {
+  .gap b, .stand, .rise, .leap { animation: show 300ms linear both; animation-delay: var(--d, 0ms); }
+  .hole { animation: show 300ms linear both; animation-delay: var(--d); }
+  .fall { animation: swap 300ms linear both; animation-delay: var(--d); }
+  .piece { display: none; }
+  .tremble, .float, .swim, .flop, .ripple, .gap i { animation: none; }
+}
+@keyframes swap { 49% { transform: none; opacity: 0 } 50% { transform: translate(var(--fx), var(--fy)); opacity: 0 } to { transform: translate(var(--fx), var(--fy)); opacity: 1 } }
+
+/* the lie, afterwards */
+.lip { position: absolute; left: 0; width: 100%; overflow: visible; animation: show 260ms linear both; animation-delay: var(--d); }
+.lie { justify-content: flex-start; color: #dbe9fb; text-shadow: 0 2px 3px #050c22; text-decoration: line-through; text-decoration-color: #ff7a66; text-decoration-thickness: 4px; }
+.lie > div { text-align: left; }
+.cheer { display: block; animation: cheer 900ms ease-in-out both; animation-delay: var(--d); }
+@keyframes cheer { 0%, to { transform: none } 22% { transform: translateY(-58px) rotate(-8deg) } 44% { transform: translateY(0) scale(1.08, .88) } 66% { transform: translateY(-30px) rotate(7deg) } 86% { transform: translateY(0) scale(1.04, .95) } }
+@media (prefers-reduced-motion: reduce) { .cheer { animation: none } }

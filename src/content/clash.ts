@@ -23,7 +23,7 @@ export const CLASH: ClashQuestion[] = [
     text: 'In the 1970s, why did some parents put a little lock on the telephone?',
     choices: ['To stop the children calling', 'To stop it ringing at lunch', 'To keep the numbers clean', 'To stop burglars ringing'],
     level: 1,
-    fact: 'Clever children dialled by tapping the hang-up button instead. Ten quick taps made a zero.',
+    fact: 'Clever children dialled by tapping the hook instead. Ten quick taps made a zero.',
     source: 'https://en.wikipedia.org/wiki/Rotary_dial (dial locks) ; https://en.wikipedia.org/wiki/Pulse_dialing (tapping the switch hook dials digits; zero is ten pulses)',
   },
   {

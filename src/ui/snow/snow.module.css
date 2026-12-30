@@ -39,7 +39,8 @@
 @keyframes sway { 0%, to { transform: rotate(-3deg) } 50% { transform: rotate(3deg) } }
 
 /* ---------- places ---------- */
-.place { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; pointer-events: none; }
+/* the colours of a snowy evening, for the blink before the very first picture is there */
+.place { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; pointer-events: none; background: linear-gradient(#1c2f68, #6a5a92 48%, #7f8fc0 60%, #5d70a8); }
 .layer { position: absolute; inset: 0; }
 .layer[data-new='true'] { animation: fade 800ms linear both; }
 .layer > img, .layer > canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
@@ -49,6 +50,10 @@
 .moon { position: absolute; left: 841px; top: 152px; width: 128px; height: 128px; border-radius: 50%; box-shadow: 0 0 120px 60px rgba(255, 244, 214, .16);
   background: radial-gradient(circle at 34% 62%, rgba(190, 176, 170, .55) 0 9%, transparent 11%), radial-gradient(circle at 62% 34%, rgba(196, 182, 174, .5) 0 13%, transparent 15%), radial-gradient(circle at 60% 72%, rgba(196, 182, 174, .45) 0 7%, transparent 9%), radial-gradient(circle at 40% 36%, #fffdf0, #fbeecb 62%, #e2cba4); }
 .canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; pointer-events: none; display: block; }
+
+/* firelight on the walls */
+.glow { pointer-events: none; background: radial-gradient(circle, rgba(255, 140, 50, .42), rgba(255, 110, 30, .12) 34%, transparent 60%); animation: glow 2.3s ease-in-out infinite; }
+@keyframes glow { 0%, to { opacity: .72 } 13% { opacity: .95 } 27% { opacity: .66 } 41% { opacity: .88 } 58% { opacity: .7 } 74% { opacity: 1 } 88% { opacity: .78 } }
 
 /* ---------- wood ---------- */
 .board { position: relative; display: flex; align-items: center; justify-content: center; flex: none; border-style: solid; border-color: transparent; border-image-repeat: stretch; filter: drop-shadow(0 12px 10px rgba(5, 9, 28, .5)); }
@@ -82,6 +87,6 @@
 @media (prefers-reduced-motion: reduce) {
   .pop, .drop, .swing, .slam, .up, .slideL, .slideR, .squash { animation: fade 300ms linear both; animation-delay: var(--d, 0ms); }
   .out { animation: gone 200ms linear both; animation-delay: var(--d, 0ms); }
-  .shake, .bob, .sway, .arm[data-move='wave'] { animation: none; }
+  .shake, .bob, .sway, .glow, .arm[data-move='wave'] { animation: none; }
 }
 @keyframes gone { to { opacity: 0 } }
