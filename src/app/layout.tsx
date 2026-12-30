@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description: 'Six games to midnight, for the whole family.',
   robots: { index: false, follow: false },
 }
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#0D4A43' }
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#120B2E' }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return <html lang="en"><body>{children}</body></html>

@@ -1,19 +1,32 @@
 :root {
-  --spruce: #0D4A43;
-  --spruce-deep: #083630;
-  --ink: #12302D;
-  --snow: #FFFFFF;
-  --tomato: #F04A3A;
-  --butter: #FFCB3D;
-  --sky: #4FB3EA;
-  --mint: #5CCB9A;
-  --pink: #FF8FB8;
-  --plum: #8D5BC9;
-  --midnight: #1B2A6B;
+  /* the rooftop at night */
+  --night: #120B2E;
+  --night-2: #1E1248;
+  --dusk: #40207A;
+  --ink: #1B1033;
+  --paper: #FFFFFF;
+  /* Beirut street-sign enamel */
+  --enamel: #1B3FC4;
+  --enamel-deep: #112A8C;
+  /* lights */
+  --bulb: #FFC93C;
+  --coral: #FF5D4D;
+  --rose: #FF86B3;
+  --sky: #6FC3FF;
+  --mint: #2EE6A8;
+  --lilac: #B79CFF;
+  --orange: #FF8A45;
+  --accent: var(--bulb);
   --display: 'Bagel Fat One', system-ui, sans-serif;
   --body: 'Onest Variable', system-ui, sans-serif;
+  /* motion: from the measured timing table in the design */
+  --tap: 90ms; --quick: 180ms; --pop: 320ms; --move: 500ms; --wipe: 350ms; --climb: 900ms;
+  --out: cubic-bezier(.22,1,.36,1);
+  --over: cubic-bezier(.34,1.56,.64,1);
+  --fall: cubic-bezier(.55,0,1,.45);
 }
 * { box-sizing: border-box; margin: 0; }
-html { -webkit-text-size-adjust: 100%; }
-body { background: var(--spruce); color: var(--ink); font-family: var(--body); -webkit-font-smoothing: antialiased; }
+html { -webkit-text-size-adjust: 100%; color-scheme: only light; }
+body { background: var(--night); color: var(--paper); font-family: var(--body); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
 button, input, textarea { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
