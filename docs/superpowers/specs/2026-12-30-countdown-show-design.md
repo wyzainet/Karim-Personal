@@ -2,7 +2,7 @@
 
 A New Year's Eve game show for one big family. Everyone plays on their own phone, and the TV runs the show.
 
-Status: approved to build on December 30, with two changes from the family: adapt to any number of people, and run perfectly smoothly. Items marked **(my call)** were not decided by the family and can be changed.
+Status: being built. After seeing the design, the family asked for two changes, now included: adapt to any number of people, and run perfectly smoothly. Items marked **(my call)** were not decided by the family and can be changed.
 
 ## Why
 

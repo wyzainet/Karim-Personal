@@ -1,0 +1,19 @@
+:root {
+  --spruce: #0D4A43;
+  --spruce-deep: #083630;
+  --ink: #12302D;
+  --snow: #FFFFFF;
+  --tomato: #F04A3A;
+  --butter: #FFCB3D;
+  --sky: #4FB3EA;
+  --mint: #5CCB9A;
+  --pink: #FF8FB8;
+  --plum: #8D5BC9;
+  --midnight: #1B2A6B;
+  --display: 'Bagel Fat One', system-ui, sans-serif;
+  --body: 'Onest Variable', system-ui, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--spruce); color: var(--ink); font-family: var(--body); -webkit-font-smoothing: antialiased; }
+button, input, textarea { font: inherit; color: inherit; }
