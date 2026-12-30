@@ -53,6 +53,10 @@ export interface Phase {
   resumeAt: number | null
   /** the previous screen ended because everyone had answered */
   allIn: boolean
+  /** part of a practice round: it looks the same, but nothing is written in the score book */
+  practice: boolean
+  /** typing or drawing screen */
+  slow: boolean
 }
 
 export interface PhaseSpec {
@@ -62,6 +66,8 @@ export interface PhaseSpec {
   accept?: boolean
   /** typing or drawing gets a longer grace period */
   slow?: boolean
+  /** ms after the timer in which answers are still taken, if the usual 1.2 s (2.5 s when slow) doesn't fit */
+  graceMs?: number
   /** ms the question is shown before answers open; default is worked out from `say` */
   readMs?: number
   punch?: number
@@ -71,8 +77,9 @@ export interface PhaseSpec {
 /** One line in the score book. (key, player) is unique, so nobody can be paid twice for the same thing. */
 export interface Award { game: GameId | 'fix'; key: string; player: PlayerId; points: number; reason: Reason }
 export type Reason =
-  | 'match' | 'near' | 'crowned' | 'correct' | 'speed' | 'travel' | 'fooled' | 'word' | 'actor' | 'bet' | 'referee'
-  | 'truth' | 'writer' | 'artist' | 'masterpiece' | 'disaster' | 'fix'
+  | 'match' | 'near' | 'correct' | 'quick' | 'travel' | 'author' | 'word' | 'actor' | 'referee' | 'bet'
+  | 'truth' | 'bestlie' | 'lie' | 'writer' | 'artist' | 'masterpiece' | 'disaster'
+  | 'crowned' | 'fooled' | 'bitten' | 'wrotetruth' | 'fix'
 /** The score book added up by game, reason and player. */
 export interface Sum { game: GameId | 'fix'; reason: Reason; player: PlayerId; n: number; points: number }
 
@@ -81,17 +88,23 @@ export interface Sub { player: PlayerId; key: string; value: unknown; at: number
 
 export interface GameResult {
   game: GameId
-  /** points inside the game, and the 0-1000 night points they became */
-  raw: Record<PlayerId, number>
-  night: Record<PlayerId, number>
+  /** what each person earned in this game, and how many right answers they gave */
+  points: Record<PlayerId, number>
+  right: Record<PlayerId, number>
   topPlayers: PlayerId[]
+  /** only used to rank the teams; never shown */
   teamAvg: number[]
-  /** place points: with six teams the best average earns 6, the next 5 … */
+  /** marshmallows: with six teams the best earns 6, the next 5 … */
   teamPts: number[]
   topTeams: number[]
   /** extra trophy text, e.g. the Generation Cup */
   extra?: { title: string; text: string }
+  /** a team game ranks its teams by this (words guessed), and the whole winning team takes the trophy */
+  teamScore?: number[]
 }
+
+/** Something worth remembering at the finale: the lie that fooled eleven people, the best turn of Act It Out … */
+export interface Note { game: GameId; kind: string; players: PlayerId[]; n: number; text?: string; id?: string }
 
 /** lock: the host chose the length, so the app won't change it to fit the clock */
 export interface PlanItem { game: GameId; short: boolean; skip: boolean; done: boolean; lock: boolean }
@@ -121,7 +134,15 @@ export interface RoomState {
   /** screens in a row each person has not answered */
   missed: Record<PlayerId, number>
   results: GameResult[]
-  /** night points added or taken away by the host */
+  /** the next game screen belongs to a practice round; and whether practice rounds are wanted at all */
+  practice: boolean
+  practiceOn: boolean
+  /** what the last screen paid, by person; null when it was not a screen that pays */
+  earned: Record<PlayerId, [Reason, number][]> | null
+  notes: Note[]
+  /** answering speed: answers given, ms taken in all, times first, times last */
+  pace: Record<PlayerId, [n: number, ms: number, first: number, last: number]>
+  /** points added or taken away by the host */
   fix: Record<PlayerId, number>
   breakTaken: boolean
   midnightAt: number
@@ -145,6 +166,8 @@ export interface GameCtx {
   here: Player[]
   teams: Team[]
   short: boolean
+  /** a practice round: start() returns one short round, which pays nothing */
+  practice: boolean
   /** rehearsals use different questions, so the host isn't spoiled */
   rehearsal: boolean
   /** ids already used tonight for this kind of content */
@@ -165,8 +188,9 @@ export interface Step<S> {
   /** people who were just put in the spotlight */
   spot?: PlayerId[]
   used?: Record<string, string[]>
+  notes?: Note[]
 }
-export interface Over<S> { over: true; s: S; awards?: Award[]; extra?: { title: string; text: string } }
+export interface Over<S> extends Pick<GameResult, 'extra' | 'teamScore'> { over: true; s: S; awards?: Award[]; notes?: Note[] }
 
 export type SubmitResult<S> =
   | { error: string }
@@ -195,6 +219,10 @@ export interface GameModule<S = any> {
   bot(c: GameCtx, s: S, me: Player, rng: Rng): { key: string; value: unknown; at: number }[]
   /** seconds the rest of this game will take, for the finish-time estimate */
   estimate(n: number, teams: number, short: boolean): number
+  /** false when there isn't enough to play with (too few secret answers); the game is then left out */
+  able?(c: GameCtx): boolean
+  /** the media id this person may draw on right now, or null */
+  canvas?(s: S, me: PlayerId): string | null
 }
 
 export interface PhoneScreen {
@@ -202,6 +230,8 @@ export interface PhoneScreen {
   people?: 'all' | PlayerId[]
   /** true when the person should watch the TV; the phone goes dark and quiet */
   lookUp?: boolean | string
+  /** how this screen went for this person, shown with the points after the TV's punchline */
+  result?: { mood: 'right' | 'close' | 'wrong' | 'fooled' | 'star' | 'watch'; title: string; line?: string }
   [k: string]: unknown
 }
 

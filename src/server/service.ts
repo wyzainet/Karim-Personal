@@ -217,6 +217,7 @@ export class Service {
       if (phase.id !== b.phaseId) return { now: l.now, v: l.v, result: 'moved', view: this.viewFor(l, who) }
       if (phase.pausedAt !== null) return { now: l.now, result: 'paused' }
       const m = moduleOf(l.state)
+      if (b.key === 'draw') return this.draw(l, who, b.value, b.at)
       const r = m ? m.submit(ctx(e), l.state.game, me, b.key, b.value)
         : phase.kind === 'tutorial' && b.key === 'a' ? { store: { key: 'a', value: true, mode: 'first' as const } } : { error: 'closed' }
       if ('error' in r) return { now: l.now, result: r.error === 'closed' ? 'closed' : 'refused', message: r.error }
@@ -243,6 +244,26 @@ export class Service {
       return { now: after.now, result: 'ok', saved: after.subs.find(s => s.player === who && s.key === r.store.key)?.value ?? r.store.value, live: this.liveFor(after, who) }
     }
     return { now: await this.store.now(), result: 'busy' }
+  }
+
+  /**
+   * A drawing, saved every few seconds while it grows. The strokes go to the picture shelf, never into the answers,
+   * because those are read again with every tap in the room. The game only gets how much was drawn (key "d").
+   */
+  private async draw(l: Loaded, who: PlayerId, value: unknown, at0?: number): Promise<Reply> {
+    const { phase } = l.state, code = l.state.code
+    const v = value as { body?: unknown; n?: unknown; ms?: unknown } | null
+    const id = moduleOf(l.state)?.canvas?.(l.state.game, who)
+    if (!id) return { now: l.now, result: 'closed' }
+    if (typeof v?.body !== 'string' || v.body.length > 90_000 || !v.body.startsWith('{')) throw new Oops('That drawing is too big to save.')
+    if (l.now < phase.opensAt - 250) return { now: l.now, result: 'early' }
+    const at = Math.round(Math.min(l.now, Math.max(phase.opensAt, Number(at0) || l.now), phase.endsAt ?? Infinity))
+    const meta = { n: Math.min(9999, Math.max(0, Math.floor(Number(v.n) || 0))), ms: Math.min(600_000, Math.max(0, Math.floor(Number(v.ms) || 0))) }
+    // the note is written first: once it is refused the paper has been collected, and the picture must not change any more
+    const res = await this.store.submit(code, { phaseId: phase.id, player: who, key: 'd', value: meta, mode: 'last', at })
+    if (res !== 'ok') return { now: l.now, result: res }
+    await this.store.putMedia(code, { id, kind: 'drawing', owner: who, body: v.body, meta }, at - phase.opensAt)
+    return { now: l.now, result: 'ok', saved: true }
   }
 
   /** Tell the TV who has answered, and teammates what their team is up to. */

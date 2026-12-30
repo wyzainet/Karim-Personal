@@ -1,6 +1,7 @@
 import { GAME_INFO, GAMES } from './registry'
 import { finale } from './finale'
 import { makePhase, pause, resume, tutorialBeats } from './phase'
+import { explain, earnedBy, rightOf, totalOf, type Earned } from './points'
 import { makeRng } from './rng'
 import { gameResult, recompute, standings, teamStandings } from './score'
 import { dealTeams, smallestTeam, teamCount, TEAMS } from './teams'
@@ -25,6 +26,7 @@ export function createRoom(o: { code: string; seed: number; now: number; pin: st
     plan: GAME_ORDER.filter(g => GAMES[g]).map(game => ({ game, short: false, skip: false, done: false, lock: false })),
     gi: -1, game: null, frame: null, teams: [], used: {}, spot: {}, attend: {}, missed: {}, results: [], fix: {}, breakTaken: false,
     midnightAt: o.midnightAt, midnight: null, midnightOff: false, midnightDone: false, finishBy: o.finishBy, tvDelay: 0, undo: null,
+    practice: false, practiceOn: true, earned: null, notes: [], pace: {},
   }
   return { ...base, phase: makePhase(null, { kind: 'lobby', secs: null }, o.now) }
 }
@@ -43,7 +45,7 @@ export function ctx(e: Env): GameCtx {
   const here = present.filter(p => isHere(p, e.now))
   return {
     now: e.now, rng: makeRng(e.state.seed, e.state.phase.n, e.state.phase.kind), players, present, here: here.length >= 3 ? here : present,
-    teams: e.state.teams, short: e.state.plan[e.state.gi]?.short ?? false, rehearsal: e.state.rehearsal, used: k => new Set(e.state.used[k] ?? []),
+    teams: e.state.teams, short: e.state.plan[e.state.gi]?.short ?? false, practice: e.state.practice, rehearsal: e.state.rehearsal, used: k => new Set(e.state.used[k] ?? []),
     spot: e.state.spot, subs: e.subs, phase: e.state.phase,
   }
 }
@@ -94,12 +96,20 @@ const addSums = (sums: Sum[], awards: Award[]): Sum[] => {
 }
 
 function go(s: RoomState, spec: PhaseSpec, now: number, patch: Partial<RoomState> = {}, allIn = false): RoomState {
-  return { ...s, ...patch, phase: makePhase(s, spec, now, allIn), undo: patch.undo ?? null }
+  const practice = isGame(spec.kind) && (patch.practice ?? s.practice)
+  return { ...s, earned: null, ...patch, practice, phase: { ...makePhase(s, spec, now, allIn), practice }, undo: patch.undo ?? null }
+}
+
+/** Leaves out games that can't be played tonight, such as Who Said That? when hardly anyone answered their questions. */
+function prune(e: Env, s: RoomState): RoomState {
+  const c = ctx({ ...e, state: s })
+  return { ...s, plan: s.plan.map((p, i) => (i > s.gi && !p.done && !p.skip && GAMES[p.game]?.able?.(c) === false ? { ...p, skip: true } : p)) }
 }
 
 const nextIndex = (s: RoomState) => s.plan.findIndex((p, i) => i > s.gi && !p.done && !p.skip)
 
-function toTitle(s: RoomState, now: number): RoomState | null {
+function toTitle(e: Env, now = e.now): RoomState | null {
+  const s = prune(e, e.state)
   const i = nextIndex(s)
   if (i < 0) return null
   const g = s.plan[i]!.game
@@ -108,29 +118,53 @@ function toTitle(s: RoomState, now: number): RoomState | null {
 
 function applyStep(e: Env, r: Step<unknown> | Over<unknown>, allIn: boolean): Change {
   const s = e.state
-  const awards = r.awards ?? []
+  const earned = r.awards ? earnedBy(r.awards) : null
+  // a practice round shows what it would have paid, and writes nothing down
+  const awards = s.practice ? [] : r.awards ?? []
+  const notes = r.notes && !s.practice ? [...s.notes, ...r.notes] : s.notes
   if (r.over) {
-    if (s.phase.kind.startsWith('finale.')) return { state: go(s, { kind: 'after', secs: null, say: ['after'] }, e.now, { game: null }), awards }
+    if (s.phase.kind.startsWith('finale.')) return { state: afterFinale(e), awards }
+    if (s.practice) return { state: go(s, { kind: 'ready', secs: 4.5, say: [`ready-${1 + (Math.max(0, s.gi) % 3)}`] }, e.now, { game: null, practice: false }, allIn), awards }
     const g = currentGame(s)!
     const sums = addSums(e.sums, awards)
-    const res = gameResult(g, sums, active(e.players), s.teams.length, s.attend[g], r.extra)
+    const res = gameResult(g, sums, active(e.players), s.teams.length, s.attend[g], { extra: r.extra, teamScore: r.teamScore })
     const results = [...recompute(s, sums, active(e.players)).filter(x => x.game !== g), res]
     const plan = s.plan.map((p, i) => (i === s.gi ? { ...p, done: true } : p))
-    return { state: go(s, { kind: 'winners', secs: 9, say: [`won-${1 + (results.length % 3)}`] }, e.now, { results, plan, game: null }, allIn), awards }
+    return { state: go(prune(e, { ...s, plan }), { kind: 'winners', secs: 9, say: [`won-${1 + (results.length % 3)}`] }, e.now, { results, game: null, notes, earned }, allIn), awards }
   }
   const spot = { ...s.spot }
-  for (const id of r.spot ?? []) spot[id] = (spot[id] ?? 0) + 1
+  for (const id of s.practice ? [] : r.spot ?? []) spot[id] = (spot[id] ?? 0) + 1
   const used = { ...s.used }
   for (const k in r.used ?? {}) used[k] = [...(used[k] ?? []), ...r.used![k]!]
   const g = moduleOf(s)?.id ?? currentGame(s)
   const attend = { ...s.attend }
-  if (g && !s.phase.kind.startsWith('finale.') && (r.counts ?? !!r.phase.accept)) {
+  if (g && !s.practice && !s.phase.kind.startsWith('finale.') && (r.counts ?? !!r.phase.accept)) {
     const a = attend[g] ?? { n: 0, by: {} }, by = { ...a.by }
     // nobody is counted as gone during Act It Out, where a sleeping phone is normal
     for (const p of active(e.players)) if (g === 'act' || !isGone(p, e.now)) by[p.id] = (by[p.id] ?? 0) + 1
     attend[g] = { n: a.n + 1, by }
   }
-  return { state: go(s, r.phase, e.now, { game: r.s, spot, used, attend }, allIn), awards }
+  return { state: go(s, r.phase, e.now, { game: r.s, spot, used, attend, notes, earned }, allIn), awards }
+}
+
+/** The games are over: the TV looks at the clock by itself and counts down to midnight. A rehearsal shows the last 75 seconds. */
+function afterFinale(e: Env): RoomState {
+  const s = go(e.state, { kind: 'after', secs: null, say: [] }, e.now, { game: null })
+  const midnightAt = s.rehearsal ? e.now + 75_000 : s.midnightAt
+  if (s.midnightDone || s.midnightOff || e.now > midnightAt + 60_000) return s
+  return midnightStart({ ...s, midnightAt }, e.now)
+}
+
+/** Who answers fast and who takes their time, for the awards at the end. Writing and drawing don't count. */
+function countPace(e: Env): RoomState['pace'] {
+  const { phase, pace, practice } = e.state
+  const m = moduleOf(e.state)
+  if (!phase.accepting || phase.slow || practice || !m || m.id === ('finale' as GameId)) return pace
+  const mine = e.subs.filter(x => x.key === 'a').sort((a, b) => a.at - b.at)
+  if (mine.length < 3) return pace
+  const out = { ...pace }
+  mine.forEach((x, i) => { const p = out[x.player] ?? [0, 0, 0, 0]; out[x.player] = [p[0] + 1, p[1] + Math.max(0, x.at - phase.opensAt), p[2] + (i === 0 ? 1 : 0), p[3] + (i === mine.length - 1 ? 1 : 0)] })
+  return out
 }
 
 function countMissed(e: Env): Record<PlayerId, number> {
@@ -151,7 +185,7 @@ export function advance(e: Env): Change {
 
 function step(e0: Env): Change {
   const allIn = allAnswered(e0)
-  const e: Env = { ...e0, state: { ...e0.state, missed: countMissed(e0) } }
+  const e: Env = { ...e0, state: { ...e0.state, missed: countMissed(e0), pace: countPace(e0) } }
   const s = e.state
   const m = moduleOf(s)
   if (m) return applyStep(e, m.next(m.id === ('finale' as GameId) ? fctx(e) : ctx(e), s.game), allIn)
@@ -164,22 +198,25 @@ function step(e0: Env): Change {
     }
     case 'welcome': return { state: go(s, { kind: 'teams', secs: 2 + 4.5 * s.teams.length, say: ['teams'] }, e.now), awards: [] }
     case 'teams': return { state: go(s, { kind: 'seats', secs: null, say: ['seats'] }, e.now), awards: [] }
-    case 'seats': case 'break': return { state: toTitle(s, e.now) ?? startFinale(e), awards: [] }
+    case 'seats': case 'break': return { state: toTitle(e) ?? startFinale(e), awards: [] }
     case 'title': {
       const g = currentGame(s)!
       return { state: go(s, { kind: 'tutorial', secs: tutorialBeats(g)[3] / 1000 + 2.5, accept: true, readMs: 0 }, e.now), awards: [] }
     }
     case 'tutorial': {
-      const g = GAMES[currentGame(s)!]!
-      return applyStep(e, g.start(ctx(e)), allIn)
+      const g = GAMES[currentGame(s)!]!, e2 = { ...e, state: { ...s, practice: s.practiceOn } }
+      return applyStep(e2, g.start(ctx(e2)), allIn)
     }
+    // "Now for real!"
+    case 'ready': return applyStep(e, GAMES[currentGame(s)!]!.start(ctx(e)), false)
     // the board after the last game would give the podium away
     case 'winners': if (nextIndex(s) < 0) return { state: startFinale(e), awards: [] }
       return { state: go(fitClock(s, active(e.players).length, e.now), { kind: 'board', secs: 24, say: [`board-${1 + (s.results.length % 4)}`] }, e.now), awards: [] }
     case 'board': {
-      const more = nextIndex(s) >= 0
-      if (more && !s.breakTaken && currentGame(s) === 'who') return { state: go(s, { kind: 'break', secs: null, say: ['break'] }, e.now, { breakTaken: true, frame: { until: e.now + 15 * 60_000 } }), awards: [] }
-      return { state: toTitle(s, e.now) ?? startFinale(e), awards: [] }
+      const next = s.plan[nextIndex(s)]?.game
+      // one food break, before the family has to stand up for Act It Out
+      if (next && !s.breakTaken && ['act', 'bluff', 'doodle'].includes(next)) return { state: go(s, { kind: 'break', secs: null, say: ['break'] }, e.now, { breakTaken: true, frame: { until: e.now + 15 * 60_000 } }), awards: [] }
+      return { state: toTitle(e) ?? startFinale(e), awards: [] }
     }
     default: return { state: s, awards: [] }
   }
@@ -191,14 +228,17 @@ function startFinale(e: Env): RoomState {
 
 // ---------- the clock ----------
 
+/** title, tutorial, winners and leaderboard */
 const FRAME_SECS = 6 + 24 + 9 + 22
+/** one practice question and "now for real" */
+const PRACTICE_SECS = 40
 export const estimateGame = (g: GameId, n: number, short: boolean) => (GAMES[g]?.estimate(n, teamCount(n), short) ?? 0) + FRAME_SECS
 export const FINALE_SECS = 210
 
 export function etaMs(s: RoomState, n: number, now: number): number {
   let secs = FINALE_SECS
-  s.plan.forEach((p, i) => { if (!p.done && !p.skip) secs += estimateGame(p.game, n, p.short) * (i === s.gi && isGame(s.phase.kind) ? 0.5 : 1) })
-  if (!s.breakTaken && s.plan.some(p => p.game === 'who' && !p.done && !p.skip)) secs += 15 * 60
+  s.plan.forEach((p, i) => { if (!p.done && !p.skip) secs += (estimateGame(p.game, n, p.short) + (s.practiceOn ? PRACTICE_SECS : 0)) * (i === s.gi && isGame(s.phase.kind) ? 0.5 : 1) })
+  if (!s.breakTaken && s.plan.some(p => ['act', 'bluff', 'doodle'].includes(p.game) && !p.done && !p.skip)) secs += 15 * 60
   return now + secs * 1000
 }
 
@@ -219,14 +259,14 @@ export type HostCmd =
   | { c: 'next' } | { c: 'pause' } | { c: 'resume' } | { c: 'skip' } | { c: 'undo' } | { c: 'endgame' } | { c: 'break' } | { c: 'finale' }
   | { c: 'midnight'; on: boolean } | { c: 'midnightOff'; off: boolean }
   | { c: 'plan'; game: GameId; short?: boolean; skip?: boolean } | { c: 'finishBy'; at: number } | { c: 'tvDelay'; ms: number }
-  | { c: 'breakMore' } | { c: 'toLobby' }
+  | { c: 'breakMore' } | { c: 'toLobby' } | { c: 'practice'; on: boolean }
 
 export function host(e: Env, cmd: HostCmd): Change | { error: string } {
   const s = e.state
   const same = (state: RoomState): Change => ({ state, awards: [] })
   switch (cmd.c) {
     case 'next': {
-      if (s.midnight) return same({ ...s, midnight: null, midnightDone: s.midnightDone || e.now >= s.midnightAt, phase: resume(s.phase, e.now) })
+      if (s.midnight) return same({ ...s, midnight: null, midnightDone: s.midnightDone || e.now >= s.midnightAt, phase: back(s.phase, e.now) })
       if (s.phase.pausedAt !== null) return same({ ...s, phase: resume(s.phase, e.now) })
       if (e.now < s.phase.startsAt + 700) return { error: 'busy' }
       if (s.phase.kind === 'lobby' && active(e.players).length < 3) return { error: 'You need at least 3 people to start.' }
@@ -263,7 +303,8 @@ export function host(e: Env, cmd: HostCmd): Change | { error: string } {
     case 'finale': return same(startFinale({ ...e, state: isGame(s.phase.kind) ? (applyStep(e, { over: true, s: s.game }, false).state) : s }))
     case 'midnight': return cmd.on
       ? same({ ...s, midnight: { mode: 'host', since: e.now }, phase: pause(s.phase, e.now, 'midnight') })
-      : same({ ...s, midnight: null, midnightDone: s.midnightDone || e.now >= s.midnightAt, phase: s.phase.pauseWhy === 'midnight' ? resume(s.phase, e.now) : s.phase })
+      : same({ ...s, midnight: null, midnightDone: s.midnightDone || e.now >= s.midnightAt, phase: s.phase.pauseWhy === 'midnight' ? back(s.phase, e.now) : s.phase })
+    case 'practice': return same({ ...s, practiceOn: cmd.on })
     case 'midnightOff': return same({ ...s, midnightOff: cmd.off })
     case 'plan': return same({ ...s, plan: s.plan.map(p => (p.game === cmd.game && !p.done ? { ...p, short: cmd.short ?? p.short, skip: cmd.skip ?? p.skip, lock: true } : p)) })
     case 'finishBy': return same(fitClock({ ...s, finishBy: cmd.at }, active(e.players).length, e.now))
@@ -271,6 +312,9 @@ export function host(e: Env, cmd: HostCmd): Change | { error: string } {
     case 'toLobby': return { error: 'Open the TV page again to start a new show.' }
   }
 }
+
+/** Back from the countdown: a game gets a 3-2-1, the goodbye screen doesn't need one. */
+const back = (p: Phase, now: number) => (p.kind === 'after' ? { ...resume(p, now, 0), resumeAt: null } : resume(p, now))
 
 /** The countdown takes over by itself: between two screens from 90 seconds before midnight, and 40 seconds before it whatever is on. Never in a rehearsal. */
 export const midnightDue = (s: RoomState, now: number, before = 40_000) => !s.rehearsal && !s.midnight && !s.midnightOff && !s.midnightDone && now >= s.midnightAt - before && now < s.midnightAt + 30 * 60_000 && s.phase.kind !== 'lobby'
@@ -282,21 +326,20 @@ export const lateTeam = (e: Env) => (e.state.teams.length ? smallestTeam(e.playe
 
 export const pub = (p: Player): PublicPlayer => ({ id: p.id, name: p.name, look: p.look, photo: p.photo, gen: p.gen, team: p.team })
 
-export interface BoardRow { id: PlayerId; total: number; place: number; trophies: number; before: number; gain: number }
+export interface BoardRow { id: PlayerId; total: number; right: number; place: number; trophies: number; before: number; gain: number }
+/** Places after the last finished game, and where everybody stood before it. */
 export function boardRows(s: RoomState, players: Player[]): BoardRow[] {
   const ps = active(players)
-  const fixes: Sum[] = Object.entries(s.fix).map(([player, points]) => ({ game: 'fix', reason: 'fix', player, n: 1, points }))
-  const now = standings(ps, s.results, fixes)
-  const old = new Map(standings(ps, s.results.slice(0, -1), fixes).map(r => [r.id, r]))
+  const old = new Map(standings(ps, s.results.slice(0, -1), s.fix).map(r => [r.id, r]))
   const last = s.results.at(-1)
-  return now.map(r => ({ ...r, before: s.results.length > 1 ? old.get(r.id)?.place ?? r.place : r.place, gain: last?.night[r.id] ?? 0 }))
+  return standings(ps, s.results, s.fix).map(r => ({ ...r, before: s.results.length > 1 ? old.get(r.id)?.place ?? r.place : r.place, gain: last?.points[r.id] ?? 0 }))
 }
 
 function frameData(e: Env): Record<string, unknown> {
   const s = e.state
   const game = currentGame(s)
   switch (s.phase.kind) {
-    case 'title': case 'tutorial': return { game, info: game && GAME_INFO[game], ready: e.subs.filter(x => x.key === 'a').map(x => x.player), short: s.plan[s.gi]?.short }
+    case 'title': case 'tutorial': case 'ready': return { game, info: game && GAME_INFO[game], ready: e.subs.filter(x => x.key === 'a').map(x => x.player), short: s.plan[s.gi]?.short }
     case 'winners': {
       const r = s.results.at(-1)
       // only what this screen shows: the full result would give totals away before the podium
@@ -304,11 +347,11 @@ function frameData(e: Env): Record<string, unknown> {
     }
     case 'board': {
       const nx = s.plan[nextIndex(s)]?.game ?? null
-      return { rows: boardRows(s, e.players), teamRows: teamStandings(s.results, s.teams.length), lastGame: s.results.at(-1)?.game, next: nx && GAME_INFO[nx], final: !nx }
+      return { rows: boardRows(s, e.players), teamRows: teamStandings(s.results, s.teams.length), lastGame: s.results.at(-1)?.game, next: nx && { game: nx, ...GAME_INFO[nx] }, left: s.plan.filter(p => !p.done && !p.skip).length }
     }
     case 'break': {
       const nx = s.plan[nextIndex(s)]?.game ?? null
-      return { ...(s.frame as object), next: nx && GAME_INFO[nx] }
+      return { ...(s.frame as object), next: nx && { game: nx, ...GAME_INFO[nx] } }
     }
     default: return {}
   }
@@ -320,21 +363,29 @@ export function levelOf(s: RoomState): number {
   return g ? GAME_INFO[g].number : 6
 }
 
-/** From the end of the last game until the winner stands on the podium, nobody sees totals or places. */
-export const sealed = (s: RoomState) => s.phase.kind !== 'after' && (s.phase.kind.startsWith('finale.') || (s.gi >= 0 && nextIndex(s) < 0 && !!s.plan[s.gi]?.done))
+/** From the start of the last game until the winner stands on the podium, nobody sees totals or places. */
+export const sealed = (s: RoomState) => s.phase.kind !== 'after' && (s.phase.kind.startsWith('finale.') || (s.gi >= 0 && nextIndex(s) < 0))
 
 export interface TvView {
   who: 'tv'; code: string; phase: Phase; level: number; data: Record<string, unknown>; people: PublicPlayer[]; teams: RoomState['teams']
   rehearsal: boolean; tvDelay: number; midnight: RoomState['midnight']; midnightAt: number; answered: PlayerId[]; waiting: number; hostJoined: boolean; hostKey: string | null
 }
 export interface HostPanel {
-  pin: string; plan: RoomState['plan']; eta: number; finishBy: number; undoUntil: number | null; canSkip: boolean; midnightOff: boolean; midnight: boolean; midnightAt: number; tvDelay: number
+  pin: string; plan: RoomState['plan']; eta: number; finishBy: number; undoUntil: number | null; canSkip: boolean; midnightOff: boolean; midnight: boolean; midnightAt: number; tvDelay: number; practiceOn: boolean
   crew: { id: PlayerId; name: string; team: number | null; state: 'here' | 'asleep' | 'gone'; away: boolean; host: boolean; bot: boolean }[]
 }
 export interface PhoneView {
   who: 'phone'; code: string; phase: Phase; level: number; data: PhoneScreen; people: PublicPlayer[]; teams: RoomState['teams']
   me: PublicPlayer & { host: boolean; secrets: { q: string; a: string }[] }; tvDelay: number; midnight: RoomState['midnight']; midnightAt: number
-  mine: Record<string, unknown>; total: number | null; place: number | null; sealed: boolean; away: boolean; host: HostPanel | null; rehearsal: boolean
+  mine: Record<string, unknown>
+  /** what this screen just paid me, with the reasons; null when it isn't a screen that pays. In a practice round it is only "would have been" */
+  earned: Earned[] | null
+  /** everything earned tonight, `earned` included; null before the first point and while the scores are secret */
+  total: number | null
+  /** right answers tonight; decides when two people have the same points */
+  right: number
+  /** place after the last finished game */
+  place: number | null; sealed: boolean; away: boolean; host: HostPanel | null; rehearsal: boolean
 }
 
 export function tvView(e: Env): TvView {
@@ -349,11 +400,15 @@ export function tvView(e: Env): TvView {
   }
 }
 
-/** On a phone the leaderboard is about you: your place, how far you moved, and who is just ahead. */
+/** On a phone the leaderboard is about you: your place, how far you moved, the people around you, and who is just ahead. */
 function boardPhone(rows: BoardRow[], me: Player, f: Record<string, unknown>): PhoneScreen {
-  const mine = rows.find(r => r.id === me.id)
-  const ahead = mine && rows.filter(r => r.total > mine.total).at(-1)
-  return { next: f.next, mine, of: rows.length, ahead: ahead && { id: ahead.id, gap: ahead.total - mine!.total }, tied: mine ? rows.filter(r => r.place === mine.place).length - 1 : 0, people: ahead ? [ahead.id] : [], lookUp: true }
+  const at = rows.findIndex(r => r.id === me.id), mine = rows[at]
+  const ahead = mine && rows.filter(r => r.place < mine.place).at(-1)
+  const from = Math.max(0, Math.min(at - 2, rows.length - 5)), near = rows.slice(from, from + 5).map(({ id, place, total, right }) => ({ id, place, total, right }))
+  return {
+    next: f.next, left: f.left, mine, of: rows.length, near, ahead: ahead && { id: ahead.id, gap: ahead.total - mine!.total }, tied: mine ? rows.filter(r => r.place === mine.place).length - 1 : 0,
+    people: near.map(r => r.id).concat(ahead ? [ahead.id] : []), lookUp: true,
+  }
 }
 
 export function phoneView(e: Env, me: Player): PhoneView {
@@ -361,7 +416,8 @@ export function phoneView(e: Env, me: Player): PhoneView {
   const m = moduleOf(s)
   const c = m === (finale as GameModule) ? fctx(e) : ctx(e)
   let data: PhoneScreen
-  const rows = s.results.length && !sealed(s) ? boardRows(s, e.players) : []
+  const secret = sealed(s)
+  const rows = s.results.length && !secret ? boardRows(s, e.players) : []
   const board = rows.find(r => r.id === me.id)
   if (m) data = m.phone(c, s.game, me)
   else {
@@ -375,9 +431,10 @@ export function phoneView(e: Env, me: Player): PhoneView {
     who: 'phone', code: s.code, phase: s.phase, level: levelOf(s), data: { ...data, people: undefined }, people: active(e.players).filter(p => !ids || ids.has(p.id)).map(pub), teams: s.teams,
     me: { ...pub(me), host: me.host, secrets: s.phase.kind === 'lobby' ? me.secrets : [] }, tvDelay: s.tvDelay, midnight: s.midnight, midnightAt: s.midnightAt,
     mine: Object.fromEntries(e.subs.filter(x => x.player === me.id).map(x => [x.key, x.value])),
-    total: board?.total ?? null, place: board?.place ?? null, sealed: sealed(s), away: (s.missed[me.id] ?? 0) >= 2, rehearsal: s.rehearsal,
+    earned: s.earned && explain(s.earned[me.id]),
+    total: secret || !(s.results.length || e.sums.length) ? null : totalOf(e.sums, me.id), right: secret ? 0 : rightOf(e.sums, me.id), place: board?.place ?? null, sealed: secret, away: (s.missed[me.id] ?? 0) >= 2, rehearsal: s.rehearsal,
     host: me.host ? {
-      pin: s.pin, plan: s.plan, eta: etaMs(s, active(e.players).length, e.now), finishBy: s.finishBy, undoUntil: s.undo?.until ?? null, canSkip: !!m, midnightOff: s.midnightOff, midnight: !!s.midnight, midnightAt: s.midnightAt, tvDelay: s.tvDelay,
+      pin: s.pin, plan: s.plan, eta: etaMs(s, active(e.players).length, e.now), finishBy: s.finishBy, undoUntil: s.undo?.until ?? null, canSkip: !!m, midnightOff: s.midnightOff, midnight: !!s.midnight, midnightAt: s.midnightAt, tvDelay: s.tvDelay, practiceOn: s.practiceOn,
       crew: active(e.players).map(p => ({ id: p.id, name: p.name, team: p.team, state: isGone(p, e.now) ? 'gone' : isHere(p, e.now) ? 'here' : 'asleep', away: (s.missed[p.id] ?? 0) >= 2, host: p.host, bot: p.bot })),
     } : null,
   }

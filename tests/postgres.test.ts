@@ -32,7 +32,7 @@ describe('on Postgres', () => {
     const l = await run(new Night(new PostgresStore(rpc)))
     expect(l.state.results.length).toBe(l.state.plan.length)
     const lines = (await db.query('select game, player, sum(points)::int as p from show.awards where room = $1 group by 1, 2', [night.code])).rows as { game: string; player: string; p: number }[]
-    for (const r of l.state.results) for (const id in r.raw) expect(r.raw[id]).toBe(lines.find(x => x.game === r.game && x.player === id)?.p ?? 0)
+    for (const r of l.state.results) for (const id in r.points) expect(r.points[id]).toBe(lines.find(x => x.game === r.game && x.player === id)?.p ?? 0)
   })
 
   it('needs the secret', async () => {

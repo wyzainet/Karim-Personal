@@ -17,9 +17,9 @@ export function makePhase(state: Pick<RoomState, 'phase' | 'tvDelay'> | null, sp
   const endsAt = spec.secs === null ? null : spec.accept ? opensAt + spec.secs * 1000 : startsAt + Math.max(spec.secs * 1000, voice + 400)
   return {
     id: `${n}-${spec.kind}`, n, kind: spec.kind, startsAt, opensAt, endsAt,
-    closesAt: endsAt === null ? null : endsAt + (spec.accept ? (spec.slow ? 2500 : 1200) : 0),
+    closesAt: endsAt === null ? null : endsAt + (spec.accept ? spec.graceMs ?? (spec.slow ? 2500 : 1200) : 0),
     accepting: !!spec.accept, punch: spec.punch ?? 0, say: spec.say ?? [],
-    pausedAt: null, pauseWhy: null, resumeAt: null, allIn,
+    pausedAt: null, pauseWhy: null, resumeAt: null, allIn, practice: false, slow: !!spec.slow,
   }
 }
 

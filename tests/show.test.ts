@@ -22,11 +22,12 @@ describe('a whole night', () => {
     for (const r of l.state.results) {
       const raw: Record<string, number> = Object.fromEntries(night.ids.map(i => [i, 0]))
       for (const a of lines) if (a.game === r.game) raw[a.player]! += a.points
-      expect(r.raw).toEqual(raw)
-      const max = Math.max(...Object.values(raw))
-      expect(max).toBeGreaterThan(0)
-      for (const id of night.ids) expect(r.night[id]).toBe(Math.round((1000 * raw[id]!) / max))
+      expect(r.points).toEqual(raw)
+      expect(Math.max(...Object.values(raw))).toBeGreaterThan(0)
     }
+    // one points language: nothing but 100 and 50, and the total is simply the sum
+    expect(lines.every(a => [0, 50, 100].includes(a.points))).toBe(true)
+    for (const id of night.ids.slice(0, 5)) expect(((await night.svc.hello(night.pass[id]!)).view as PhoneView).total).toBe(lines.filter(a => a.player === id).reduce((a, x) => a + x.points, 0))
     const sizes = l.state.teams.map((_, t) => l.players.filter(p => p.team === t).length)
     expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1)
   })
@@ -45,7 +46,7 @@ describe('things that go wrong at parties', () => {
 
   const toVote = async (n = 8) => {
     const night = await party(n)
-    for (let i = 0; i < 20; i++) { const p = await night.step(); if (p.kind === 'likely.vote') return night }
+    for (let i = 0; i < 20; i++) { const p = await night.step(); if (p.kind === 'likely.vote' && !p.practice) return night }
     throw new Error('no vote')
   }
 
@@ -157,8 +158,7 @@ describe('things that go wrong at parties', () => {
     const night = await party(9)
     const totals: Record<string, (number | null)[]> = {}
     await night.playAll(night.ids, async kind => { (totals[kind] ??= []).push(((await night.svc.hello(night.pass[night.ids[1]!]!)).view as PhoneView).total) })
-    const lastWinners = totals.winners!.at(-1)
-    expect(lastWinners).toBe(null)
+    expect(totals.winners?.at(-1)).toBe(null)
     for (const k in totals) if (k.startsWith('finale.')) expect(totals[k]!.every(t => t === null)).toBe(true)
     expect(totals.after?.[0] ?? -1).toBeGreaterThanOrEqual(0)
   })
@@ -179,10 +179,53 @@ describe('things that go wrong at parties', () => {
   it('a latecomer never lowers the team average', async () => {
     const { gameResult } = await import('@/engine/score')
     const p = (id: string, team: number) => ({ id, team, removed: false }) as any
-    const sums = [['a', 800], ['b', 800], ['c', 1000], ['late', 100]].map(([player, points]) => ({ game: 'clash', reason: 'correct', player, points, n: 1 })) as any
+    const sums = [['a', 800], ['b', 800], ['c', 900], ['late', 100]].map(([player, points]) => ({ game: 'clash', reason: 'correct', player, points, n: 1 })) as any
     const r = gameResult('clash', sums, [p('a', 0), p('b', 0), p('late', 0), p('c', 1)], 2, { n: 8, by: { a: 8, b: 8, c: 8, late: 1 } })
-    expect(r.teamAvg[0]).toBe(Math.round(1700 / 2.125))
+    expect(r.teamAvg[0]).toBe(800)
     expect(r.teamPts).toEqual([1, 2])
+  })
+
+  it('the same points: more right answers first, and the same again shares the place', async () => {
+    const { standings } = await import('@/engine/score')
+    const p = (id: string) => ({ id, team: 0, removed: false }) as any
+    const r = standings([p('a'), p('b'), p('c'), p('d')], [{ points: { a: 300, b: 300, c: 300, d: 100 }, right: { a: 2, b: 3, c: 2, d: 1 }, topPlayers: [] } as any])
+    expect(r.map(x => [x.id, x.place])).toEqual([['b', 1], ['a', 2], ['c', 2], ['d', 4]])
+  })
+
+  it('a team game is ranked by its own count, and the whole winning team takes the trophy', async () => {
+    const { gameResult } = await import('@/engine/score')
+    const p = (id: string, team: number) => ({ id, team, removed: false }) as any
+    const r = gameResult('act', [{ game: 'act', reason: 'bet', player: 'c', points: 500, n: 1 }] as any, [p('a', 0), p('b', 0), p('c', 1)], 2, undefined, { teamScore: [7, 4] })
+    expect(r.topPlayers).toEqual(['a', 'b'])
+    expect(r.teamPts).toEqual([2, 1])
+  })
+
+  it('practice comes first in every game, pays nothing, and shows what it would have paid', async () => {
+    const night = await party(12)
+    const kinds: string[] = []
+    let shown = 0
+    await night.playAll(night.ids, async kind => {
+      const l = await night.state()
+      kinds.push(`${kind}${l.state.phase.practice ? '*' : ''}`)
+      if (l.state.phase.practice && l.state.phase.kind === 'likely.reveal') for (const id of night.ids) { const v = (await night.svc.hello(night.pass[id]!)).view as PhoneView; shown += (v.earned ?? []).reduce((a, x) => a + x.points, 0); expect(v.total).toBe(null) }
+    })
+    expect(kinds.indexOf('likely.vote*')).toBe(kinds.indexOf('tutorial') + 1)
+    expect(kinds.indexOf('likely.vote')).toBe(kinds.indexOf('ready') + 1)
+    expect(shown).toBeGreaterThan(0)
+    expect(kinds.filter(k => k === 'likely.vote').length).toBe(8)
+  })
+
+  it('goes to the live countdown by itself after the finale, and to the goodbye when the host moves on', async () => {
+    const night = await party(8)
+    await night.playAll()
+    const l = await night.state()
+    expect(l.state.phase.kind).toBe('after')
+    expect(l.state.midnight?.mode).toBe('auto')
+    expect(l.state.midnightAt).toBeGreaterThan(night.t)
+    night.t = l.state.midnightAt + 90_000
+    await night.svc.host({ pass: night.tv, cmd: { c: 'next' } })
+    const m = await night.state()
+    expect([m.state.midnight, m.state.midnightDone, m.state.phase.pausedAt, m.state.phase.kind]).toEqual([null, true, null, 'after'])
   })
 
   it('someone joining mid-game gets the smallest team and plays the next question', async () => {

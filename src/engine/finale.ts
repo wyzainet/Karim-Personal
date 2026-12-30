@@ -10,8 +10,8 @@ const STEPS = ['team', 'third', 'second', 'first'] as const
 export const finale: GameModule<FinaleS> = {
   id: 'finale' as GameId,
   start(c) {
-    const { state, sums } = c as FinaleCtx
-    return { s: { step: 0, rows: standings(c.players, state.results, sums), teams: teamStandings(state.results, state.teams.length) }, phase: { kind: 'finale.team', secs: 10 } }
+    const { state } = c as FinaleCtx
+    return { s: { step: 0, rows: standings(c.players, state.results, state.fix), teams: teamStandings(state.results, state.teams.length) }, phase: { kind: 'finale.team', secs: 10 } }
   },
   next(_c, s) {
     const step = s.step + 1
