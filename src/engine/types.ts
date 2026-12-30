@@ -162,6 +162,8 @@ export interface GameCtx {
   players: Player[]
   /** connected and answering: the only people who are waited for or picked */
   present: Player[]
+  /** everybody who is around tonight, also with the phone in a pocket: for Act It Out, where the TV calls people by name */
+  family: Player[]
   /** the part of `present` whose phone is awake right now; choose actors, referees and authors from these */
   here: Player[]
   teams: Team[]

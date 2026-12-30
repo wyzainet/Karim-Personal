@@ -18,7 +18,7 @@ export const PRACTICE: { author: string; q: string; text: string }[] = [
 ]
 
 const LINES = {
-  nobody: ['Nobody guessed. The secret walks free.'],
+  nobody: ['The secret walks free.', 'Not even a small guess? Okay.', 'Fine. Keep your secrets.'],
   zero: ['Not one of you. Do you even know each other?', 'The perfect crime. Nobody saw a thing.', 'Zero. What else are they hiding?', 'Nobody! And they were sitting right there.'],
   few: ['Almost nobody saw that coming.', "Keep an eye on this one.", 'All these years together, and look at you.', 'Such an innocent face. Such a lie.'],
   half: ['Half of you are shocked. The other half always knew.', 'Some of you know far too much.', 'Look at the person next to you. Are you sure about them?', 'The family is divided. Again.'],

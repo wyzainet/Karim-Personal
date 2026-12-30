@@ -51,7 +51,8 @@ export function remark(o: { i: number; world: Generation; groups: Group[]; runs:
   if (!knew.length) return say('Nobody knew it. Not one of you.', 'Zero. Even the goat is embarrassed.', 'Nobody! We will pretend this never happened.')
   if (knew.length === 1 && here >= 5) return `Only ${o.nameOf(knew[0]!)} knew it. Take a bow.`
   if (knew.length >= here && here >= 3) return say('Everybody knew it! Even the goat.', 'All of you! Show-offs.', 'Everybody. We are so proud.')
-  if (groups.length < 2 || !o.best.length) return `${knew.length} of ${here} knew it.`
+  // one sledge alone on the piste: there is nobody to beat, so talk about the crowd
+  if (groups.length < 2 || !o.best.length) return knew.length * 2 > here ? say('Not bad. Not bad at all.', 'Look at you! So clever.', 'Most of you knew it. The goat is impressed.') : say('Not many of you. Blame the food.', 'A few clever ones. The rest were eating.', 'Hm. The goat expected more.')
   if (o.best.length > 1) return o.best.length === groups.length ? 'Exactly the same! A star for everybody.' : `${cupText(groups, o.best)} arrive together. A star each.`
   const win = groups[o.best[0]!]!.name
   const home = groups.findIndex(g => g.name === WORLD[o.world])

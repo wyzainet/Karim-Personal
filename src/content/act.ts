@@ -104,7 +104,7 @@ export const WORDS: ActWord[] = [
   { id: 'ninja', word: 'Ninja sneaking past', ref: 'NINJA sneaking past', level: 'easy', kids: true, group: true },
   { id: 'superhero', word: 'Superhero landing', ref: 'SUPERHERO landing', level: 'easy', kids: true, group: true },
   { id: 'firefighters', word: 'Firefighters with one hose', ref: 'FIREFIGHTERS with one hose', level: 'easy', kids: true, group: true },
-  { id: 'marching', word: 'Soldiers marching', ref: 'Soldiers MARCHING', level: 'easy', kids: true, group: true },
+  { id: 'marching', word: 'Marching band', ref: 'MARCHING BAND', level: 'easy', kids: true, group: true },
   { id: 'karate', word: 'Karate class', ref: 'KARATE class', level: 'easy', kids: true, group: true },
   { id: 'slam-dunk', word: 'Basketball slam dunk', ref: 'BASKETBALL slam dunk', level: 'easy', kids: true, group: true },
   { id: 'skipping-rope', word: 'Skipping rope', ref: 'Skipping ROPE', level: 'easy', kids: true, group: true },

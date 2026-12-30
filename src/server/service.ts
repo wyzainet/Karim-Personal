@@ -134,7 +134,7 @@ export class Service {
     const l = await this.need(String(b.code).toUpperCase())
     const name = cleanName(b.name)
     if (!name) throw new Oops('Type your name first.')
-    if (isRude(name)) throw new Oops("Let's use a name teta can read out loud.")
+    if (isRude(name) && !/^nik$/i.test(name)) throw new Oops("Let's use a name teta can read out loud.")
     if (!GENERATIONS.includes(b.gen)) throw new Oops('Pick your generation.')
     const code = l.state.code
     const id = typeof b.ticket === 'string' && b.ticket.length >= 12 ? ticketId(this.secret, code, b.ticket.slice(0, 64)) : newId()
@@ -153,7 +153,9 @@ export class Service {
       if ((await this.need(code)).players.some(q => q.id === id && !q.removed)) return seat()
       throw new Oops(`Someone is already "${name}". Try "${name} 2" or add a last initial.`, 409)
     }
-    await this.refresh(code)
+    const n = await this.refresh(code)
+    // Start was pressed at the very same moment: this guest still needs a team
+    if (n.state.teams.length && n.players.find(q => q.id === id)?.team === null) { await this.store.patchPlayer(code, id, { team: lateTeam(this.env(n)) }); await this.refresh(code) }
     return seat()
   }
 
@@ -354,7 +356,7 @@ export class Service {
       const { cmd } = b
       const s = l.state
       // a double tap, or a tap that crossed with the timer, must not skip a screen
-      if (cmd.c === 'next' && b.phaseId && b.phaseId !== s.phase.id) return { now: l.now, v: l.v, view: this.viewFor(l, who) }
+      if (['next', 'skip', 'endgame', 'finale', 'break'].includes(cmd.c) && b.phaseId && b.phaseId !== s.phase.id) return { now: l.now, v: l.v, view: this.viewFor(l, who) }
       const done = (n: Loaded): Reply => ({ now: n.now, v: n.v, result: 'ok', view: this.viewFor(n, who) })
       const commit = (state: Loaded['state'], extra: Partial<Change> = {}) => this.save(l, { state, awards: [], ...extra })
       let n: Loaded | null = null
@@ -374,13 +376,14 @@ export class Service {
           const pts = Math.max(-1000, Math.min(1000, Math.round(Number(cmd.points) || 0)))
           n = await commit({ ...s, fix: { ...s.fix, [cmd.id]: (s.fix[cmd.id] ?? 0) + pts } }, { awards: [{ game: 'fix', key: `fix:${l.v}`, player: cmd.id, points: pts, reason: 'fix' }] }); break
         }
+        case 'break': n = await this.moveOn(code, s.phase.id, e => host(e, cmd)); break
         case 'bots': if (s.rehearsal) await this.addBots(code, Math.min(59, cmd.n)); n = await this.need(code); break
         case 'dropPhotos': {
           await this.store.dropMedia(code, ['selfie'])
           for (const p of l.players) if (p.photo) await this.store.patchPlayer(code, p.id, { photo: null })
           const f = await this.need(code); n = await this.save(f, { state: f.state, awards: [] }); break
         }
-        case 'next': case 'skip': case 'endgame': case 'finale': n = await this.moveOn(code, s.phase.id, e => host(e, cmd)); break
+        case 'next': case 'skip': case 'endgame': case 'finale': { const c = host(this.env(l), cmd); if ('error' in c) throw new Oops(c.error, 409) } n = await this.moveOn(code, s.phase.id, e => host(e, cmd)); break
         default: {
           const c = host(this.env(l), cmd)
           if ('error' in c) throw new Oops(c.error, 409)

@@ -89,7 +89,7 @@ export const clash: GameModule<ClashState> = {
       knew.push(x.player)
       awards.push(give('clash', `${key}:right`, x.player, 'correct'))
       // after a pause the clock has moved on, so an answer from before it uses the time noted when it arrived
-      if ((t >= 0 ? t : v.t) <= QUICK_MS) { quick.push(x.player); awards.push(give('clash', `${key}:quick`, x.player, 'quick')) }
+      if ((c.phase.resumeAt !== null ? v.t : t) <= QUICK_MS) { quick.push(x.player); awards.push(give('clash', `${key}:quick`, x.player, 'quick')) }
       if (who.get(x.player)!.gen !== q.world) awards.push(give('clash', `${key}:travel`, x.player, 'travel'))
     }
     // only the people who are really here count for their sledge

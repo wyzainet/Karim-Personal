@@ -599,6 +599,6 @@ export const CLASH_PRACTICE: ClashQuestion = {
   text: 'You build a snowman. What do you use for his nose?',
   choices: ['A carrot', 'A cold falafel', 'The TV remote', "Ammo's car key"],
   level: 1,
-  fact: 'The tallest one ever stood 37 metres high in America. Her eyelashes were made of skis.',
+  fact: 'The tallest snowwoman ever stood 37 metres high, in America. Her eyelashes were made of skis.',
   source: 'https://www.guinnessworldrecords.com/world-records/tallest-snowman/ (Olympia, Bethel, Maine, 2008: 37.21 m) ; https://www.bangordailynews.com/2024/12/24/state/state-culture/maine-world-record-tallest-snowman-n6hjn1me0n',
 }

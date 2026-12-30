@@ -24,6 +24,7 @@ interface Def {
 
 const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`)
 const people = (n: number) => (n === 1 ? 'One person' : `${n} people`)
+const votes = (n: number) => (n === 1 ? 'One vote' : `${n} votes`)
 /** Everybody who did this at least `min` times. */
 function count(n: Night, reason: Reason, min: number, why: (x: number) => string, game?: GameId): Hit[] {
   const by = new Map<PlayerId, number>()
@@ -44,7 +45,7 @@ const pace = (n: Night, min: number, at: 2 | 3, why: (x: number) => string): Hit
 export const AWARDS: Def[] = [
   { id: 'stone', title: 'The Best Liar', line: 'For the lie that worked far too well.', fun: 11, good: 6, find: n => noted(n, 'bluff', 'lie', 2, x => ({ why: `${people(x.n)} believed this:`, quote: x.text })) },
   { id: 'halo', title: 'Honest to a Fault', line: 'We asked for a lie. This is what we got.', fun: 10, good: 1, find: n => count(n, 'wrotetruth', 1, x => (x === 1 ? 'Was asked for a lie and wrote the truth' : `Was asked for a lie and wrote the truth, ${times(x)}`)) },
-  { id: 'melted', title: 'The Biggest Disaster', line: 'For a drawing nobody will ever forget.', fun: 12, good: 6, kind: ['kids'], find: n => noted(n, 'doodle', 'disaster', 1, x => ({ why: `${x.n} votes for the worst drawing. It was meant to be:`, quote: drawn(n, x), art: art(n, x) })) },
+  { id: 'melted', title: 'The Biggest Disaster', line: 'For a drawing nobody will ever forget.', fun: 12, good: 6, kind: ['kids'], find: n => noted(n, 'doodle', 'disaster', 1, x => ({ why: `${votes(x.n)} for the worst drawing. It should have been:`, quote: drawn(n, x), art: art(n, x) })) },
   { id: 'modern', title: 'Modern Art', line: 'Some artists are ahead of their time.', fun: 9, good: 8, kind: ['kids'], find: n => noted(n, 'doodle', 'mystery', 3, x => ({ why: `${x.n} people guessed and nobody got it. It was:`, quote: drawn(n, x), art: art(n, x) })) },
   { id: 'fish', title: 'Hook, Line and Sinker', line: 'For somebody who believes in people.', fun: 9, good: 4, kind: ['kids'], find: n => count(n, 'bitten', 2, x => `Fell for ${x} lies. What a kind heart.`) },
   { id: 'snail', title: 'The Golden Snail', line: 'Good things take time. So did this.', fun: 9, good: 5, kind: ['kids', 'legends'], find: n => pace(n, 2, 3, x => `The last one to answer, ${times(x)}`) },
@@ -53,12 +54,12 @@ export const AWARDS: Def[] = [
   { id: 'poker', title: 'The Poker Face', line: 'For a secret kept without blinking.', fun: 8, good: 8, find: n => noted(n, 'who', 'fooled', 2, x => ({ why: `${people(x.n)} never guessed whose secret this was:`, quote: x.text })) },
   { id: 'cucumber', title: 'The Cool Cucumber', line: 'For staying calm from start to finish.', fun: 8, good: 14, find: steady },
   { id: 'marshmallow', title: 'On Fire', line: 'Careful, this one is still hot.', fun: 8, good: 6, find: n => noted(n, 'clash', 'streak', 3, x => ({ why: `${x.n} right answers in a row in Generation Clash` })) },
-  { id: 'palette', title: 'The Masterpiece', line: 'For a drawing that belongs in a museum.', fun: 8, good: 6, find: n => noted(n, 'doodle', 'masterpiece', 1, x => ({ why: `${x.n} votes for the best drawing of the night`, quote: drawn(n, x), art: art(n, x) })) },
+  { id: 'palette', title: 'The Masterpiece', line: 'For a drawing that belongs in a museum.', fun: 8, good: 6, find: n => noted(n, 'doodle', 'masterpiece', 1, x => ({ why: `${votes(x.n)} for the best drawing`, quote: drawn(n, x), art: art(n, x) })) },
   { id: 'camera', title: 'The Photo Finish', line: 'For a win you could measure in snowflakes.', fun: 8, good: 1, find: close },
   { id: 'nose', title: 'The Golden Nose', line: 'For smelling a lie across a noisy room.', fun: 7, good: 4, find: truths },
   { id: 'suitcase', title: 'The Grand Entrance', line: 'Stars never come first. They arrive.', fun: 7, good: 30, find: late },
   { id: 'thumbs', title: 'The Fastest Thumbs', line: 'For answering before the question was cold.', fun: 7, good: 6, find: n => pace(n, 2, 2, x => `The first one to answer, ${times(x)}`) },
-  { id: 'actor', title: 'The Best Actor', line: 'For moving hands, feet, eyebrows and hearts.', fun: 7, good: 8, find: n => noted(n, 'act', 'actor', 1, x => ({ why: x.n === 1 ? 'Got a word across without saying it' : `Got ${x.n} words across without saying a single one` })) },
+  { id: 'actor', title: 'The Best Actor', line: 'For moving hands, feet, eyebrows and hearts.', fun: 7, good: 8, find: n => noted(n, 'act', 'actor', 1, x => ({ why: x.n === 1 ? 'Got a word across in Act It Out' : `Got ${x.n} words across in Act It Out` })) },
   { id: 'whistle', title: 'The Golden Whistle', line: 'For the hardest job in this family.', fun: 7, good: 3, find: n => count(n, 'referee', 1, x => `Was the referee ${times(x)} and still has friends`) },
   { id: 'hourglass', title: 'The Time Traveller', line: 'For feeling at home in any year.', fun: 7, good: 6, find: n => count(n, 'travel', 2, x => `Knew ${x} answers that belong to another generation`) },
   { id: 'turban', title: 'The Mind Reader', line: 'This person knew we would say that.', fun: 7, good: 6, find: n => count(n, 'match', 2, x => `Knew who the family would pick, ${times(x)}`) },

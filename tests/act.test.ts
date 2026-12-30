@@ -3,6 +3,7 @@ import { Night } from './night'
 import { NONSENSE, PRACTICE, WORDS } from '@/content/act'
 import { turnSecs, type ActState, type Hit } from '@/engine/games/act/state'
 import type { PhoneView, TvView } from '@/engine/show'
+import { apply, type Tap } from '@/ui/games/act/taps'
 
 /** A night with nothing but Act It Out, standing at the first screen of the game. */
 async function open(n: number, o: { practice?: boolean; short?: boolean; rehearsal?: boolean } = {}) {
@@ -293,6 +294,9 @@ describe('people come and go', () => {
     const night = await open(18)
     let { s } = await until(night, 'act.recap')
     const gone = s.deck!.actor, team = s.deck!.team
+    // whoever goes home may be the host, so somebody else is one too
+    const second = night.ids.find(id => id !== gone && id !== night.ids[0])!
+    await night.svc.host({ pass: night.tv, cmd: { c: 'makeHost', id: second } })
     await night.svc.host({ pass: night.tv, cmd: { c: 'remove', id: gone } })
     const next = await until(night, 'act.ready')
     expect(next.s.cast.team).toBe(team)
@@ -300,7 +304,7 @@ describe('people come and go', () => {
     ;({ s } = await start(night))
     await tap(night, 0, 'got')
     await night.svc.host({ pass: night.tv, cmd: { c: 'remove', id: s.cast.actor } })
-    const host = night.ids[0]!
+    const host = [night.ids[0]!, second].find(id => id !== gone && id !== s.cast.actor)!
     expect((await send(night, host, 'swap', 'actor')).result).toBe('ok')
     const now = await load(night)
     expect(now.s.log).toEqual(['got'])
@@ -425,5 +429,21 @@ describe('after the turn', () => {
     const v = await see(night, s.cast.ref!)
     expect([v.data.role, v.data.log, v.data.skips, v.data.cards.length]).toEqual(['ref', ['got', 'skip'], 2, s.words.length])
     expect((await see(night, s.cast.actor)).data.words[0].i).toBe(2)
+  })
+
+  it("the referee's phone runs ahead of the network and never counts a tap twice", () => {
+    const log: Hit[] = ['got', 'skip'], hit = (word: number, h: Hit = 'got'): Tap => ({ key: 'ref', word, hit: h }), undo = (word: number): Tap => ({ key: 'undo', word })
+    // two taps still on their way show at once
+    expect(apply(log, [hit(2), hit(3, 'foul')])).toEqual(['got', 'skip', 'got', 'foul'])
+    // the first has arrived but its answer has not: still one word
+    expect(apply([...log, 'got'], [hit(2), hit(3, 'foul')])).toEqual(['got', 'skip', 'got', 'foul'])
+    // undo, before and after the server heard of it
+    expect(apply(log, [hit(2), undo(2)])).toEqual(log)
+    expect(apply([...log, 'got'], [undo(2)])).toEqual(log)
+    expect(apply(log, [undo(2)])).toEqual(log)
+    // taken back and judged again
+    expect(apply([...log, 'got'], [undo(2), hit(2, 'foul')])).toEqual(['got', 'skip', 'foul'])
+    // a refused tap: the queue is emptied, and the server's list is what counts
+    expect(apply(log, [])).toEqual(log)
   })
 })

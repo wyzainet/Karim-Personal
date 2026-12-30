@@ -136,8 +136,9 @@ export const who: GameModule<WhoState> = {
     const line = `It was ${it}.`
     const result: PhoneScreen['result'] = mine
       ? !t.of ? { mood: 'star', title: 'Your secret is safe', line: 'Nobody even guessed.' }
-        : t.wrong * 2 >= t.of ? { mood: 'star', title: 'They never knew', line: t.wrong === t.of ? 'Not one person guessed you.' : `${t.wrong} of ${t.of} guessed wrong.` }
-          : { mood: 'star', title: 'They know you too well', line: t.right === t.of ? 'Every single one of them.' : `${t.right} of ${t.of} knew it was you.` }
+        : t.fooled ? { mood: 'star', title: 'They never knew', line: t.wrong === t.of ? 'Not one person guessed you.' : `${t.wrong} of ${t.of} guessed wrong.` }
+          : t.of < 3 ? { mood: 'star', title: 'Your secret is out', line: `${t.right} of ${t.of} knew it was you.` }
+            : { mood: 'star', title: 'They know you too well', line: t.right === t.of ? 'Every single one of them.' : `${t.right} of ${t.of} knew it was you.` }
       : pick === undefined ? { mood: 'wrong', title: 'Too slow this time', line }
         : pick === s.author ? { mood: 'right', title: nth(RIGHT), line } : { mood: 'wrong', title: nth(WRONG), line }
     return { ...base, author: s.author, pick, lookUp: true, result }

@@ -14,11 +14,14 @@ export interface Env { now: number; state: RoomState; players: Player[]; subs: S
 export interface Change { state: RoomState; awards: Award[]; teams?: Record<PlayerId, number | null> }
 
 export const HERE_MS = 8_000
+const SLOW_HERE_MS = 20_000
 export const GONE_MS = 180_000
+/** in the room with the phone in a pocket: nothing heard for less than this */
+const HOME_MS = 25 * 60_000
 
 export const active = (ps: Player[]) => ps.filter(p => !p.removed)
 export const isGone = (p: Player, now: number) => !p.bot && now - p.seenAt > GONE_MS
-export const isHere = (p: Player, now: number) => p.bot || (!p.hidden && now - p.seenAt <= HERE_MS)
+export const isHere = (p: Player, now: number, ms = HERE_MS) => p.bot || (!p.hidden && now - p.seenAt <= ms)
 
 export function createRoom(o: { code: string; seed: number; now: number; pin: string; hostKey: string; midnightAt: number; finishBy: number; rehearsal?: boolean }): RoomState {
   const base = {
@@ -43,8 +46,9 @@ export function ctx(e: Env): GameCtx {
   const players = active(e.players)
   const present = players.filter(p => !isGone(p, e.now) && (e.state.missed[p.id] ?? 0) < 2)
   const here = present.filter(p => isHere(p, e.now))
+  const family = players.filter(p => (p.bot || e.now - p.seenAt <= HOME_MS) && (e.state.missed[p.id] ?? 0) < 50)
   return {
-    now: e.now, rng: makeRng(e.state.seed, e.state.phase.n, e.state.phase.kind), players, present, here: here.length >= 3 ? here : present,
+    now: e.now, rng: makeRng(e.state.seed, e.state.phase.n, e.state.phase.kind), players, present, family: family.length ? family : players, here: here.length >= 3 ? here : present,
     teams: e.state.teams, short: e.state.plan[e.state.gi]?.short ?? false, practice: e.state.practice, rehearsal: e.state.rehearsal, used: k => new Set(e.state.used[k] ?? []),
     spot: e.state.spot, subs: e.subs, phase: e.state.phase,
   }
@@ -72,7 +76,9 @@ export function allAnswered(e: Env): boolean {
   const left = want.filter(id => !got.has(id))
   if (!left.length) return true
   if (e.now < phase.opensAt + 0.6 * (phase.endsAt - phase.opensAt)) return false
-  return left.every(id => { const p = e.players.find(q => q.id === id); return !p || !isHere(p, e.now) }) && got.size > 0
+  // writing and drawing take a while, and weak wifi loses a message or two: be patient before calling a phone asleep
+  const patience = phase.slow ? SLOW_HERE_MS : HERE_MS
+  return left.every(id => { const p = e.players.find(q => q.id === id); return !p || !isHere(p, e.now, patience) }) && got.size > 0
 }
 
 export function mayAdvance(e: Env): { ok: true } | { ok: false; retryInMs: number } {
@@ -100,10 +106,11 @@ function go(s: RoomState, spec: PhaseSpec, now: number, patch: Partial<RoomState
   return { ...s, earned: null, ...patch, practice, phase: { ...makePhase(s, spec, now, allIn), practice }, undo: patch.undo ?? null }
 }
 
-/** Leaves out games that can't be played tonight, such as Who Said That? when hardly anyone answered their questions. */
+/** Leaves out the next game if it can't be played, such as Who Said That? when hardly anyone answered their questions. Decided as late as possible. */
 function prune(e: Env, s: RoomState): RoomState {
-  const c = ctx({ ...e, state: s })
-  return { ...s, plan: s.plan.map((p, i) => (i > s.gi && !p.done && !p.skip && GAMES[p.game]?.able?.(c) === false ? { ...p, skip: true } : p)) }
+  const i = nextIndex(s)
+  if (i < 0 || GAMES[s.plan[i]!.game]?.able?.(ctx({ ...e, state: s })) !== false) return s
+  return prune(e, { ...s, plan: s.plan.map((p, k) => (k === i ? { ...p, skip: true } : p)) })
 }
 
 const nextIndex = (s: RoomState) => s.plan.findIndex((p, i) => i > s.gi && !p.done && !p.skip)
@@ -194,7 +201,7 @@ function step(e0: Env): Change {
     case 'lobby': {
       const ps = active(e.players)
       const n = teamCount(ps.length)
-      return { state: go(s, { kind: 'welcome', secs: 9, say: ['welcome'] }, e.now, { teams: TEAMS.slice(0, n) }), awards: [], teams: dealTeams(ps, makeRng(s.seed, 'teams')) }
+      return { state: go(fitClock(s, ps.length, e.now), { kind: 'welcome', secs: 9, say: ['welcome'] }, e.now, { teams: TEAMS.slice(0, n) }), awards: [], teams: dealTeams(ps, makeRng(s.seed, 'teams')) }
     }
     case 'welcome': return { state: go(s, { kind: 'teams', secs: 2 + 4.5 * s.teams.length, say: ['teams'] }, e.now), awards: [] }
     case 'teams': return { state: go(s, { kind: 'seats', secs: null, say: ['seats'] }, e.now), awards: [] }
@@ -212,14 +219,17 @@ function step(e0: Env): Change {
     // the board after the last game would give the podium away
     case 'winners': if (nextIndex(s) < 0) return { state: startFinale(e), awards: [] }
       return { state: go(fitClock(s, active(e.players).length, e.now), { kind: 'board', secs: 24, say: [`board-${1 + (s.results.length % 4)}`] }, e.now), awards: [] }
-    case 'board': {
-      const next = s.plan[nextIndex(s)]?.game
-      // one food break, before the family has to stand up for Act It Out
-      if (next && !s.breakTaken && ['act', 'bluff', 'doodle'].includes(next)) return { state: go(s, { kind: 'break', secs: null, say: ['break'] }, e.now, { breakTaken: true, frame: { until: e.now + 15 * 60_000 } }), awards: [] }
-      return { state: toTitle(e) ?? startFinale(e), awards: [] }
-    }
+    case 'board': return { state: afterBoard(e), awards: [] }
     default: return { state: s, awards: [] }
   }
+}
+
+/** After the leaderboard: the food break, the next game, or the finale. */
+function afterBoard(e: Env): RoomState {
+  const s = prune(e, e.state), next = s.plan[nextIndex(s)]?.game
+  // one food break, before the family has to stand up for Act It Out
+  if (next && !s.breakTaken && LATER.includes(next)) return go(s, { kind: 'break', secs: null, say: ['break'] }, e.now, { breakTaken: true, game: null, frame: { until: breakEnd(e, s) } })
+  return toTitle(e) ?? startFinale(e)
 }
 
 function startFinale(e: Env): RoomState {
@@ -228,6 +238,9 @@ function startFinale(e: Env): RoomState {
 
 // ---------- the clock ----------
 
+/** the games after the food */
+const LATER: GameId[] = ['act', 'bluff', 'doodle']
+const BREAK_MS = 15 * 60_000
 /** title, tutorial, winners and leaderboard */
 const FRAME_SECS = 6 + 24 + 9 + 22
 /** one practice question and "now for real" */
@@ -238,9 +251,13 @@ export { FINALE_SECS }
 export function etaMs(s: RoomState, n: number, now: number): number {
   let secs = FINALE_SECS
   s.plan.forEach((p, i) => { if (!p.done && !p.skip) secs += (estimateGame(p.game, n, p.short) + (s.practiceOn ? PRACTICE_SECS : 0)) * (i === s.gi && isGame(s.phase.kind) ? 0.5 : 1) })
-  if (!s.breakTaken && s.plan.some(p => ['act', 'bluff', 'doodle'].includes(p.game) && !p.done && !p.skip)) secs += 15 * 60
+  if (!s.breakTaken && s.plan.some(p => LATER.includes(p.game) && !p.done && !p.skip)) secs += BREAK_MS / 1000
   return now + secs * 1000
 }
+
+/** A quarter of an hour, or less when the evening is late: at least five minutes, so everybody gets a plate. */
+const breakEnd = (e: Env, s: RoomState) =>
+  e.now + Math.max(5 * 60_000, Math.min(BREAK_MS, Math.floor((s.finishBy - etaMs({ ...s, breakTaken: true }, active(e.players).length, e.now)) / 60_000) * 60_000))
 
 const SHORTEN: GameId[] = ['bluff', 'doodle', 'clash', 'who', 'likely', 'act']
 /** Shorten what's left, least painful first, until the finale lands before the finish time. Never touches a choice the host made. */
@@ -288,20 +305,28 @@ export function host(e: Env, cmd: HostCmd): Change | { error: string } {
       const m = moduleOf(s)
       const before = JSON.stringify({ ...s, undo: null })
       const r = m ? applyStep(e, m.skip(m.id === ('finale' as GameId) ? fctx(e) : ctx(e), s.game), false) : advance(e)
-      return { ...r, state: { ...r.state, undo: { until: e.now + 8000, state: before } } }
+      // a skip that has already paid points can't be taken back
+      return { ...r, state: { ...r.state, undo: r.awards.length ? null : { until: e.now + 8000, state: before } } }
     }
     case 'undo': {
       if (!s.undo || e.now > s.undo.until) return { error: 'Too late to undo that.' }
       const old = JSON.parse(s.undo.state) as RoomState
       // bring the question back with a fresh id, so late taps for the skipped screen can't land here
-      const p = resume(pause({ ...old.phase, n: s.phase.n }, Math.min(e.now, old.phase.endsAt ?? e.now), 'host'), e.now)
+      const p = resume(pause({ ...old.phase, n: s.phase.n }, old.phase.accepting && !['act.turn', 'doodle.draw'].includes(old.phase.kind) ? old.phase.opensAt : Math.min(e.now, old.phase.endsAt ?? e.now), 'host'), e.now)
       return same({ ...old, phase: { ...p, n: s.phase.n + 1, id: `${s.phase.n + 1}-${old.phase.kind}` } })
     }
     case 'endgame': {
       if (!isGame(s.phase.kind)) return { error: 'No game is running.' }
+      // stopped before it counted: the game is left out
+      if (s.practice) return same(afterBoard({ ...e, state: { ...s, practice: false, game: null, plan: s.plan.map((p, i) => (i === s.gi ? { ...p, skip: true } : p)) } }))
       return applyStep(e, ending(e), false)
     }
-    case 'break': return same(go(s, { kind: 'break', secs: null, say: ['break'] }, e.now, { breakTaken: true, frame: { until: e.now + 15 * 60_000 } }))
+    case 'break': {
+      if (s.phase.kind === 'lobby' || s.phase.kind === 'after' || s.phase.kind.startsWith('finale.')) return { error: 'There is no game to take a break from.' }
+      // a real game that has begun is counted as it stands; one that hasn't comes back after the break
+      const r = isGame(s.phase.kind) && !s.practice ? applyStep(e, ending(e), false) : same(s), t = r.state
+      return { state: go(t, { kind: 'break', secs: null, say: ['break'] }, e.now, { breakTaken: true, game: null, practice: false, gi: t.plan[t.gi] && !t.plan[t.gi]!.done ? t.gi - 1 : t.gi, frame: { until: breakEnd(e, t) } }), awards: r.awards }
+    }
     case 'breakMore': return s.phase.kind === 'break' ? same({ ...s, frame: { until: Math.max(e.now, (s.frame as { until: number }).until) + 5 * 60_000 } }) : { error: 'Not on a break.' }
     case 'finale': {
       const r = isGame(s.phase.kind) ? applyStep(e, ending(e), false) : same(s)
@@ -436,6 +461,8 @@ export function phoneView(e: Env, me: Player): PhoneView {
       : s.phase.kind === 'board' ? boardPhone(rows, me, f)
       : s.phase.kind === 'tutorial' ? { ...f, ready: undefined, people: [] } : s.phase.kind === 'seats' ? { people: 'all' } : { ...f, people: [] }
   }
+  // somebody who came in while this result was already up hasn't missed anything
+  if (data.result && me.joinedAt > s.phase.startsAt) data = { ...data, result: { mood: 'watch', title: 'Welcome!', line: "You're in from the next one." } }
   const ids = data.people === 'all' ? null : new Set([...(data.people ?? []), me.id])
   return {
     who: 'phone', code: s.code, phase: s.phase, level: levelOf(s), data: { ...data, people: undefined }, people: active(e.players).filter(p => !ids || ids.has(p.id)).map(pub), teams: s.teams,

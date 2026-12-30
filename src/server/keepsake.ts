@@ -36,7 +36,7 @@ export interface Keepsake {
   best: { teams: number[]; n: number } | null
   awards: Won[]; games: Trophy[]
   /** everybody who didn't win an award in front of the family, with the title from their card */
-  titles: { id: PlayerId; title: string; why: string }[]
+  titles: { id: PlayerId; title: string; why: string; quote?: string }[]
   lies: { before: string; lie: string; after: string; n: number; by: PlayerId[] }[]
   secrets: { ask: string; text: string; by: PlayerId; n: number }[]
   drawings: Sketch[]; photos: string[]
@@ -53,16 +53,17 @@ export async function keepsakeOf(l: Loaded, shelf: Omit<Media, 'body'>[], read: 
   const drawings = notes.filter(n => n.game === 'doodle' && (n.kind === 'scene' || n.kind === 'portrait') && n.id && !hidden.has(n.id))
     .map(n => ({ id: n.id!, by: n.players[0]!, text: n.kind === 'portrait' ? `A portrait of ${n.text}` : n.text ?? '', ...(prizes.has(n.id) ? { prize: prizes.get(n.id)! } : {}) })).sort((a, b) => Number(!!b.prize) - Number(!!a.prize))
   const wishes = shelf.filter(m => m.kind === 'wish'), open = l.now >= OPENS_AT
-  const best = <T extends { n: number }>(list: T[], k: number) => list.sort((a, b) => b.n - a.n).slice(0, k)
+  // the strongest ones, and never the same question twice
+  const best = <T extends { n: number; q: string }>(list: T[], k: number) => { const had = new Set<string>(); return list.sort((a, b) => b.n - a.n).filter(x => !had.has(x.q) && had.add(x.q)).slice(0, k).map(({ q: _, ...x }) => x) }
   const won = new Set(f.awards.map(a => a.id))
   return {
     date: s.createdAt, people: players.map(pub), teams: s.teams.map(({ name, color }) => ({ name, color })),
     podium: ([['first', 1], ['second', 2], ['third', 3]] as const).map(([k, place]) => ({ place, ids: p[k].map(r => r.id), total: p[k][0]?.total ?? 0 })).filter(r => r.ids.length),
     best: top.length ? { teams: top.map(r => r.team), n: top[0]!.total } : null,
     awards: f.awards.filter(a => known.has(a.id) && awardOf(a.award)), games: cabinet(s.results),
-    titles: players.filter(q => !won.has(q.id) && f.titles[q.id]).map(q => ({ id: q.id, title: f.titles[q.id]!.title, why: f.titles[q.id]!.why })),
-    lies: best(notes.filter(n => n.game === 'bluff' && n.kind === 'lie' && n.text).flatMap(n => { const [before, after] = BLUFFS.find(b => b.id === n.id)?.text.split(/_{2,}/) ?? []; return before === undefined ? [] : [{ before, lie: n.text!, after: after ?? '', n: n.n, by: n.players }] }), 6),
-    secrets: best(notes.filter(n => n.game === ('who' as GameId) && n.kind === 'fooled' && n.text).map(n => ({ ask: SECRETS.find(q => q.id === n.id)?.show ?? '', text: n.text!, by: n.players[0]!, n: n.n })), 6),
+    titles: players.filter(q => !won.has(q.id) && f.titles[q.id]).map(q => ({ id: q.id, title: f.titles[q.id]!.title, why: f.titles[q.id]!.why, ...(f.titles[q.id]!.quote ? { quote: f.titles[q.id]!.quote! } : {}) })),
+    lies: best(notes.filter(n => n.game === 'bluff' && n.kind === 'lie' && n.text).flatMap(n => { const [before, after] = BLUFFS.find(b => b.id === n.id)?.text.split(/_{2,}/) ?? []; return before === undefined ? [] : [{ q: n.id ?? '', before, lie: n.text!, after: after ?? '', n: n.n, by: n.players }] }), 6),
+    secrets: best(notes.filter(n => n.game === ('who' as GameId) && n.kind === 'fooled' && n.text).map(n => ({ q: `${n.id}|${n.players[0]}`, ask: SECRETS.find(q => q.id === n.id)?.show ?? '', text: n.text!, by: n.players[0]!, n: n.n })), 6),
     drawings, photos: shelf.filter(m => m.kind === 'group').sort((a, b) => Number(b.meta.at) - Number(a.meta.at)).map(m => m.id),
     capsule: { n: wishes.length, opensAt: OPENS_AT, wishes: open ? (await Promise.all(wishes.map(w => read(w.id)))).flatMap(w => (w && known.has(w.owner) ? [{ by: w.owner, text: w.body }] : [])) : null },
   }

@@ -203,7 +203,9 @@ export const doodle: GameModule<DoodleState> = {
     if (s.step === 'cats' || s.round === 0) return { over: true, s }
     if (s.step === 'gift') return { over: true, s, notes: hidden(c, s) }
     if (s.step === 'draw' || s.step === 'vote' || s.step === 'crown') return nextRound(c, s)
-    return s.i + 1 < s.shown.length ? guess(c, s, s.i + 1) : vote(c, s)
+    // somebody the host has just removed is not shown any more
+    const known = new Set(c.players.map(p => p.id)), i = s.shown.findIndex((id, k) => { const q = s.papers.find(p => p.id === id)!; return k > s.i && known.has(q.by) && (q.kind !== 'portrait' || known.has(q.what)) })
+    return i > 0 ? guess(c, s, i) : vote(c, s)
   },
   waitFor(c, s) {
     const all = c.present.map(p => p.id)

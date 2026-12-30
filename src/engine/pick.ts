@@ -6,11 +6,15 @@ export function fairOrder(people: Player[], job: Record<PlayerId, number>, spot:
   return rng.shuffle(people).sort((a, b) => (job[a.id] ?? 0) - (job[b.id] ?? 0) || (spot[a.id] ?? 0) - (spot[b.id] ?? 0))
 }
 
-/** Three wrong names that keep people guessing: same generation first, then same team, then anyone. */
+/**
+ * Three wrong names that keep people guessing: same generation first, then same team, and the last one is anybody.
+ * Without that last one, the only grandparent in a line-up would always be the answer.
+ */
 export function decoys(target: Player, pool: Player[], rng: Rng, n = 3): Player[] {
   const rest = rng.shuffle(pool.filter(p => p.id !== target.id))
   const rank = (p: Player) => (p.gen === target.gen ? 0 : p.team === target.team ? 1 : 2)
-  return rest.sort((a, b) => rank(a) - rank(b)).slice(0, n)
+  const alike = [...rest].sort((a, b) => rank(a) - rank(b)).slice(0, n - 1)
+  return [...alike, ...rest.filter(p => !alike.includes(p)).slice(0, n - alike.length)]
 }
 
 /**

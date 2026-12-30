@@ -91,9 +91,13 @@ function points(c: GameCtx, s: S): Step<S> {
 /** The next turn, the next round's card, or the end. */
 function onward(c: GameCtx, s: S): Step<S> | Over<S> {
   if (c.practice) return { over: true, s }
-  if (!s.deck) return { s: { ...s, step: 'total' }, phase: { kind: 'act.total', secs: 9, say: ['act-total'] } }
-  const next = deckAfter(c, s, stillHere(c, s, s.deck))
-  return next.cast.r === s.cast.r ? ready(c, next) : round(c, next)
+  // a team that has gone home altogether is passed over
+  const home = (team: number) => !c.family.some(p => p.team === team)
+  for (let t = s; ;) {
+    if (!t.deck) return { s: { ...t, step: 'total' }, phase: { kind: 'act.total', secs: 9, say: ['act-total'] } }
+    t = deckAfter(c, t, stillHere(c, t, t.deck))
+    if (!home(t.cast.team)) return t.cast.r === s.cast.r ? ready(c, t) : round(c, t)
+  }
 }
 
 function over(c: GameCtx, s: S, awards?: Award[]): Over<S> {

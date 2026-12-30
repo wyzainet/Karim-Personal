@@ -177,7 +177,7 @@ export const bluff: GameModule<BluffState> = {
     const base = { i: s.i, n: s.facts.length, text: factOf(s).text, step: s.step }
     const team = c.players.filter(p => p.team === me.team).map(p => p.id)
     if (s.step === 'write') return { ...base, ideas: ideasFor(c, s, me), people: team }
-    if (s.step === 'vote') return { ...base, ideas: ideasFor(c, s, me), people: team }
+    if (s.step === 'vote') return { ...base, ideas: ideasFor(c, s, me), people: team, choose: choosing(s.ideas).includes(me.team ?? -1) }
     if (s.step === 'pick') return { ...base, people: [], options: s.options.map(o => ({ id: o.id, text: o.text, mine: me.team !== null && o.teams.includes(me.team) })) }
     return { ...base, people: [], lookUp: true, truth: shout(factOf(s).truth), fact: factOf(s).fact, result: resultFor(c, s, me) }
   },

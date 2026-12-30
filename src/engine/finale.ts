@@ -111,7 +111,7 @@ function gapLine(p: Record<Steps, Standing[]>): string {
   if (p.first.length > 1) return p.first.length === 2 ? 'Same points, same right answers. They share it!' : `${p.first.length} people, exactly the same. They share it!`
   if (!b) return ''
   const gap = a.total - b.total
-  return gap === 0 ? 'The same points. One more right answer decided it!' : gap <= 200 ? `By only ${gap} points!` : gap >= 1500 ? 'And it was not even close.' : ''
+  return gap === 0 ? 'The same points. More right answers decided it!' : gap <= 200 ? `By only ${gap} points!` : gap >= 1500 ? 'And it was not even close.' : ''
 }
 
 // ---------- everybody's own card ----------

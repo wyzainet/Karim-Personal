@@ -31,5 +31,5 @@ export function crownResult(round: number, won: boolean, votes: number, winners:
   const got = votes === 1 ? ' One person voted for yours.' : votes > 1 ? ` ${votes} people voted for yours.` : ''
   if (!winners) return { mood: 'watch', title: 'Nobody agrees', line: `No winner this time.${got}` }
   const line = `${winners > 1 ? `${winners} artists share it.` : `${name ?? 'Somebody'} drew it.`}${got}`
-  return { mood: 'watch', title: agreed ? 'You picked the winner' : 'The family has spoken', line }
+  return { mood: 'watch', title: agreed ? 'You have good taste' : 'The family has spoken', line }
 }

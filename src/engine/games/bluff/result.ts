@@ -26,6 +26,9 @@ export function resultFor(c: GameCtx, s: BluffState, me: Player): NonNullable<Ph
     const people = best === 1 ? 'One person' : `${best} people`
     return { mood: 'star', title: ours.by.includes(me.id) ? vary(['Your lie won!', 'What a liar!', 'They believed you!']) : "Your team's lie won!", line: `${people} fell for ${ours.text}. ${chosen?.truth ? `And you found the truth: ${truth}.` : was}` }
   }
+  // their lie caught somebody, only not the most people
+  const small = lies.find(o => me.team !== null && o.teams.includes(me.team))
+  if (!chosen && small) return { mood: 'close', title: 'Your lie worked!', line: `${n(small) === 1 ? 'One person' : `${n(small)} people`} fell for ${small.text}. ${was}` }
   if (!chosen) return { mood: 'wrong', title: 'Too slow this time', line: was }
   if (chosen.truth) return { mood: 'right', title: 'You found the truth', line: vary([`${truth}. Nobody fools you.`, `${truth}. Your feet stay dry.`, `${truth}. You smelled the lies.`]) }
   return { mood: 'fooled', title: vary(['You fell for it', 'Splash!', 'They got you', 'Into the cold water']), line: `${culprits(c, chosen)} made that up. ${was}` }

@@ -10,5 +10,5 @@ export function beats(places: number): Beats {
   const rise = hunt + 2300
   return { third, second, hunt, rise, hat: rise + 750, line: rise + 1700, pay: rise + 3000, end: rise + 6900 }
 }
-/** Nobody got two votes: a snowman is built, wobbles and falls to pieces. */
-export const FLOP = { fall: 1500, line: 2300, end: 6500 }
+/** Nobody got two votes: a drumroll, and the snowman falls to pieces. */
+export const FLOP = { fall: 2200, line: 3000, end: 7200 }

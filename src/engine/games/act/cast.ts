@@ -28,11 +28,13 @@ type Jobs = Pick<ActState, 'acted' | 'reffed'>
 const tiers = (c: GameCtx, ok: (p: Player) => boolean): Player[] => [c.here, c.present, c.players].map(ps => ps.filter(ok)).find(ps => ps.length) ?? []
 
 export function pickActor(c: GameCtx, jobs: Jobs, team: number, busy: PlayerId[], not: PlayerId[] = []): PlayerId | null {
-  const pool = tiers(c, p => p.team === team && !not.includes(p.id))
+  // phones sleep in pockets during this game and the TV calls the name, so an awake phone only decides between equals
+  const mine = (p: Player) => p.team === team && !not.includes(p.id), around = c.family.filter(mine), pool = around.length ? around : c.players.filter(mine)
+  const awake = (p: Player) => Number(!c.here.some(q => q.id === p.id))
   const order = mixed(c, pool)
   if (c.practice) order.reverse()
   const n = (p: Player) => jobs.acted[p.id] ?? 0
-  return order.sort((a, b) => n(a) - n(b) || Number(busy.includes(a.id)) - Number(busy.includes(b.id)) || (c.spot[a.id] ?? 0) - (c.spot[b.id] ?? 0))[0]?.id ?? null
+  return order.sort((a, b) => n(a) - n(b) || Number(busy.includes(a.id)) - Number(busy.includes(b.id)) || awake(a) - awake(b) || (c.spot[a.id] ?? 0) - (c.spot[b.id] ?? 0))[0]?.id ?? null
 }
 
 /** Always from another team, taking turns. A referee has to read fast, so children only if nobody else is there. */
