@@ -25,7 +25,7 @@
 .card[data-up='true'] { z-index: 3; }
 .mates { position: absolute; left: 0; right: 0; bottom: 176px; display: flex; justify-content: center; align-items: flex-end; }
 
-.late { font-size: 36px; line-height: 1.14; text-align: left; flex: 1; padding-left: 12px; white-space: nowrap; }
+.late { font-size: 34px; line-height: 1.1; text-align: left; flex: 1; padding-left: 12px; white-space: nowrap; }
 .lateqr { background: #fffaf0; border-radius: 6px; padding: 2px; line-height: 0; flex: none; }
 
 /* ---------- the mountain map ---------- */

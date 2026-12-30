@@ -45,7 +45,7 @@ export function Vote({ d }: { d: DoodleTv }) {
   const p = view!.phase, two = view!.people.length > 34, many = d.wall.length > 24
   const sets = useMemo(() => pages(d.wall, d.wall.length <= 5 ? 5 : many ? 8 : 4), [d.wall, many])
   // the later pages are fetched while the first one is on, a few at a time
-  useEffect(() => { const t = d.wall.map((x, i) => setTimeout(() => void fetchDrawing(x.id), 900 + i * 120)); return () => t.forEach(clearTimeout) }, [d.wall])
+  useEffect(() => { const t = d.wall.map((x, i) => setTimeout(() => void fetchDrawing(x.id), 900 + i * 120)); return () => t.forEach(clearTimeout) }, [p.id]) // eslint-disable-line react-hooks/exhaustive-deps
   // every page is on at least once before the time is up
   const each = Math.max(2600, Math.min(7000, ((p.endsAt ?? 25_000) - p.startsAt - 1800) / sets.length)), k = useStep(each, 700)
   const n = new Set<string>((live.answered as string[] | undefined) ?? view!.answered).size, all = view!.people.length

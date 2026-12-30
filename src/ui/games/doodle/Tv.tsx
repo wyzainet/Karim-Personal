@@ -54,7 +54,7 @@ export function useStep(ms: number, from = 0): number {
 
 const TIPS = [
   ['No letters. No words. Just art.', 'Stick people are people too.', 'It does not have to be good. It has to be funny.', 'Big ideas. Big lines. Fill the paper.', 'Fingers only. No noses.'],
-  ['They are in this room. Have a good look.', 'Look up. Stare. Draw. Say nothing.', 'Big nose? Now it is bigger.', 'Be kind. Or be honest. Not both.', 'No names on the paper, please.'],
+  ['They are in this room. Have a good look.', 'Look up. Stare. Draw. Say nothing.', 'Funny hat? Now it is huge.', 'Be kind. Or be honest. Not both.', 'No names on the paper, please.'],
 ]
 const BUSY = [(n: string, k: number) => `${n} is on line ${k}.`, (n: string, k: number) => `${k} lines from ${n}. Somebody stop them.`, (n: string, k: number) => `Line ${k}. ${n} is not finished.`]
 

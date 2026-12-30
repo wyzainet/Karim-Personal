@@ -5,14 +5,20 @@ import type { Boom } from './sky/engine'
 const COUNT = Array.from({ length: 10 }, (_, i) => `/voice/count-${i + 1}.mp3`), WISH = '/voice/happy-new-year.mp3'
 
 /** How long after the start of a recording the word is really heard (its first loud vowel), in ms. */
-async function lead(url: string): Promise<number> {
+async function lead(url: string): Promise<number | null> {
   try {
-    const r = await fetch(url); if (!r.ok) return 60
+    const r = await fetch(url); if (!r.ok) return null
     const b = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await r.arrayBuffer()), x = b.getChannelData(0), n = 480, loud: number[] = []
     for (let i = 0; i + n < x.length; i += n) { let s = 0; for (let j = i; j < i + n; j += 2) s += x[j]! * x[j]!; loud.push(Math.sqrt(s)) }
     const top = Math.max(...loud), at = loud.findIndex((v) => v > top * .38)
     return Math.min(700, Math.max(0, at) * 10)
-  } catch { return 60 }
+  } catch { return null }
+}
+const leads = new Map<string, number>()
+/** The ten numbers and the wish, held in memory from early in the evening. */
+export function fetchCount() {
+  void sound.preload([...COUNT, WISH])
+  for (const u of [...COUNT, WISH]) if (!leads.has(u)) void lead(u).then((ms) => { if (ms !== null) leads.set(u, ms) })
 }
 
 /** The sound of the last hours, the last minute and midnight, all placed on the show's clock. Gives back what to do when a firework opens. */
@@ -21,10 +27,10 @@ export function useScore(now: () => number, midnightAt: number, quiet?: boolean)
   useEffect(() => { clock.current = now }, [now])
   useEffect(() => {
     if (quiet) return
-    const left = () => midnightAt - clock.current(), late = left() < -4000, leads = new Map<string, number>(), done = new Set<string>()
+    const left = () => midnightAt - clock.current(), late = left() < -4000, done = new Set<string>()
     let timer: ReturnType<typeof setTimeout> | undefined, off = false, asked = false
     const once = (key: string, f: () => void) => { if (!done.has(key)) { done.add(key); f() } }
-    const ask = () => { if (asked) return; asked = true; void sound.ready('lastminute').then(() => sound.ready('party')); void sound.preload([...COUNT, WISH]); for (const u of [...COUNT, WISH]) void lead(u).then((ms) => leads.set(u, ms)) }
+    const ask = () => { if (asked) return; asked = true; void sound.ready('lastminute').then(() => sound.ready('party')); fetchCount() }
     /** Everything still to come: when (ms left until midnight) and what. */
     const plan: { at: number; do: () => void; key: string; until: number }[] = [
       { key: 'snow', at: Infinity, until: 60_000, do: () => { sound.music('snow'); sound.loop('wind', { gain: .35 }) } },

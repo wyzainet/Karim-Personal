@@ -28,7 +28,7 @@ export function Late({ x = 1424, y = 884 }: { x?: number; y?: number }) {
   if (!origin) return null
   return (
     <Board kind="plank" className={w.up} style={at(1200)} x={x} y={y} w={470} h={190} fit={false} pad={18}>
-      <span className={s.late}>Just arrived?<br />Scan me</span>
+      <span className={s.late}>Just arrived?<br />Scan me, or<br />type {view!.code}</span>
       <span className={s.lateqr}><Qr url={`${origin}/?c=${view!.code}`} size={124} /></span>
     </Board>
   )

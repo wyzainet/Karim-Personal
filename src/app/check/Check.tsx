@@ -82,7 +82,7 @@ export function Check() {
       <section className={s.card}>
         <h2>TV and sound</h2>
         <p>Drag this window to the TV first. Press the button: you should hear a bell from the TV, not from the laptop.</p>
-        <button className={s.soft} onClick={() => { void sound.unlock(); sound.fx('tada') }}>Play a sound</button>
+        <button className={s.soft} onClick={async () => { await sound.unlock(); void sound.say('/sound/fx/bell.mp3') }}>Play a sound</button>
         <p>All four corners below must be visible on the TV. If they are cut off, change the picture size on the TV to “Just scan”, “Screen fit” or “1:1”.</p>
         <button className={s.soft} onClick={() => void document.getElementById('corners')?.requestFullscreen()}>Show the corners</button>
         <div id="corners" className={s.corners}><i /><i /><i /><i /><b>Do you see four amber corners?<br />Press Esc to go back.</b></div>

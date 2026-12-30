@@ -16,4 +16,4 @@ export async function wakeUp() {
   void sound.unlock()
   try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }) } catch { /* not allowed: fine */ }
 }
-export { beirutMidnight } from '@/engine/midnight'
+export { partyMidnight } from '@/engine/midnight'

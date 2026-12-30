@@ -14,7 +14,8 @@ export interface Sheet { c: HTMLCanvasElement; w: number; h: number }
 export interface Letter { halo: Sheet; ink: Sheet; wide: number }
 
 export async function paint(text: string, px: number, o: { cell?: number; glow?: number; spacing?: number } = {}): Promise<Letter> {
-  await document.fonts.load(`${Math.round(px)}px "${FONT}"`, text)
+  // without the internet and without the font, plain letters are still a countdown
+  await document.fonts.load(`${Math.round(px)}px "${FONT}"`, text).catch(() => 0)
   const c = document.createElement('canvas'), g = c.getContext('2d')!, dots = text === ':', font = `${dots ? px * .8 : px}px "${FONT}", Georgia, serif`, glow = o.glow ?? 1, space = (o.spacing ?? 0) * px
   const setUp = (x: CanvasRenderingContext2D) => { x.font = font; x.textBaseline = 'alphabetic'; x.textAlign = 'center'; if (space && 'letterSpacing' in x) x.letterSpacing = `${space}px` }
   setUp(g); const wide = (o.cell ? o.cell * px : g.measureText(text).width) + 2 * PAD * px, high = (1 + 2 * PAD) * px

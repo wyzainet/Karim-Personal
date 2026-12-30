@@ -17,8 +17,8 @@ import { Reactions } from './parts'
 import { useStageFit, wakeUp } from './stage'
 import s from './tv.module.css'
 
-const KEY = 'show-tv', AT = 'show-tv-at', OLD = 20 * 3600_000
-/** The show stays on this laptop's list for 20 hours after it was last on the screen: a restart in the middle of the party lands back in it. */
+const KEY = 'show-tv', AT = 'show-tv-at', OLD = 8 * 3600_000
+/** The show stays on this laptop's list for 8 hours after it was last on the screen: a restart in the middle of the party lands back in it. */
 const stamp = () => { try { localStorage.setItem(AT, String(Date.now())) } catch { /* private window */ } }
 const forget = () => { localStorage.removeItem(KEY); localStorage.removeItem(AT) }
 function lastShow() {
@@ -76,11 +76,12 @@ function Stage({ onEnd }: { onEnd: () => void }) {
   const on = !!view && link !== 'ended'
   useEffect(() => { if (!on) return; stamp(); const t = setInterval(stamp, 60_000); return () => clearInterval(t) }, [on])
   // the host's voice: each screen lists its recorded lines
-  const p = view?.phase
+  const p = view?.phase, heard = useRef('')
   useEffect(() => {
     if (!p || p.pausedAt !== null) return
-    sound.newScene()
-    if (!p.say.length) return
+    // the same screen carrying on after a pause keeps its ticking clock
+    if (heard.current !== p.id) { heard.current = p.id; sound.newScene() }
+    if (!p.say.length) return () => sound.stopVoice()
     let stop = false
     const late = c.now() - p.startsAt
     const t = setTimeout(async () => { for (const id of p.say) { if (stop) return; try { const r = await sound.say(`/voice/${id}.mp3`, late > 400 ? { offsetMs: late } : undefined); await new Promise(x => setTimeout(x, r.durationMs + 250)) } catch { /* no recording: the text is on the screen */ } } }, Math.max(0, -late))
@@ -111,10 +112,10 @@ function Stage({ onEnd }: { onEnd: () => void }) {
           {view && <Scenes />}
           <Reactions />
           {view?.rehearsal && <div className={s.corner}>Rehearsal</div>}
-          {/* in a real show only when it is over; "after" also waits behind the midnight countdown, so not then */}
-          {on && (view.rehearsal || (view.phase.kind === 'after' && !view.midnight)) && <Leave show={mouse} right={view.rehearsal ? 178 : 18} label={view.rehearsal ? 'End the rehearsal' : 'Open a new show'} onEnd={onEnd} />}
+          {/* a real show hides it from two hours before midnight, when nobody should press it by mistake, until the show is over. "after" also waits behind the countdown, so not then */}
+          {on && (view.rehearsal || (!view.midnight && (['lobby', 'after'].includes(view.phase.kind) || Math.abs(view.midnightAt - c.now()) > 2 * 3600_000))) && <Leave show={mouse} right={view.rehearsal ? 178 : 18} label={view.rehearsal ? 'End the rehearsal' : 'Open a new show'} onEnd={onEnd} />}
           {!view && link !== 'ended' && <Sign title="Opening the show…" />}
-          {link === 'lost' && <Sign title="The laptop lost its internet" line="The show is safe and waits. Reconnect the laptop, or share a phone's connection with it." />}
+          {link === 'lost' && !view?.midnight && <Sign title="The laptop lost its internet" line="The show is safe and waits. Reconnect the laptop, or share a phone's connection with it." />}
           {link === 'ended' && <Sign title={error ?? 'This show has ended'}><button type="button" className={s.pill} style={{ position: 'static' }} onClick={onEnd}>Open a new show</button></Sign>}
           {!loud && <button type="button" className={`${s.pill} ${w.bob}`} onClick={() => void wakeUp()}>Click anywhere for sound</button>}
         </BackdropHost>
@@ -165,7 +166,7 @@ function Scenes() {
     <>
       {view!.midnight ? <Midnight /> : <div key={p.id} data-phase={p.id} style={{ display: 'contents' }}><Scene /></div>}
       {scarf && !view!.midnight && <Scarf key={scarf.k} k={scarf.k} cover={scarf.cover} onDone={() => setScarf(null)} />}
-      {p.pausedAt !== null && !view!.midnight && <Sign title="Paused" line="Points and answers are safe." />}
+      {p.pausedAt !== null && !view!.midnight && <Sign title="Paused" line="Points and answers are safe. The space bar on this laptop carries on." />}
       {p.resumeAt !== null && !view!.midnight && <CountIn key={p.resumeAt} at={p.resumeAt} />}
     </>
   )

@@ -124,7 +124,7 @@ export function Break() {
   return (
     <div className={s.center}>
       <div className={s.huge}>Food break</div>
-      <p>Put your phone away and eat something. The TV will call you back{d.until ? ` around ${new Date(d.until).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}.</p>
+      <p>Put your phone away and eat something. The TV will call you back{d.until ? ` around ${new Date(d.until).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Beirut' })}` : ''}.</p>
       <Capsule />
       {d.next && <p className={f.next}>Next up<b>{d.next.title}</b></p>}
     </div>

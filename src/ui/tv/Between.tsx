@@ -113,7 +113,7 @@ export function Tutorial() {
 }
 
 // ---------- the practice is over ----------
-const COUNTS: Partial<Record<GameId, string>> = { likely: 'Pick the winner for 100. The second place is 50.', act: 'Every word is 50 points for the whole team.', bluff: 'Find the truth for 100. A lie that works is 50.' }
+const COUNTS: Partial<Record<GameId, string>> = { likely: 'Pick the winner for 100. The second place is 50.', act: 'Every word is 50 points for the whole team.', bluff: 'Find the truth for 100. A lie that works is 50.', who: 'Guess right for 100. Fool the family for 100.', doodle: 'Guess right for 100. A good drawing is 100 too.' }
 export function Ready() {
   const { view } = useTv()
   const at = useStart()
@@ -155,7 +155,7 @@ export function Winners() {
           <div className={s.crowd} style={{ top: 190, height: 570, alignContent: 'end', width: row * f * 1.04, left: 960 - (row * f * 1.04) / 2 }}>{tops.map((p, i) => <span key={p.id} className={w.drop} style={{ ...at(1300 + i * 80), margin: `0 ${f * 0.01}px`, paddingTop: f * 0.5, lineHeight: 0 }}><Face p={p} size={f} teams={view!.teams} crowned mood="love" big /></span>)}</div>
           {teams.map((t, i) => <TeamScarf key={t!.name} team={t!} w={teams.length > 1 ? 900 : 1300} x={teams.length > 1 ? 40 + i * 940 : 310} y={740} className={w.slam} style={at(1500)} />)}
           <Puff at={1750} x={960} y={950} power={1.5} w={1200} n={90} />
-          <Board kind="plank" className={w.up} style={at(3200)} x={510} y={946} w={900} h={118} size={50} lines={1}>The trophy goes to everyone on it</Board>
+          <Board kind="plank" className={w.up} style={at(3200)} x={510} y={946} w={900} h={118} size={50} lines={1}>The trophy goes to the whole team</Board>
         </>
       ) : (
         <>

@@ -107,7 +107,11 @@ export interface GameResult {
 export interface Note { game: GameId; kind: string; players: PlayerId[]; n: number; text?: string; id?: string }
 
 /** lock: the host chose the length, so the app won't change it to fit the clock */
-export interface PlanItem { game: GameId; short: boolean; skip: boolean; done: boolean; lock: boolean }
+export interface PlanItem {
+  game: GameId; short: boolean; skip: boolean; done: boolean
+  /** the host chose this, the clock may not change it */ lock: boolean
+  /** left out by the clock, to reach the winners before midnight; comes back when there is time after all */ late?: boolean
+}
 
 export interface RoomState {
   code: string
@@ -144,6 +148,8 @@ export interface RoomState {
   pace: Record<PlayerId, [n: number, ms: number, first: number, last: number]>
   /** points added or taken away by the host */
   fix: Record<PlayerId, number>
+  /** the last corrections by the key their tap made up, so none counts twice */
+  fixKeys?: string[]
   breakTaken: boolean
   midnightAt: number
   midnight: { mode: 'auto' | 'host'; since: number } | null

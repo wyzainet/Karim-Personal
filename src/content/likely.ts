@@ -23,7 +23,7 @@ export const LIKELY: LikelyPrompt[] = [
   { id: 'road-chat', text: 'stop the car in the middle of the road to chat through the window', crown: 'Eleven cars are waiting. Two have joined in.' },
   { id: 'blue-ticks', text: 'reply "sorry, just saw this" after three weeks', crown: 'The blue ticks tell a different story.' },
   { id: 'jacket', text: 'make you wear a jacket because THEY are cold', crown: "It's August. Take a scarf too." },
-  { id: 'manoushe-turn', text: "turn the whole car around because they smelled a man'oushe", crown: "We're late now, but we're late with zaatar." },
+  { id: 'manoushe-turn', text: "turn the whole car around because they smelled a manoushe", crown: "We're late now, but we're late with zaatar." },
   { id: 'far-new-york', text: 'shout on the phone because New York is far away', crown: 'New York heard it without the phone.' },
   { id: 'football-rule', text: 'be the reason for the "no football in the house" rule', crown: "The vase still won't talk about it." },
   { id: 'voice-note', text: 'send an eight-minute voice note that starts with "quick question"', crown: 'Part two is still uploading.' },
@@ -37,7 +37,7 @@ export const LIKELY: LikelyPrompt[] = [
   { id: 'one-lemon', text: 'go out for one lemon and come home with everything but the lemon', crown: 'Went back for the lemon. Came home with a lamp.' },
 
   { id: 'three-trays', text: `hear "don't bring anything" and arrive with three trays of sweets`, crown: `"It's nothing!" It took two people to carry.` },
-  { id: 'last-knafeh', text: 'refuse the last piece of knafeh three times, then eat it', crown: '"No, no, you have it." And then it was gone.' },
+  { id: 'last-knafeh', text: 'refuse the last piece of knefeh three times, then eat it', crown: '"No, no, you have it." And then it was gone.' },
   { id: 'bag-of-bags', text: 'own a bag full of bags, next to another bag full of bags', crown: 'You need a bag? What size? What year?' },
   { id: 'story-wolf', text: 'tell the same story every year, but now with a wolf in it', crown: 'Last year, the wolf was a cat.' },
   { id: 'loud-backgammon', text: 'slam the backgammon pieces so hard the neighbours know the score', crown: 'The third floor says: well played.' },

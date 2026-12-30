@@ -59,14 +59,16 @@ export class ShowClient<V extends View = View> {
   private set(p: Partial<Snapshot<V>>) { this.snap = { ...this.snap, ...p }; this.subs.forEach(f => f()) }
 
   // ---------- one clock for everybody ----------
-  /** Server time now. Uses the device's stopwatch, never its wall clock, which guests may have set wrong. */
-  private server = () => mono() + (this.best()?.offset ?? Date.now() - mono())
+  /** Server time now. Uses the device's stopwatch, never its wall clock, which guests may have set wrong. Right after a sleep only the wall clock is left: then `skew`, how wrong it was, puts it right. */
+  private server = () => mono() + (this.best()?.offset ?? Date.now() + this.skew - mono())
+  private skew = 0
   /** What this screen should be showing. If the TV gets its picture late (casting), it draws that much ahead so the picture lands on time. */
   now = () => this.server() + (this.kind === 'tv' ? this.snap.view?.tvDelay ?? 0 : 0)
   private best() { return this.samples.reduce<(typeof this.samples)[number] | null>((a, s) => (!a || s.rtt + (mono() - s.at) / 2000 < a.rtt + (mono() - a.at) / 2000 ? s : a), null) }
   private sample(t0: number, t1: number, now: number) {
     this.samples.push({ rtt: t1 - t0, offset: now + (t1 - t0) / 2 - t1, at: t1 })
     if (this.samples.length > 12) this.samples.shift()
+    this.skew = now + (t1 - t0) / 2 - Date.now()
   }
   private async call<T extends { now: number }>(op: string, body: object, timeout?: number): Promise<T> {
     const t0 = mono()
@@ -168,7 +170,8 @@ export class ShowClient<V extends View = View> {
     }
     if (live) this.takeLive({ phaseId: view?.phase.id ?? this.snap.view?.phase.id, ...live })
   }
-  private show(v: number, view: V) {
+  private show(v: number, given: V) {
+    const view = this.alone(given)
     const same = this.snap.view?.phase.id === view.phase.id
     this.v = v; this.next = null
     if (!same) this.liveN = -1
@@ -207,9 +210,18 @@ export class ShowClient<V extends View = View> {
   private loop() {
     const base = this.kind === 'tv' ? 2000 : 3000
     this.later(this.channelUp ? base + (Math.random() - 0.5) * 1000 : 1000, async () => {
-      if (document.visibilityState === 'visible' || this.kind === 'tv') await this.check()
+      if (document.visibilityState === 'visible' || this.kind === 'tv') { await this.check(); const v = this.snap.view, o = v && this.alone(v); if (o !== v) this.set({ view: o }) }
       this.loop()
     })
+  }
+  /** No answer from the server around midnight, or the TV is dark: this screen starts the countdown by itself, so a dead connection can't take the New Year away. */
+  private alone(v: V): V {
+    if (v.midnight || v.midnightOff || v.rehearsal) return v
+    const left = v.midnightAt - this.server()
+    if (left > 40_000 || left < -180_000) return v
+    // a TV that is there takes over 40 seconds before midnight. Ten seconds later a phone knows that nobody is going to tell it
+    if (this.kind === 'tv' ? mono() - this.lastOk < 5000 : left > 30_000) return v
+    return { ...v, midnight: { mode: 'auto', since: this.server() } }
   }
   private touched = false
   /** Any tap brings back someone the game had stopped waiting for. */
@@ -217,8 +229,8 @@ export class ShowClient<V extends View = View> {
   check = async () => {
     if (this.dead) return
     try {
-      // arrivals don't change the show's version, so the host's phone asks for the whole picture while people come in
-      const at = this.snap.view, full = at?.who === 'phone' && at.phase.kind === 'lobby' && (at as unknown as PhoneView).me.host
+      // arrivals don't change the show's version, and neither does a break that runs late, so then the host's phone asks for the whole picture
+      const at = this.snap.view, full = at?.who === 'phone' && ['lobby', 'break'].includes(at.phase.kind) && (at as unknown as PhoneView).me.host
       const r = await this.call<any>('check', { v: this.next?.v ?? this.v, ...(this.touched ? { touch: true } : {}), ...(full ? { full: true } : {}) }, 2500)
       this.touched = false
       this.take(r.v, r.view, r.live)
@@ -253,9 +265,13 @@ export class ShowClient<V extends View = View> {
     }
   }
   host = async (cmd: HostCmd | { c: string; [k: string]: unknown }) => {
-    const r = await this.call<any>('host', { cmd, phaseId: this.snap.view?.phase.id })
-    if (r.view) this.take(r.v, r.view)
-    return r
+    const body = { cmd, phaseId: this.snap.view?.phase.id }
+    // a command with a key counts once however often it arrives, so it can safely be sent again
+    for (let i = 0; ; i++) try {
+      const r = await this.call<any>('host', body)
+      if (r.view) this.take(r.v, r.view)
+      return r
+    } catch (e) { if (!('k' in cmd) || i > 1 || (e instanceof ApiError && e.status < 500)) throw e }
   }
   private lastReact = 0
   react = (emoji: number) => {

@@ -65,7 +65,7 @@ export async function cardPicture({ card, me, team, hat, face, critter }: { card
   // what they are, and why
   let at = words(g, me.name, 708, { font: KAV, size: 72, color: '#fff', lines: 1 })
   at = words(g, card.title, at + 6, { font: KAV, size: 92, color: '#ffc24d', lines: 1, w: 900 })
-  at = words(g, card.why + (card.quote ? `: ${card.quote}` : ''), at + 12, { font: `${TXT}`, size: 44, color: '#fbe8c6', lines: 2 })
+  at = words(g, card.quote ? `${card.why.replace(/:$/, '')}: ${card.quote}` : card.why, at + 12, { font: `${TXT}`, size: 44, color: '#fbe8c6', lines: 2 })
   // the numbers, on three wooden tags
   g.shadowColor = 'rgba(4,7,24,.5)'
   const facts = [[card.place === 1 ? 'Winner' : 'Place', ordinal(card.place)], ['Points', num(card.total)], ['Right answers', String(card.right)]] as const, top = Math.max(at + 26, 1010)

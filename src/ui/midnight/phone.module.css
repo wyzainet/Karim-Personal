@@ -19,8 +19,8 @@
 .timer span[data-colon] { width: .31em; }
 .timer em, .ten { font-style: normal; animation: come 340ms cubic-bezier(.3, 0, .2, 1) backwards; }
 @keyframes come { from { opacity: 0; transform: translateY(.06em) } }
-.ten { font-size: min(17rem, 62vw, 40dvh); animation: land 420ms cubic-bezier(.16, .8, .3, 1) backwards; }
-.ten[data-end] { font-size: min(19rem, 70vw, 44dvh); }
+.ten { font-size: min(17rem, 62vw, 40vh); animation: land 420ms cubic-bezier(.16, .8, .3, 1) backwards; }
+.ten[data-end] { font-size: min(19rem, 70vw, 44vh); }
 @keyframes land { from { opacity: 0; transform: scale(1.12) } }
 .year { font-size: min(8rem, 33vw); animation: land 1200ms cubic-bezier(.16, .8, .3, 1) backwards; }
 .wish { font-size: min(3rem, 11.6vw); margin: 0; animation: come 900ms 500ms cubic-bezier(.16, .8, .3, 1) backwards; }

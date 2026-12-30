@@ -34,8 +34,8 @@ const show = (q: string) => SECRETS.find(s => s.id === q)!.show
 const times = <T extends string>(l: T[]) => l.reduce((m, k) => ({ ...m, [k]: (m[k] ?? 0) + 1 }), {} as Record<string, number>)
 const distinct = <T>(l: T[]) => new Set(l).size
 
-/** Who can be on a stocking: the people playing. When most phones lie on the table, everyone who hasn't gone home. */
-const around = (c: GameCtx): Player[] => (c.present.length >= 4 ? c.present : c.players.filter(p => p.bot || c.now - p.seenAt < 180_000))
+/** Who can be on a stocking: the people playing. When most phones lie on the table, or the wifi just came back, everyone who hasn't gone home. */
+const around = (c: GameCtx): Player[] => (c.present.length >= 4 ? c.present : c.family)
 
 /** The next answer: nobody twice before everyone had a turn, then people who are awake, then least in the spotlight, then a question we haven't had. */
 function choose(c: GameCtx): Answer | null {

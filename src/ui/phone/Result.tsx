@@ -16,7 +16,7 @@ type Mood = NonNullable<PhoneScreen['result']>['mood']
 const OOPS = [
   'The snowman would have said that too.', 'Brave. Very brave.', 'Your hat slipped. That explains it.', 'Blame the hot chocolate.',
   'It sounded right in your head.', 'The goat agrees with you, if that helps.', 'Somebody had to pick it.', 'We saw nothing.',
-  'Snow in your eyes. It happens.', 'Teta still loves you.', 'That was the fun answer.', 'Warm-up. The next one is yours.',
+  'Snow in your eyes. It happens.', 'The goat still loves you.', 'That was the fun answer.', 'Warm-up. The next one is yours.',
   'You were robbed. Probably.', 'Even the snowball was surprised.', 'In another village that is correct.', 'Close your eyes and pretend.',
 ]
 const TITLE: Record<Mood, string[]> = {

@@ -37,7 +37,7 @@ How we explain it: **"A right answer is 100. Every bonus is 50."** If you can't 
 - **Your score** is simply everything you earned tonight, added up. Nothing is scaled or averaged.
 - **Same points?** Whoever has more right answers goes first (the board shows that count). Still the same: they share the place.
 - **Game winner** (trophy): most points in that game, same tie rule. Act It Out is a team game: the whole winning team wins the trophy.
-- **Team race:** after each game the teams are ranked by the average points of their players (each person counts only for the questions they were here for). With T teams the best team gets T marshmallows in its hot-chocolate mug, the next T-1, down to 1. Ties get the higher number. The fullest mug is the Team of the Night.
+- **Team race:** after each game the teams are ranked by the average points of their players (each person counts only for the questions they were here for). With T teams the best team gets T marshmallows in its hot-chocolate mug, the next T-1, down to 1. Ties get the higher number. The fullest mug is the Team of the Night. Equally full mugs share the place, in the race and at the end.
 - **Practice rounds** never touch the score. The phone still shows what it would have been worth.
 - After the last game nobody sees totals until the podium.
 
@@ -119,7 +119,8 @@ TV only, `import { sound } from '@/ui/sound'`. While people choose: the game's o
 2. Two people tapping Next, Start or Got it at the same moment: one step, one word.
 3. Long names, 60 people, 6 people, a team of 2: nothing cut off, nothing empty.
 4. Everyone answers at once, nobody answers, or only the author is left: no dead screen.
-5. The show runs late: midnight always wins and nothing is lost.
+5. The show runs late: games get shorter, then the show leaves games out by itself (Bluff, Doodle Disaster, Who Said That?, Generation Clash, in that order, never the last one left), so the winners come at least four minutes before midnight. Midnight always wins and nothing is lost.
+6. The internet or the laptop goes at the end: the TV and the phones count down on their own from 40 seconds before midnight, and another laptop can carry on with the four letters and four numbers on the host's phone.
 
 ## Tasks
 

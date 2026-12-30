@@ -9,7 +9,7 @@ import { pause, resume } from '@/engine/phase'
 import { plus } from '@/engine/points'
 import { recompute } from '@/engine/score'
 import type { Player, PlayerId, Sub } from '@/engine/types'
-import { beirutMidnight } from '@/engine/midnight'
+import { partyMidnight } from '@/engine/midnight'
 import { makePass, newCode, newId, newPin, readPass, ticketId, topicFor } from './auth'
 import { withPhoto } from '@/engine/finale'
 import { keepsakeOf, keepToken, readKeepToken, WISH_MAX, wishId } from './keepsake'
@@ -86,7 +86,7 @@ export class Service {
   // ---------- opening a show ----------
   async create(b: { rehearsal?: boolean; midnightAt?: number; finishBy?: number; bots?: number }) {
     const now = await this.store.now()
-    const midnightAt = typeof b.midnightAt === 'number' && b.midnightAt > now - 3600_000 && b.midnightAt < now + 7 * 86400_000 ? b.midnightAt : beirutMidnight(now)
+    const midnightAt = typeof b.midnightAt === 'number' && b.midnightAt > now - 3600_000 && b.midnightAt < now + 7 * 86400_000 ? b.midnightAt : partyMidnight(now)
     for (let i = 0; i < 20; i++) {
       const state = createRoom({ code: newCode(), seed: parseInt(newId(5).replace(/\D/g, '') || '7', 10) + i + (now % 1e6), now, pin: newPin(), hostKey: newId(12), midnightAt, finishBy: b.finishBy ?? midnightAt - 15 * 60_000, rehearsal: !!b.rehearsal })
       if (!(await this.store.create(state))) continue
@@ -183,8 +183,10 @@ export class Service {
 
   /** The TV coming back restarts a show that was waiting for it. */
   private async wake(l: Loaded, who: string): Promise<Loaded> {
-    if (who === 'tv' && l.state.phase.pauseWhy === 'tv') return (await this.save(l, { state: { ...l.state, phase: resume(l.state.phase, l.now) }, awards: [] })) ?? l
+    // opened days before and still in the lobby: tonight has its own midnight
+    if (who === 'tv' && l.state.phase.kind === 'lobby' && l.now > l.state.midnightAt + 6 * 3600_000) { const midnightAt = partyMidnight(l.now); return (await this.save(l, { state: { ...l.state, midnightAt, finishBy: midnightAt - 15 * 60_000, midnight: null, midnightDone: false, phase: { ...l.state.phase, pausedAt: null, pauseWhy: null, resumeAt: null } }, awards: [] })) ?? l }
     if (who === 'tv' && midnightDue(l.state, l.now)) return (await this.save(l, { state: midnightStart(l.state, l.now), awards: [] })) ?? l
+    if (who === 'tv' && l.state.phase.pauseWhy === 'tv' && !l.state.midnight) return (await this.save(l, { state: { ...l.state, phase: resume(l.state.phase, l.now) }, awards: [] })) ?? l
     return l
   }
 
@@ -351,7 +353,7 @@ export class Service {
     return { now: n.now, v: n.v, view: this.viewFor(n, who) }
   }
 
-  async host(b: { pass: string; cmd: HostCmd | { c: 'remove' | 'away' | 'back'; id: string } | { c: 'team'; id: string; team: number } | { c: 'fix'; id: string; points: number } | { c: 'bots'; n: number } | { c: 'makeHost'; id: string } | { c: 'dropPhotos' }; phaseId?: string }): Promise<Reply> {
+  async host(b: { pass: string; cmd: HostCmd | { c: 'remove' | 'away' | 'back'; id: string } | { c: 'team'; id: string; team: number } | { c: 'fix'; id: string; points: number; k?: string } | { c: 'bots'; n: number } | { c: 'makeHost'; id: string } | { c: 'dropPhotos' }; phaseId?: string }): Promise<Reply> {
     const { code, who } = this.who(b.pass)
     const isHost = (l: Loaded) => who === 'tv' || l.players.some(p => p.id === who && p.host && !p.removed)
     for (let tries = 0; tries < 5; tries++) {
@@ -377,8 +379,10 @@ export class Service {
         }
         case 'away': case 'back': n = await commit({ ...s, missed: { ...s.missed, [cmd.id]: cmd.c === 'away' ? 99 : 0 } }); break
         case 'fix': {
-          const pts = Math.max(-1000, Math.min(1000, Math.round(Number(cmd.points) || 0)))
-          n = await commit({ ...s, fix: { ...s.fix, [cmd.id]: (s.fix[cmd.id] ?? 0) + pts } }, { awards: [{ game: 'fix', key: `fix:${l.v}`, player: cmd.id, points: pts, reason: 'fix' }] }); break
+          const pts = Math.max(-1000, Math.min(1000, Math.round(Number(cmd.points) || 0))), k = typeof cmd.k === 'string' ? cmd.k.slice(0, 24) : null
+          // the same tap arriving twice over a weak connection counts once
+          if (k && s.fixKeys?.includes(k)) { n = l; break }
+          n = await commit({ ...s, fix: { ...s.fix, [cmd.id]: (s.fix[cmd.id] ?? 0) + pts }, ...(k ? { fixKeys: [...(s.fixKeys ?? []), k].slice(-30) } : {}) }, { awards: [{ game: 'fix', key: `fix:${l.v}`, player: cmd.id, points: pts, reason: 'fix' }] }); break
         }
         case 'break': n = await this.moveOn(code, s.phase.id, e => host(e, cmd)); break
         case 'bots': if (s.rehearsal) await this.addBots(code, Math.min(59, cmd.n)); n = await this.need(code); break
@@ -422,7 +426,13 @@ export class Service {
     const m = moduleOf(l.state)
     return m ? m.bot(ctx(this.env(l)), l.state.game, p, rng) : []
   }
-  tvPass = (code: string) => makePass(this.secret, code, 'tv')
+  /** The laptop died: another one carries on with the same show, for whoever knows its four letters and the host's four numbers. */
+  async tv(b: { code: unknown; pin: unknown }) {
+    const l = typeof b.code === 'string' ? await this.store.load(b.code.trim().toUpperCase()) : null
+    if (!l || String(b.pin) !== l.state.pin) { await new Promise(r => setTimeout(r, 800)); throw new Oops("Those letters and numbers don't fit together. They are on the host's phone: Host, Evening.", 403) }
+    const pass = makePass(this.secret, l.state.code, 'tv')
+    return { ...(await this.hello(pass)), pass }
+  }
 
   // ---------- what stays after the show ----------
   /** The time capsule: a wish or a prediction for 2027. Without `text` it only tells the writer what they wrote. */

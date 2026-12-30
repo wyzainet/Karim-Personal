@@ -20,7 +20,7 @@ export function Joined() {
   const n = view!.host?.crew.length ?? 0
   return <p style={{ textAlign: 'center' }}><b className={f.num}>{n}</b> {n === 1 ? 'guest is' : 'guests are'} in{enough(view!) ? '.' : ', 3 needed to start.'}</p>
 }
-const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Beirut' })
 
 /** A button that ends or removes something asks twice, in place, without a pop-up. */
 function Sure({ children, ask, onYes }: { children: ReactNode; ask: string; onYes: () => void }) {
@@ -72,18 +72,20 @@ export function HostSheet({ onClose, tab: first = 'show' }: { onClose: () => voi
 }
 
 function ShowTab({ h, run }: { h: HostPanel; run: Run }) {
-  const { view } = usePhone()
+  const { view } = usePhone(), old = useClient().now() < h.midnightAt
   const { phase } = view!
-  const late = h.eta > h.finishBy + 5 * 60_000, left = h.plan.filter(p => !p.done && !p.skip && gameOf(phase.kind) !== p.game)
+  const late = old && h.eta > h.finishBy + 5 * 60_000, left = h.plan.filter(p => !p.done && !p.skip && gameOf(phase.kind) !== p.game)
   // every game left is already short and midnight still comes first: only leaving one out helps
-  const over = h.eta > h.midnightAt - 5 * 60_000 && left.length > 0 && left.every(p => p.short)
+  const gone = h.plan.filter(p => p.late && !p.done)
+  const over = old && h.eta > h.midnightAt - 5 * 60_000 && left.length > 0 && left.every(p => p.short)
   return (
     <>
       <div className={s.card}>
         <h3>Finish time</h3>
         <p>At this pace the winners are announced around <b className={f.num}>{clock(h.eta)}</b>.{late && !over ? ' That is later than you planned: skip a game, or make one short.' : ''}</p>
+        {gone.length > 0 && <p><b>{gone.map(p => GAME_INFO[p.game].title).join(', ').replace(/, ([^,]*)$/, ' and $1')}</b> {gone.length === 1 ? 'is' : 'are'} left out, so the winners come before midnight. You can put {gone.length === 1 ? 'it' : 'them'} back under Games.</p>}
         {over && <p className={s.err} role="alert">Even with short games you would cross midnight. Leave out a game under Games.</p>}
-        <p className={s.small}>Games get shorter by themselves to finish by {clock(h.finishBy)}.</p>
+        {old && <p className={s.small}>Games get shorter by themselves to finish by {clock(h.finishBy)}.</p>}
         <div className={s.row}><Btn kind="soft" onClick={() => void run({ c: 'finishBy', at: h.finishBy - 900_000 })}>15 min earlier</Btn><Btn kind="soft" onClick={() => void run({ c: 'finishBy', at: h.finishBy + 900_000 })}>15 min later</Btn></div>
       </div>
       {phase.kind !== 'lobby' && phase.kind !== 'after' && <div className={s.card}>
@@ -95,7 +97,7 @@ function ShowTab({ h, run }: { h: HostPanel; run: Run }) {
       </div>}
       <div className={s.card}>
         <h3>Midnight</h3>
-        <p>{view!.rehearsal ? 'In a rehearsal the countdown only starts with this button.' : h.midnightOff ? 'The countdown will not start by itself.' : `The countdown takes over the TV by itself about a minute before ${clock(h.midnightAt)}, wherever the show is. The game waits.`}</p>
+        <p>{view!.rehearsal ? 'In a rehearsal the countdown starts after the finale, or with this button.' : h.midnightOff ? 'The countdown will not start by itself.' : `The countdown takes over the TV by itself about a minute before ${clock(h.midnightAt)}, wherever the show is. The game waits.`}</p>
         {!h.midnight && <Sure ask="Start it now?" onYes={() => void run({ c: 'midnight', on: true })}>Start the countdown now</Sure>}
         {!view!.rehearsal && <Btn kind="soft" onClick={() => void run({ c: 'midnightOff', off: !h.midnightOff })}>{h.midnightOff ? 'Let it start by itself' : "Don't start by itself"}</Btn>}
       </div>
@@ -109,8 +111,9 @@ function ShowTab({ h, run }: { h: HostPanel; run: Run }) {
         <div className={s.row}><Btn kind="soft" disabled={h.tvDelay <= 0} onClick={() => void run({ c: 'tvDelay', ms: Math.max(0, h.tvDelay - 100) })}>Less</Btn><Btn kind="soft" onClick={() => void run({ c: 'tvDelay', ms: h.tvDelay + 100 })}>More</Btn></div>
       </div>
       <div className={s.card}><h3>A second host</h3><p>Your helper taps "I'm a host too" in the lobby and types</p><p className={f.pin}>{h.pin}</p><p className={s.small}>Later in the evening: People, their name, Make host.</p></div>
+      <div className={s.card}><h3>If the laptop dies</h3><p>On another laptop open <b>{location.host}/tv</b>, press "Continue a show" and type</p><p className={f.pin}>{view!.code} {h.pin}</p></div>
       {view!.rehearsal && <div className={s.card}><h3>Rehearsal</h3><div className={s.row}><Btn kind="soft" onClick={() => void run({ c: 'bots', n: 5 }, 'Five pretend guests came in')}>Add 5 guests</Btn><Btn kind="soft" onClick={() => void run({ c: 'bots', n: 20 }, 'Twenty pretend guests came in')}>Add 20</Btn></div></div>}
-      {phase.kind === 'after' && <div className={s.card}><h3>When everyone has gone home</h3><Sure ask="Delete every selfie for good?" onYes={() => void run({ c: 'dropPhotos' }, 'All selfies are deleted')}>Delete all selfies</Sure></div>}
+      {phase.kind === 'after' && <div className={s.card}><h3>When everyone has gone home</h3><p>This takes every selfie off the internet. The family photo stays on tonight's page.</p><Sure ask="Delete every selfie for good?" onYes={() => void run({ c: 'dropPhotos' }, 'All selfies are deleted')}>Delete all selfies</Sure></div>}
     </>
   )
 }
@@ -148,10 +151,11 @@ function PeopleTab({ h, run }: { h: HostPanel; run: Run }) {
   const [open, setOpen] = useState<string | null>(null)
   const [given, setGiven] = useState<Record<string, number>>({})
   const crew = h.crew.slice().sort((a, b) => a.name.localeCompare(b.name))
-  const fix = (id: string, name: string, n: number) => { setGiven(g => ({ ...g, [id]: (g[id] ?? 0) + n })); void run({ c: 'fix', id, points: n }, n > 0 ? `${name} gets 50 points` : `50 points off ${name}`) }
+  const fix = (id: string, name: string, n: number) => { setGiven(g => ({ ...g, [id]: (g[id] ?? 0) + n })); void run({ c: 'fix', id, points: n, k: Math.random().toString(36).slice(2) }, n > 0 ? `${name} gets 50 points` : `50 points off ${name}`) }
   return (
     <>
       <p className={s.small}>{crew.filter(p => p.state === 'here').length} of {crew.length} phones are awake. Tap a name to help somebody.</p>
+      <p className={s.small}>Somebody new? They open <b>{location.host}</b> and type <b className={f.num}>{view!.code}</b>.</p>
       {crew.map(p => {
         const { name, team } = p, t = team === null ? undefined : view!.teams[team], face = who(p.id), is = open === p.id, sum = given[p.id] ?? 0
         return (

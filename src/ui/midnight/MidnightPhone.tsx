@@ -1,6 +1,7 @@
 'use client'
 import '@fontsource/gloock/latin-400.css'
 import { useEffect, useRef, useState } from 'react'
+import { Btn } from '../kit'
 import { useClient, usePhone } from '../live/useShow'
 import { Reacts } from '../phone/parts'
 import { newYear, timer } from './clock'
@@ -11,7 +12,7 @@ function useLeft(midnightAt: number) {
   const c = useClient(), [left, set] = useState(() => midnightAt - c.now())
   useEffect(() => {
     let t: ReturnType<typeof setTimeout>
-    const look = () => { const l = midnightAt - c.now(); set(l); if (l > -2000) t = setTimeout(look, l - Math.floor(l / 1000) * 1000 + 4) }
+    const look = () => { const l = midnightAt - c.now(); set(l); if (l > -62_000) t = setTimeout(look, l - Math.floor(l / 1000) * 1000 + 4) }
     look(); document.addEventListener('visibilitychange', look)
     return () => { clearTimeout(t); document.removeEventListener('visibilitychange', look) }
   }, [c, midnightAt])
@@ -20,7 +21,7 @@ function useLeft(midnightAt: number) {
 
 /** The last hours, the last ten seconds and midnight on a phone. Only CSS: no pictures, no sound. */
 export function MidnightPhone() {
-  const { view } = usePhone(), left = useLeft(view!.midnightAt), over = left <= 0, text = timer(left), last = !over && left <= 10_000, felt = useRef('')
+  const { view } = usePhone(), c = useClient(), left = useLeft(view!.midnightAt), over = left <= 0, text = timer(left), last = !over && left <= 10_000, felt = useRef('')
   useEffect(() => {
     if (felt.current === text) return
     const first = felt.current === ''; felt.current = text || 'over'
@@ -34,6 +35,8 @@ export function MidnightPhone() {
           <div className={s.year}>{newYear(view!.midnightAt)}</div>
           <h1 className={s.wish}>Happy New Year</h1>
           <p className={s.text}>Put the phone down and hug somebody.</p>
+          {/* not in the first minute: a slip of the thumb would end the fireworks for everybody */}
+          {view!.host && view!.phase.kind !== 'after' && left <= -60_000 && <Btn kind="main" onClick={() => void c.host({ c: 'midnight', on: false }).catch(() => {})}>Back to the show</Btn>}
         </div>
       ) : (
         <div className={s.middle} role="timer" aria-label={`${text} left`}>

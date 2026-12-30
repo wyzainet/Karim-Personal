@@ -234,7 +234,7 @@ export const WORDS: ActWord[] = [
   { id: 'mosquito', word: 'Mosquito at 3 am', ref: 'MOSQUITO at 3 am', level: 'medium', kids: true, group: false, local: true },
   { id: 'voice-note-fast', word: 'Voice note at double speed', ref: 'VOICE NOTE at double speed', level: 'medium', kids: false, group: false },
   { id: 'jeddo-typing', word: 'Jeddo typing with one finger', ref: 'Jeddo TYPING with one finger', level: 'medium', kids: false, group: false, local: true },
-  { id: 'zaatar', word: "Za'atar stuck in your teeth", ref: "Za'atar stuck in your TEETH", level: 'medium', kids: true, group: true, local: true },
+  { id: 'zaatar', word: "Zaatar stuck in your teeth", ref: "Zaatar stuck in your TEETH", level: 'medium', kids: true, group: true, local: true },
   { id: 'eyebrows', word: 'Saying no with your eyebrows', ref: 'Saying NO with your EYEBROWS', level: 'medium', kids: true, group: true, local: true },
   { id: 'home-look', word: 'The "wait till home" look', ref: 'The "wait till HOME" look', level: 'medium', kids: true, group: false, local: true },
   { id: 'teta-money', word: 'Teta slipping you money', ref: 'TETA slipping you MONEY', level: 'medium', kids: false, group: false, local: true },

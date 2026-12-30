@@ -105,15 +105,15 @@ export function Stage({ children, demo }: { children?: ReactNode; /** picture pa
       {lobby && <Joined />}
       <div className={s.row}>
         <Btn kind="main" disabled={lobby && !enough(v)} onClick={next}>{halted ? 'Carry on' : nextLabel(phase.kind)}</Btn>
-        {lobby && <Btn kind="soft" style={{ flex: '0 0 88px', minHeight: 62 }} onClick={() => setSheet('host')}>More</Btn>}
+        {lobby && <Btn kind="soft" style={{ flex: '0 0 88px', minHeight: 62 }} onClick={() => setSheet('host')}>Host</Btn>}
       </div>
     </div>
   )
   return (
     <Shell team={team} dark={dark}>
-      {phase.kind !== 'lobby' && <Head v={v} team={team} shown={shown} onHost={() => setSheet('host')} />}
+      {(phase.kind !== 'lobby' || v.midnight) && <Head v={v} team={team} shown={shown} onHost={() => setSheet('host')} />}
       <div key={part} ref={body} className={s.body} onClickCapture={e => { if (performance.now() - fresh.current < 350) { e.preventDefault(); e.stopPropagation() } }}>{demo ?? <Body lobby={host && hostBar} onHelper={host ? undefined : () => setSheet('pin')} />}</div>
-      {host && phase.kind !== 'lobby' && (waits || (halted && !v.midnight)) && hostBar}
+      {host && phase.kind !== 'lobby' && !v.midnight && (waits || halted) && hostBar}
       {sheet === 'host' && host && <HostSheet onClose={() => setSheet(null)} />}
       {sheet === 'pin' && <PinSheet onClose={() => setSheet(null)} />}
       {children}{note}

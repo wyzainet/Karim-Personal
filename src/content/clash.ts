@@ -342,7 +342,7 @@ export const CLASH: ClashQuestion[] = [
     text: 'The internet cuts. Which animal does Google Chrome give you to play with?',
     choices: ['A dinosaur', 'A goldfish', 'A sad camel', 'A snail'],
     level: 1,
-    fact: 'Its makers say the game takes 17 million years to finish: as long as T. rex was on Earth.',
+    fact: 'Its makers say it takes 17 million years to finish. Bring snacks.',
     source: 'https://blog.google/products/chrome/chrome-dino/',
   },
   {

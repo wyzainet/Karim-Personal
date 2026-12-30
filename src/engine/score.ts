@@ -49,7 +49,7 @@ export function standings(players: Player[], results: GameResult[], fix: Record<
 }
 
 export interface TeamStanding { team: number; total: number; trophies: number; place: number; gain: number }
-/** Marshmallows. A tie goes to the team that won more games, then it is shared. */
+/** Marshmallows. Mugs that are equally full share the place: everybody can see that on the TV. */
 export function teamStandings(results: GameResult[], teams: number): TeamStanding[] {
   const rows = Array.from({ length: teams }, (_, t) => ({
     team: t,
@@ -59,7 +59,7 @@ export function teamStandings(results: GameResult[], teams: number): TeamStandin
     place: 0,
   }))
   rows.sort((a, b) => b.total - a.total || b.trophies - a.trophies)
-  rows.forEach((r, i) => { const q = rows[i - 1]; r.place = q && q.total === r.total && q.trophies === r.trophies ? q.place : i + 1 })
+  rows.forEach((r, i) => { const q = rows[i - 1]; r.place = q && q.total === r.total ? q.place : i + 1 })
   return rows
 }
 
