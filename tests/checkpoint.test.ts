@@ -5,6 +5,15 @@ const page = () => new Response('<!DOCTYPE html><title>Security Checkpoint</titl
 const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 afterEach(() => { vi.unstubAllGlobals() })
 
+describe('a request that the protection stopped', () => {
+  it('is asked again at once', async () => {
+    let n = 0
+    vi.stubGlobal('fetch', async () => (++n < 3 ? new Response('<!DOCTYPE html>', { status: 403, headers: { 'content-type': 'text/html', 'x-vercel-mitigated': 'challenge' } }) : json({ now: 1 })))
+    expect(await api('check')).toEqual({ now: 1 })
+    expect(n).toBe(3)
+  })
+})
+
 describe('a page from the network in between', () => {
   it('counts as no connection, not as a no from the show', async () => {
     vi.stubGlobal('fetch', async () => page())

@@ -1,5 +1,6 @@
 /** Putting ink on a canvas: the same lines on the phone while you draw, in small pictures, and on the TV stroke by stroke. */
 import { BRUSH, COLORS, decode, H, W, type Stroke } from '@/engine/games/doodle/strokes'
+import { sturdy } from '../../live/sturdy'
 
 /**
  * Where the curve at point i begins and ends. Gentle turns become one smooth line; a sharp corner stays a corner,
@@ -112,7 +113,7 @@ export function fetchDrawing(id: string): Promise<Stroke[]> {
     p = (async () => {
       for (let i = 0; i < 7; i++) {
         try {
-          const r = await fetch(`/api/media/${id}?done=1`, { signal: AbortSignal.timeout(6000) })
+          const r = await sturdy(`/api/media/${id}?done=1`, { signal: AbortSignal.timeout(6000) })
           if (r.ok) { const d = decode(await r.text()); here.set(id, d); if (here.size > 200) here.delete(here.keys().next().value!); return d }
           if (r.status === 404 && i > 2) break
         } catch { /* again */ }

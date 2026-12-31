@@ -1,5 +1,6 @@
 /** Fetches and decodes the recordings: small and soon-needed ones first, and never more music in memory than needed. */
 import { FX_MS, LOOPS, TRACKS, type Fx, type Loop, type Track } from './tracks'
+import { sturdy } from '../live/sturdy'
 
 /** Decoded music is large (about 30 MB a track), so only the last three stay. */
 const KEEP = 3
@@ -17,7 +18,7 @@ async function download(path: string): Promise<ArrayBuffer | null> {
   for (let k = 0; k < 3; k++) {
     if (k) await wait(700 * 3 ** k)
     try {
-      const r = await fetch(path)
+      const r = await sturdy(path)
       if (r.ok) return await r.arrayBuffer()
       if (r.status < 500) return null
     } catch { /* offline for a moment */ }

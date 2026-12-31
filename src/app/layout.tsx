@@ -4,6 +4,7 @@ import '@fontsource/rammetto-one/400.css'
 import './globals.css'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
+import { HEAL } from '@/ui/live/sturdy'
 
 export const metadata: Metadata = {
   title: 'The Countdown Show',
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#13204a' }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>
+  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: HEAL }} /></head><body>{children}</body></html>
 }

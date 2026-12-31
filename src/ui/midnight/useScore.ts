@@ -1,13 +1,14 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import { sound } from '../sound'
 import type { Boom } from './sky/engine'
+import { sturdy } from '../live/sturdy'
 
 const COUNT = Array.from({ length: 10 }, (_, i) => `/voice/count-${i + 1}.mp3`), WISH = '/voice/happy-new-year.mp3'
 
 /** How long after the start of a recording the word is really heard (its first loud vowel), in ms. */
 async function lead(url: string): Promise<number | null> {
   try {
-    const r = await fetch(url); if (!r.ok) return null
+    const r = await sturdy(url); if (!r.ok) return null
     const b = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await r.arrayBuffer()), x = b.getChannelData(0), n = 480, loud: number[] = []
     for (let i = 0; i + n < x.length; i += n) { let s = 0; for (let j = i; j < i + n; j += 2) s += x[j]! * x[j]!; loud.push(Math.sqrt(s)) }
     const top = Math.max(...loud), at = loud.findIndex((v) => v > top * .38)

@@ -12,6 +12,7 @@
 import { Deck, Desk, Stage, clamp } from './desk'
 import { Library, decode, type Clip } from './library'
 import { LOOPS, TRACKS, type Fx, type Loop, type Track } from './tracks'
+import { sturdy } from '../live/sturdy'
 
 export { FX_MS } from './tracks'
 export type { Fx, Loop, Track } from './tracks'
@@ -306,7 +307,7 @@ class Sound {
   private file(url: string) {
     let f = this.files.get(url)
     if (!f) {
-      f = fetch(url).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)
+      f = sturdy(url).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)
       this.files.set(url, f)
       // a failed download may work next time
       void f.then((x) => { if (!x) this.files.delete(url) })

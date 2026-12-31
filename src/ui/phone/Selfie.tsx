@@ -8,6 +8,7 @@ import { ANIMALS, HATS, TINTS, type Look } from '../critter/looks'
 import { HAT_TINTS, hatOf, pic as art } from './wool'
 import s from './phone.module.css'
 import f from './frames.module.css'
+import { sturdy } from '../live/sturdy'
 
 // ---------- a picture that hasn't reached the server yet ----------
 interface Pending { small: string; large: string }
@@ -43,7 +44,7 @@ export function useSelfieUpload() {
       for (let i = 0; !stop && pending.get(); i++) {
         const p = pending.get()!
         try {
-          const r = await fetch('/api/photo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass: c.pass, ...p }), signal: AbortSignal.timeout(20_000) })
+          const r = await sturdy('/api/photo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass: c.pass, ...p }), signal: AbortSignal.timeout(20_000) })
           if (r.ok) { if (pending.get() === p || pending.get()?.small === p.small) pending.set(null); void c.check(); void c.op('hello', {}).catch(() => {}); break }
           // only the show itself can turn a photo down; a page from the network in between can't
           if (r.status >= 400 && r.status < 500 && r.headers.get('content-type')?.includes('json')) { pending.set(null); break }

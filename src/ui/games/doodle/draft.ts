@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { decode, encode, penMs, type Stroke } from '@/engine/games/doodle/strokes'
 import { useClient, useOpen, usePhone } from '../../live/useShow'
+import { sturdy } from '../../live/sturdy'
 
 /** What somebody is drawing, kept outside React: a pause, the host going back a screen or a slip of the finger never costs a line. */
 export interface Draft {
@@ -75,7 +76,7 @@ export async function recover(d: Draft, done: () => void) {
   d.asked = true
   for (let i = 0; i < 3; i++) {
     try {
-      const r = await fetch(`/api/media/${d.id}`, { cache: 'no-store', signal: AbortSignal.timeout(5000) })
+      const r = await sturdy(`/api/media/${d.id}`, { cache: 'no-store', signal: AbortSignal.timeout(5000) })
       if (r.status === 404) return
       const old = decode(await r.text())
       if (!old.length) return

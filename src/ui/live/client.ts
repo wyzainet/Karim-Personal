@@ -1,5 +1,6 @@
 import type { HostCmd, PhoneView, TvView } from '@/engine/show'
 import type { LiveInfo } from '@/server/live'
+import { sturdy } from './sturdy'
 
 type View = TvView | PhoneView
 export type Link = 'joining' | 'ok' | 'weak' | 'lost' | 'ended'
@@ -21,7 +22,7 @@ const mono = () => performance.now()
 export class ApiError extends Error { constructor(message: string, public status: number) { super(message) } }
 
 export async function api<T = any>(op: string, body: object = {}, timeout = 6000, path = '/api/r'): Promise<T> {
-  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op, ...body }), signal: AbortSignal.timeout(timeout) })
+  const r = await sturdy(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op, ...body }), signal: AbortSignal.timeout(timeout) })
   const j = await r.json().catch(() => null)
   // The show always answers in JSON. Anything else comes from the network in between, so it counts as no connection: whoever asked tries again.
   if (!j) { if (r.status === 403 || r.status === 429) checkpoint(); throw new ApiError('No connection. Trying again…', 503) }
