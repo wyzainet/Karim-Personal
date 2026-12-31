@@ -62,3 +62,5 @@
   .card, .map, .row, .rowIn, .stopIn, .step, .track > i { transition: none; }
 }
 .crowd { position: absolute; left: 160px; width: 1600px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; align-items: flex-end; }
+.hostcode { transition: opacity 200ms; }
+[data-mouse="false"] .hostcode:not(:focus-visible) { opacity: 0; }

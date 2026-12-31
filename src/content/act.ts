@@ -136,15 +136,15 @@ export const WORDS: ActWord[] = [
   { id: 'surfer', word: 'Surfing a big wave', ref: 'SURFING a big wave', level: 'easy', kids: true, group: true },
   { id: 'snowball-fight', word: 'Snowball fight', ref: 'SNOWBALL fight', level: 'easy', kids: true, group: true },
   { id: 'drummer', word: 'Playing the drums', ref: 'Playing the DRUMS', level: 'easy', kids: true, group: true },
-  { id: 'violin', word: 'Playing the violin', ref: 'Playing the VIOLIN', level: 'easy', kids: true, group: true },
+  { id: 'violin', word: 'Playing the violin, badly', ref: 'Playing the VIOLIN, badly', level: 'easy', kids: true, group: true },
   { id: 'king-kong', word: 'King Kong on a skyscraper', ref: 'KING KONG on a skyscraper', level: 'easy', kids: true, group: false },
   { id: 'sleepwalker', word: 'Sleepwalking', ref: 'SLEEPWALKING', level: 'easy', kids: true, group: true },
   { id: 'magician', word: 'Magician pulling out a rabbit', ref: 'MAGICIAN pulling out a rabbit', level: 'easy', kids: true, group: false },
   { id: 'big-dog', word: 'Walking a very strong dog', ref: 'WALKING a very strong DOG', level: 'easy', kids: true, group: true },
-  { id: 'haircut', word: 'Getting a haircut', ref: 'Getting a HAIRCUT', level: 'easy', kids: true, group: false },
+  { id: 'haircut', word: 'Haircut going very wrong', ref: 'HAIRCUT going very wrong', level: 'easy', kids: true, group: false },
   { id: 'hot-potato', word: 'Holding a hot potato', ref: 'Holding a HOT POTATO', level: 'easy', kids: true, group: true },
   { id: 'scary-film', word: 'Watching a scary film', ref: 'Watching a SCARY film', level: 'easy', kids: true, group: true },
-  { id: 'painting-wall', word: 'Painting a wall', ref: 'PAINTING a WALL', level: 'easy', kids: true, group: true },
+  { id: 'painting-wall', word: 'Painting yourself into a corner', ref: 'PAINTING yourself into a corner', level: 'easy', kids: true, group: true },
   { id: 'sumo', word: 'Sumo wrestlers', ref: 'SUMO wrestlers', level: 'easy', kids: true, group: true },
   // Medium: a small scene.
   { id: 'lost-keys', word: 'Looking for your keys', ref: 'Looking for your KEYS', level: 'medium', kids: false, group: false },
@@ -285,18 +285,18 @@ export const WORDS: ActWord[] = [
 
 /** Only for the 20 seconds of practice, so nothing from the real list is given away. */
 export const PRACTICE: ActWord[] = [
-  { id: 'p-teeth', word: 'Brushing your teeth', ref: 'Brushing your TEETH', level: 'easy', kids: true, group: true },
-  { id: 'p-swim', word: 'Swimming', ref: 'SWIMMING', level: 'easy', kids: true, group: true },
+  { id: 'p-teeth', word: 'Brushing your teeth, half asleep', ref: 'Brushing your TEETH, half asleep', level: 'easy', kids: true, group: true },
+  { id: 'p-swim', word: 'Swimming like a dog', ref: 'SWIMMING like a dog', level: 'easy', kids: true, group: true },
   { id: 'p-selfie', word: 'Taking a selfie', ref: 'Taking a SELFIE', level: 'easy', kids: true, group: true },
-  { id: 'p-cat', word: 'Cat', ref: 'CAT', level: 'easy', kids: true, group: true },
-  { id: 'p-sleep', word: 'Sleeping', ref: 'SLEEPING', level: 'easy', kids: true, group: true },
-  { id: 'p-drive', word: 'Driving a car', ref: 'DRIVING a car', level: 'easy', kids: true, group: true },
-  { id: 'p-rabbit', word: 'Rabbit', ref: 'RABBIT', level: 'easy', kids: true, group: true },
-  { id: 'p-shower', word: 'Taking a shower', ref: 'Taking a SHOWER', level: 'easy', kids: true, group: true },
-  { id: 'p-fishing', word: 'Fishing', ref: 'FISHING', level: 'easy', kids: true, group: true },
+  { id: 'p-cat', word: 'Cat chasing its own tail', ref: 'CAT chasing its own tail', level: 'easy', kids: true, group: true },
+  { id: 'p-sleep', word: 'Sleeping with your eyes open', ref: 'SLEEPING with your eyes open', level: 'easy', kids: true, group: true },
+  { id: 'p-drive', word: "Driving a car that's too small", ref: "DRIVING a car that's too small", level: 'easy', kids: true, group: true },
+  { id: 'p-rabbit', word: 'Rabbit with a giant carrot', ref: 'RABBIT with a giant carrot', level: 'easy', kids: true, group: true },
+  { id: 'p-shower', word: 'Singing in the shower', ref: 'Singing in the SHOWER', level: 'easy', kids: true, group: true },
+  { id: 'p-fishing', word: 'Fishing and catching a boot', ref: 'FISHING and catching a boot', level: 'easy', kids: true, group: true },
   { id: 'p-plane', word: 'Plane taking off', ref: 'PLANE taking off', level: 'easy', kids: true, group: true },
-  { id: 'p-boxing', word: 'Boxing', ref: 'BOXING', level: 'easy', kids: true, group: true },
-  { id: 'p-hair', word: 'Combing your hair', ref: 'Combing your HAIR', level: 'easy', kids: true, group: true },
+  { id: 'p-boxing', word: 'Boxing your own shadow', ref: 'BOXING your own shadow', level: 'easy', kids: true, group: true },
+  { id: 'p-hair', word: 'Combing very messy hair', ref: 'Combing very messy HAIR', level: 'easy', kids: true, group: true },
 ]
 
 /** Round 2: the only three words the actor may say. None of them appears in WORDS. */

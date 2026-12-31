@@ -62,7 +62,7 @@ function lap(c: GameCtx, ids: PlayerId[], imposters: PlayerId[]): PlayerId[] {
 }
 
 const speak = (s: ImposterState, at: number): Step<ImposterState> => ({ s: { ...s, step: 'clue', at }, phase: { kind: 'imposter.clue', secs: CLUE_SECS, accept: true, readMs: 0 }, counts: false, spot: [s.order[at]!] })
-const ballot = (c: GameCtx, s: ImposterState): Step<ImposterState> => ({ s: { ...s, step: 'vote' }, phase: { kind: 'imposter.vote', secs: voteSecs(inPlay(c, s).length), accept: true, readMs: 0 } })
+const ballot = (c: GameCtx, s: ImposterState): Step<ImposterState> => ({ s: { ...s, step: 'vote' }, phase: { kind: 'imposter.vote', secs: c.practice ? 25 : voteSecs(inPlay(c, s).length), accept: true, readMs: 0 } })
 
 /** The next one in the circle who is still in the room, or the vote. */
 function nextTurn(c: GameCtx, s: ImposterState, from: number): Step<ImposterState> {

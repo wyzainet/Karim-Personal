@@ -1,7 +1,7 @@
 import type { LikelyPrompt } from './types'
 
 /**
- * Game 6, Most Likely To. Strongest first; the last third is for rehearsals and the practice round.
+ * Most Likely To. Strongest first; the last third is for rehearsals and the practice round.
  * Everyday habits that every family recognises: a child, a teenager, an uncle and a grandmother can each win one.
  */
 export const LIKELY: LikelyPrompt[] = [
@@ -11,13 +11,13 @@ export const LIKELY: LikelyPrompt[] = [
   { id: 'wrong-chat', text: 'send a message to the wrong group chat', crown: 'Deleted. But everybody had already read it.' },
   { id: 'movie-talk', text: 'ask questions all the way through a movie', crown: 'Who is that? Is he the bad one? What did she say?' },
   { id: 'board-cheat', text: 'cheat at a board game and act innocent', crown: 'Somebody check under their chair.' },
-  { id: 'lottery', text: 'win the lottery and lose the ticket', crown: 'Rich for about ten minutes.' },
+  { id: 'more-food', text: 'keep filling your plate after you say you are full', crown: '"You ate nothing! Just a little more."' },
   { id: 'secret-dance', text: 'dance when they think nobody is watching', crown: 'We were watching. It was wonderful.' },
   { id: 'wrong-names', text: 'call you by three other names before they get to yours', crown: 'Close enough. You knew who they meant.' },
   { id: 'voice-note', text: 'send a seven-minute voice message that starts with "quick question"', crown: 'Part two is on its way.' },
   { id: 'tv-snore', text: 'fall asleep in front of the TV and say "I was watching that!"', crown: 'So, what was it about?' },
   { id: 'wrong-way', text: 'lead everyone the wrong way with total confidence', crown: '"Trust me, it\'s a shortcut."' },
-  { id: 'desert-island', text: 'survive the longest on a desert island', crown: 'They would be running the place in a week.' },
+  { id: 'door-goodbye', text: 'say goodbye and then talk at the door for another hour', crown: 'They have their coat on. It means nothing.' },
   { id: 'own-joke', text: 'laugh at their own joke before they finish it', crown: "We laughed too. We still don't know why." },
   { id: 'hidden-snacks', text: 'hide the best snacks from everyone else', crown: 'We know where they are. We have always known.' },
   { id: 'charger', text: 'borrow your charger and never give it back', crown: 'They have a whole drawer of them.' },
@@ -27,24 +27,24 @@ export const LIKELY: LikelyPrompt[] = [
   { id: 'flat-pack', text: 'build furniture without reading the instructions', crown: 'Finished! There are only nine screws left over.' },
   { id: 'lost-car', text: 'forget where they parked the car', crown: 'Level two. Or three. Or another building.' },
   { id: 'cartoon-cry', text: 'cry at a cartoon', crown: 'To be fair, it was a very sad fish.' },
-  { id: 'famous', text: 'become famous by accident', crown: "Ask for an autograph tonight, while it's free." },
+  { id: 'bag-of-bags', text: 'keep a plastic bag full of plastic bags', crown: 'And there is another bag inside that one.' },
   { id: 'early-airport', text: 'arrive at the airport five hours early', crown: 'Relaxed, checked in, and on their third coffee.' },
   { id: 'spoiler', text: 'tell you the end of the film by mistake', crown: '"Wait, you haven\'t seen it yet?"' },
   { id: 'one-thing', text: 'go out to buy milk and come home with everything except milk', crown: 'But look at this lovely lamp!' },
   { id: 'worst-laugh', text: 'start laughing at the worst possible moment', crown: 'Never sit next to them when it is serious.' },
   { id: 'quiz-phone', text: 'secretly look up the answers during a quiz', crown: 'We can see the light on your face.' },
-  { id: 'sunset', text: 'take forty photos of the same sunset', crown: 'And keep every single one.' },
+  { id: 'pay-bill', text: 'start a wrestling match over who pays the bill', crown: 'The waiter is hiding in the kitchen.' },
   { id: 'jacket', text: 'make you wear a jacket because they are cold', crown: "It's August. Take a scarf too." },
-  { id: 'mars', text: 'say yes to a trip to Mars', crown: 'Back in three years. Save them some cake.' },
+  { id: 'forehead-call', text: 'show only their forehead on a video call', crown: 'Hello, forehead! We missed you.' },
   { id: 'cat-talk', text: 'have long conversations with animals', crown: 'The cat agrees with every word.' },
   { id: 'blue-ticks', text: 'reply "sorry, just saw this" after three weeks', crown: 'The blue ticks tell a different story.' },
   { id: 'karaoke', text: 'refuse to give back the karaoke microphone', crown: '"One last song," they said, an hour ago.' },
   { id: 'last-slice', text: 'eat the last slice of cake and say nothing', crown: 'There are crumbs on the evidence.' },
   { id: 'new-friend', text: 'make a new best friend while waiting in a queue', crown: 'They have already swapped numbers.' },
   { id: 'ghost-brake', text: "press a brake that isn't there from the passenger seat", crown: "The pedal isn't real, but the fear is." },
-  { id: 'cooking-show', text: 'win a TV cooking show', crown: 'Dinner is at their place tomorrow, then.' },
-  { id: 'prank', text: 'plan the perfect prank', crown: 'Look at your chair before you sit down.' },
-  { id: 'early-tree', text: 'put up the Christmas tree in October', crown: 'Eleven weeks of fairy lights. No regrets.' },
+  { id: 'all-the-news', text: "know everybody's news before they do", crown: 'Do not tell them anything. They already know.' },
+  { id: 'not-hungry', text: 'say "I\'m not hungry" and then eat from your plate', crown: 'Next time, order them their own fries.' },
+  { id: 'same-song', text: 'take over the music and play the same song all night', crown: 'Again? Yes. Again.' },
   { id: 'shout-room', text: 'shout from another room instead of walking over', crown: 'What? What? Come here!' },
   { id: 'food-photo', text: 'make everyone wait while they photograph the food', crown: 'The food is cold, but it looks famous.' },
   { id: 'open-tabs', text: 'have two hundred tabs open on their phone', crown: 'One of them is playing music.' },

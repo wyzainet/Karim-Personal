@@ -72,6 +72,7 @@ function Peek({ d }: { d: Data }) {
   )
 }
 
+/** Here and in the vote an imposter sees exactly what everybody else sees, so a look over a shoulder gives nobody away. */
 function Clue({ d }: { d: Data }) {
   const { view, sent } = usePhone()
   const c = useClient(), who = usePeople(), [note, say] = useNote()
@@ -83,8 +84,8 @@ function Clue({ d }: { d: Data }) {
       <div className={s.bar}><TimerBar /></div>
       <div className={s.center}>
         <div className={s.huge}>Your turn!</div>
-        <div className={s.big}>{d.bad ? 'Say one word out loud. Pretend you know.' : 'Say one word about it, out loud.'}</div>
-        <p className={s.small}>{d.bad ? 'Think of what the others said.' : 'Not too easy: the imposters are listening.'}</p>
+        <div className={s.big}>Say one word about it, out loud.</div>
+        <p className={s.small}>Not too easy, and not too strange.</p>
         <Peek d={d} />
       </div>
       <Btn kind="main" disabled={!ready || sent.a !== undefined} onClick={() => { navigator.vibrate?.(15); void c.send('a', true).then(r => { if (r.result !== 'ok') say(whyNot(r)) }) }}>I said it</Btn>
@@ -113,7 +114,7 @@ function Vote({ d }: { d: Data }) {
     </>
   )
   const vote = async (id: string) => { navigator.vibrate?.([18, 40, 30]); const r = await c.send('a', id); if (r.result !== 'ok') say(whyNot(r)); else setAgain(false) }
-  return <Ask q="Who is the imposter?" hint={d.bad ? 'You are one. Blame somebody else!' : 'Talk about it first, then vote.'}><PersonPicker people={view!.people.filter(p => p.id !== view!.me.id)} disabled={!open} verb={n => `Vote for ${n}`} onPick={vote} />{note}</Ask>
+  return <Ask q="Who is the imposter?" hint="Talk about it first, then vote."><PersonPicker people={view!.people.filter(p => p.id !== view!.me.id)} disabled={!open} verb={n => `Vote for ${n}`} onPick={vote} />{note}</Ask>
 }
 
 /** Caught, with one chance to win it all. What is in the box when time runs out is sent by itself. */

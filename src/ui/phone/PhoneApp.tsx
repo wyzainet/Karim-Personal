@@ -102,15 +102,16 @@ export function Stage({ children, demo }: { children?: ReactNode; /** picture pa
   const dark = !!v.data.lookUp && !halted && !v.midnight && !(shown && (['winners', 'board'].includes(phase.kind) || (v.data.result && (v.data.result.mood !== 'watch' || paid(v) > 0))))
   // act.ready has its own Start button, locked for a moment
   // the leaderboard waits a while for the host to choose the next game
-  const chooses = ['seats', 'break', 'board'].includes(phase.kind)
+  const chooses = ['lobby', 'seats', 'break', 'board'].includes(phase.kind)
   const waits = (phase.endsAt === null || phase.kind === 'board') && !['lobby', 'after', 'act.ready'].includes(phase.kind)
   const next = async () => { try { await c.host({ c: halted ? 'resume' : 'next' }) } catch (e) { if (!isBusy(e)) say(plain(e)) } }
   const lobby = phase.kind === 'lobby'
   const hostBar = (
     <div style={{ paddingTop: 10, flex: 'none', display: 'grid', gap: 9 }}>
       {lobby && <Joined />}
+      {lobby && <Btn kind="main" disabled={!halted && !enough(v)} onClick={next}>{halted ? 'Carry on' : nextLabel(phase.kind)}</Btn>}
       <div className={s.row}>
-        <Btn kind="main" disabled={lobby && !enough(v)} onClick={next}>{halted ? 'Carry on' : nextLabel(phase.kind)}</Btn>
+        {!lobby && <Btn kind="main" onClick={next}>{halted ? 'Carry on' : nextLabel(phase.kind)}</Btn>}
         {chooses && !halted && <Btn kind="soft" onClick={() => setSheet('games')}>Choose a game</Btn>}
         {lobby && <Btn kind="soft" style={{ flex: '0 0 88px', minHeight: 62 }} onClick={() => setSheet('host')}>Host</Btn>}
       </div>

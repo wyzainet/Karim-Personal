@@ -6,6 +6,8 @@ Opened from Vercel, or without `/tv` at the end, you land on the page for the ph
 
 **On every phone:** https://countdown-show.vercel.app (or scan the code on the TV)
 
+**On the host's phone:** your private host link. It isn't written here, because everybody can read this page. Don't share it: whoever opens it becomes a host.
+
 ## In the afternoon (about 20 minutes)
 
 1. Connect the laptop to the TV with an HDMI cable and plug the laptop into the wall.
@@ -14,23 +16,32 @@ Opened from Vercel, or without `/tv` at the end, you land on the page for the ph
    - Windows: Settings, System, Power. Set screen and sleep to Never.
 3. Turn on "Do not disturb" on the laptop, and close every other program.
 4. Open https://countdown-show.vercel.app/check in Chrome, on the wifi you will use tonight. Press **Start the check**. It pretends to be 40 phones for about a minute, then tells you how good the internet is. Try the sound and the corners there too.
-5. Open the TV page, press **Rehearse with pretend guests**, and scan the big code with your own phone. Type your name, answer the first questions and press **Start the show**. You can do this alone: pretend guests take the empty chairs by themselves. (Want a full house? Press **Host**, then **Evening**, and add 20 at the bottom first.) Play a few minutes so you know the buttons. The rehearsal uses other questions, so nothing is spoiled for you. When you are done, move the mouse on the TV page and press **End the rehearsal** twice.
+5. Open the TV page, press **Rehearse with pretend guests**, and open your private host link on your own phone. Type your name, answer the first questions and press **Start the show**. You can do this alone: pretend guests take the empty chairs by themselves. (Want a full house? Press **Host**, then **Evening**, and add 20 at the bottom first.) Play a few minutes so you know the buttons. The rehearsal uses other questions, so nothing is spoiled for you. When you are done, move the mouse on the TV page and press **End the rehearsal** twice.
 6. Turn the volume of the laptop and the TV up, and walk to the far side of the room to listen.
 
 ## When the guests arrive
 
 1. Open the TV page and press **Start tonight's show**. That click also switches on the sound and the full screen. Do this on the evening itself, not the day before.
-2. **You go first.** The first code on the TV is only for you: whoever scans it becomes the host. After that the TV shows the code for the family.
+2. **Open your private host link on your phone.** You are the host as soon as you join. You can open it before the TV page too: it waits, and goes in by itself. The code on the TV is only for players, so nobody becomes a host by accident. (Without your link: move the mouse on the TV page and press **Host code**.)
 3. Everybody scans, types a name, picks an animal, takes a selfie if they like, and answers a few little questions. **Those answers are the game "Who Said That?", so give people time to finish before you start.**
 4. Small children can share a phone with somebody older.
 5. Choose one helper, in case your phone dies. They tap "I'm a host too" and type the four numbers from your phone: Host, Evening, "A second host".
 
 ## Starting
 
-- Start at about **10:00 pm**. With 35 people and the food break, the whole show takes about an hour and forty minutes, so it ends around 11:40.
-- Starting later is fine: the show shortens its own games. Up to about **10:45 pm** all six games still fit before midnight. After that the show leaves out a game by itself, Bluff first, so the winners still come before midnight. Your phone says which one (Host, **Evening**), and you can put it back under **Games**.
+- Start at about **10:00 pm**. With seven games and the food break, the whole show ends around 11:40.
+- Starting later is fine: the show shortens its own games. Up to about **10:30 pm** all seven games still fit before midnight. After that the show leaves out a game by itself, Bluff first, so the winners still come before midnight. Your phone says which one (Host, **Evening**), and you can put it back under **Games**.
 - Press **Start the show** on your phone. When everyone sits with their team, press **Everyone is sitting. Go!** After the food, press **Break's over**. Everything else moves by itself.
-- The order: Most Likely To, Trivia Race, Who Said That?, food, Act It Out, Bluff, Doodle Disaster, then the awards and the podium.
+- **You choose the games.** Press **Choose a game** on your phone in the lobby, when everybody is sitting, on the break, or on the leaderboard after each game. In the middle of a game: **Host**, then **Games**. The leaderboard waits a minute and a half for you. If you don't choose, the next game on the list starts by itself.
+- The order if you never choose: Most Likely To, The Imposter, Trivia Race, Who Said That?, food, Act It Out, Bluff, Doodle Disaster, then the awards and the podium.
+
+## The Imposter
+
+- Everybody's phone shows the same secret word, except for a few people: theirs says **You are the imposter**. Tap the card to look, and hide it again.
+- The TV calls the names one after the other. Say **one word** about the secret word, out loud, then tap **I said it**. Not too easy, or the imposters find out what it is. An imposter never has to go first.
+- Then talk, and vote on the phones. The person with the most votes is out. A caught imposter gets one guess at the word: if it's right, the imposters win.
+- Up to 6 people there is 1 imposter, up to 14 there are 2, and from 15 there are 3. With more than 20 people the family is split into groups of up to 20 with a new word each, so everybody gets to speak. The others know the word and vote too.
+- A good vote is 100, every vote an imposter survives is 100, the right guess is 100, and everybody on the winning side gets 50.
 
 ## The points
 

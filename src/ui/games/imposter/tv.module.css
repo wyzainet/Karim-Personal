@@ -4,5 +4,5 @@
 .turn[data-now] { transform: translateY(-26px) scale(1.22); z-index: 2; }
 .turn[data-now] b { color: var(--amber); }
 .turn[data-done] { opacity: .45; }
-.guilty { position: absolute; left: 0; width: 1920px; top: 270px; height: 560px; display: flex; justify-content: center; align-items: flex-start; gap: 60px; text-align: center; }
+.guilty { position: absolute; left: 0; width: 1920px; top: 345px; height: 480px; display: flex; justify-content: center; align-items: flex-start; gap: 60px; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .turn { transition: none; } }

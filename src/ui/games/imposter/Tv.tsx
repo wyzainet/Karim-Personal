@@ -41,9 +41,9 @@ function Deal({ d }: { d: Data }) {
     <>
       <Knit lines={['Look at your phone']} w={1240} h={210} fringe={46} trim="#ffc24d" bg="#4a3578" x={200} y={120} className={w.slam} style={at(300)} />
       <Board kind="panel" className={w.up} style={at(900)} x={150} y={372} w={1340} h={250} size={62}>Everybody gets the same secret word. {d.count === 1 ? 'One person is' : `${d.count} people are`} only told: you are the imposter.</Board>
-      <Board kind="plank" className={w.pop} style={at(1700)} x={250} y={648} w={1140} h={132} size={56} lines={1}>Show nobody. Not even your sofa.</Board>
+      <Board kind="plank" className={w.pop} style={at(1700)} x={250} y={648} w={1140} h={132} size={56} lines={1}>Show nobody, not even your team.</Board>
       <Clock x={1530} y={60} size={330} />
-      <CrowdStrip who={circle} label={[1500, 640]} />
+      <CrowdStrip who={circle} label={[1410, 650]} />
     </>
   )
 }
@@ -96,7 +96,7 @@ function Out({ d }: { d: Data }) {
   return (
     <>
       {hit && d.caught && <Confetti y={480} />}
-      <Board kind="plank" className={w.swing} style={at(200)} x={410} y={60} w={1100} h={150} size={66} lines={1}>The family has voted</Board>
+      <Board kind="plank" className={w.swing} style={at(200)} x={610} y={50} w={900} h={150} size={66} lines={1}>The family has voted</Board>
       <div className={w.drop} style={{ ...at(OUT.face), position: 'absolute', left: 780, top: 230 }}><Sweater p={p} w={360} teams={view!.teams} pose={hit ? (d.caught ? 'shy' : 'out') : 'rest'} mood={hit ? (d.caught ? 'wow' : 'sad') : 'happy'} /></div>
       <Puff at={OUT.face + 420} x={960} y={810} power={1} w={360} n={50} />
       <Board kind="plank" className={w.up} style={at(OUT.face + 500)} x={90} y={420} w={600} h={210} size={64} lines={2}>{p.name}: {d.votes} {d.votes === 1 ? 'vote' : 'votes'}</Board>
@@ -141,12 +141,12 @@ function Said({ d }: { d: Data }) {
 
 function End({ d }: { d: Data }) {
   const { view } = useTv()
-  const at = useStart(), players = usePlayers(), hit = useBeat(THE_END.won), bad = players(d.imposters), family = d.won === 'family', W = bad.length > 2 ? 230 : 270
+  const at = useStart(), players = usePlayers(), hit = useBeat(THE_END.won), bad = players(d.imposters), family = d.won === 'family', W = bad.length > 2 ? 205 : 235
   useCues([[0, () => { sound.music(null, { fadeMs: 200 }); sound.fx('whoosh') }], [THE_END.word, () => { sound.fx('slam'); sound.fx('reveal') }], [THE_END.who, () => sound.fx('gasp', { gain: 0.7 })], [THE_END.won, () => { sound.fx('tada'); sound.fx('cheer'); sound.fx('zaghrouta', { gain: 0.7 }) }]])
   return (
     <>
       {hit && <Confetti y={500} />}
-      <Board kind="plank" className={w.swing} style={at(100)} x={300} y={24} w={560} h={120} size={54} lines={1}>The secret word was</Board>
+      <Board kind="plank" className={w.swing} style={at(100)} x={250} y={112} w={600} h={124} size={54} lines={1}>The secret word was</Board>
       <Knit lines={[d.word!]} w={960} h={230} fringe={48} trim="#ffc24d" bg="#4a3578" x={880} y={24} className={w.slam} style={at(THE_END.word)} />
       <div className={s.guilty}>
         {bad.map((p, i) => (

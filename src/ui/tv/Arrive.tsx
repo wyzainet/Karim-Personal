@@ -90,7 +90,7 @@ export function LobbyTv() {
       <div aria-label={`Code ${code}`}>{[...code].map((ch, i) => <Knit key={i} text={ch} w={104} h={132} cap={19} bg={['#23573f', '#22497e', '#b8322a', '#a8701c'][i % 4]} className={w.pop} style={{ ['--d' as string]: `${900 + i * 130}ms` }} x={728} y={392 + i * 146} />)}</div>
       {lit && rooms.map(([k, ps]) => <Window key={k} at={WIN[k]!} people={ps} delay={fresh.has(ps[0]!.id) ? 300 + ORDER.indexOf(k) * 70 : 0} />)}
       {/* a way in for the host without the private link, only for whoever has the laptop's mouse */}
-      {hostKey && <button type="button" className={s.quiet} style={{ left: 1560, top: 14 }} onClick={() => setAsHost(true)}>Host code</button>}
+      {hostKey && <button type="button" className={`${s.quiet} ${s.hostcode}`} style={{ left: 1560, top: 14 }} onClick={() => setAsHost(true)}>Host code</button>}
       <Board kind="plank" x={1010} y={968} w={760} h={104} size={56} lines={1}>{hello ? <span key={hello} className={s.inline}>Welcome, {hello}!</span> : n === 0 ? 'Nobody home yet. Be the first!' : n === 1 ? 'One person is here' : `${n} people are here`}</Board>
     </>
   )
