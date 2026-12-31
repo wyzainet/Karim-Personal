@@ -55,6 +55,14 @@ describe('a rehearsal', () => {
     const n = await rehearse(1); await Promise.allSettled([start(n), start(n), start(n)])
     expect((await count(n)).slice(0, 2)).toEqual([1, 11])
   })
+  it('a phone cannot start a show that is no longer on a TV', async () => {
+    const n = await rehearse(1), host = n.pass[n.ids[0]!]!, go = () => n.svc.host({ pass: host, cmd: { c: 'next' } })
+    n.t += 60_000; await n.store.seen(n.code, n.ids[0]!, false)
+    await expect(go()).rejects.toThrow(/not on the TV/)
+    expect(await count(n)).toEqual([1, 0, 'lobby'])
+    await n.store.seen(n.code, 'tv', false); await go()
+    expect(await count(n)).toEqual([1, 11, 'welcome'])
+  })
   it('does not start without a real person, and tonight never gets pretend guests', async () => {
     await expect(start(await rehearse(0))).rejects.toThrow(/at least 3/)
     const n = await party(2); n.t += 5000

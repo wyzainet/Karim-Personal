@@ -23,6 +23,8 @@ export type View = TvView | PhoneView
 export interface Reply { now: number; v?: number; view?: View; live?: Record<string, unknown> | null; [k: string]: unknown }
 
 const TV_LOST_MS = 9_000
+/** A show whose TV page was closed (the laptop opened a newer one) must not be started from a phone that is still in it. */
+const TV_GONE_MS = 25_000
 
 export class Service {
   constructor(private store: Store, private live: Live, private secret: string, private build = 'dev') {}
@@ -393,6 +395,7 @@ export class Service {
           const f = await this.need(code); n = await this.save(f, { state: f.state, awards: [] }); break
         }
         case 'next': case 'skip': case 'endgame': case 'finale': {
+          if (cmd.c === 'next' && s.phase.kind === 'lobby' && !s.midnight && who !== 'tv' && l.now - l.tvSeen > TV_GONE_MS) throw new Oops('This show is not on the TV right now. Look at the laptop, and scan the code you see there.', 409)
           if (cmd.c === 'next' && s.rehearsal && s.phase.kind === 'lobby' && !s.midnight) { const k = fillers(active(l.players)); if (k) { await this.addBots(code, k); l.players = (await this.need(code)).players } }
           const c = host(this.env(l), cmd)
           if ('error' in c) throw new Oops(c.error, 409)
