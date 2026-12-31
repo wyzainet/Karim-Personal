@@ -55,6 +55,8 @@ export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: 
   const [failed, setFailed] = useState(false)
   const [err, setErr] = useState<string | null>(notice ?? null)
   const [twin, setTwin] = useState<Lost | null>(null)
+  // the page without a code: a laptop here most likely wants the TV page, and a phone is early
+  const [here, setHere] = useState<{ laptop: boolean; host: string } | null>(null)
 
   const find = async (c: string) => {
     setBusy(true); setErr(null)
@@ -66,6 +68,7 @@ export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: 
   }
   useEffect(() => {
     keep(readDraft())
+    setHere({ laptop: matchMedia('(min-width: 900px) and (pointer: fine)').matches, host: location.host })
     const q = new URLSearchParams(location.search)
     const c = q.get('c')?.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4)
     setHostKey(q.get('h') ?? undefined)
@@ -98,11 +101,14 @@ export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: 
         <div className={f.logo} data-big={step === 'code' || undefined}><Sign line={step !== 'code'} top={step === 'code' ? "New Year's Eve" : undefined}>The Countdown Show</Sign></div>
         {err && <div className={s.err} role="alert" style={{ marginBottom: 12 }}>{err}</div>}
         {step === 'code' && (
-          <form className={s.stack} style={{ gap: 16 }} onSubmit={e => { e.preventDefault(); if (code.length === 4) void find(code) }}>
-            <label><span className={s.label} style={{ textAlign: 'center' }}>Type the four letters on the TV</span>
+          <form className={s.stack} style={{ gap: 16, width: '100%', maxWidth: 460, marginInline: 'auto' }} onSubmit={e => { e.preventDefault(); if (code.length === 4) void find(code) }}>
+            <label><span className={s.label} style={{ textAlign: 'center' }}>{here?.laptop ? 'Playing on this screen? Type the four letters on the TV' : 'Type the four letters on the TV'}</span>
               <input className={`${s.field} ${f.code}`} value={code} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} maxLength={4} enterKeyHint="go"
                 onChange={e => { const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); setCode(v); if (v.length === 4) void find(v) }} /></label>
             <Btn kind="main" type="submit" disabled={busy || code.length < 4}>{busy ? weak ? 'Weak connection, still trying…' : 'Looking…' : 'Continue'}</Btn>
+            {here && (here.laptop
+              ? <div style={{ order: -1, textAlign: 'center', marginBottom: 18 }}><p style={{ marginBottom: 10 }}>Is this the laptop for the TV? Start here.</p><Btn kind="main" onClick={() => location.assign('/tv')}>Open the TV page</Btn></div>
+              : <p style={{ textAlign: 'center', marginTop: 6 }}>No letters on the TV yet? First open <b style={{ overflowWrap: 'anywhere' }}>{here.host}/tv</b> on the laptop. Then scan the code you see there.</p>)}
           </form>
         )}
         {step === 'you' && room && (
