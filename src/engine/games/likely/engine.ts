@@ -36,11 +36,11 @@ export const REPLIES: [string, string, string][] = [
   ['Lies! All lies!', 'Finally, you noticed.', 'I blame the cat.'],
   ['You have no proof.', "I'm proud of it.", 'Can I keep the hat?'],
   ['You all do it too!', 'Fine. It was me.', 'No more questions.'],
-  ['Me? Never!', 'Obviously me.', 'I would like to call teta.'],
+  ['Me? Never!', 'Obviously me.', 'I want a second vote.'],
   ['This was a setup.', 'Thank you, thank you.', 'I was hungry.'],
 ]
 const RIGHT = ['You know this family', 'You read their minds', 'Exactly right', 'You saw it coming']
-const WRONG = ['Not this time', 'Good guess, wrong cousin', 'The family disagrees', 'Bold choice']
+const WRONG = ['Not this time', 'Good guess, wrong person', 'The family disagrees', 'Bold choice']
 const LATE = ['Too slow this time', 'Your vote missed the bus']
 
 const prompt = (s: LikelyState) => LIKELY.find(p => p.id === s.prompts[s.i])!

@@ -10,7 +10,7 @@ import css from './clash.module.css'
 const QUICK = 7000
 
 interface Data {
-  step: 'ask' | 'reveal'; text: string; world: string; mine: boolean; choices: string[]; group: string | null
+  step: 'ask' | 'reveal'; text: string; topic: string; choices: string[]; team: string | null
   sledge?: { pct: number; star: boolean } | null
   cup?: { mine: boolean; text: string } | null
 }
@@ -27,20 +27,19 @@ export function Phone() {
   return (
     <Ask q={<span className={d.text.length > 90 ? css.longest : d.text.length > 76 ? css.longq : undefined}>{whole(d.text)}</span>} hint={<Hint d={d} />}>
       {shown ? <Choices options={d.choices.map((label, i) => ({ id: String(i), label }))} mine={mine === undefined ? undefined : String(mine)} onPick={id => c.send('a', Number(id))} />
-        : <div className={p.center}><Snowflake size={92} spin />{d.group && <div className={p.big}>You ride with the {d.group}</div>}<p className={p.small}>The answers come in a moment.</p></div>}
+        : <div className={p.center}><Snowflake size={92} spin /><div className={p.big}>{d.topic}</div><p className={p.small}>The answers come in a moment.</p></div>}
     </Ask>
   )
 }
 
-/** One line under the question: a snowflake that melts while there is a bonus for being quick, and whose world this is. */
+/** One line under the question: a snowflake that melts while there is a bonus for being quick, and the topic. */
 function Hint({ d }: { d: Data }) {
   const { view } = usePhone()
   const { opensAt, startsAt } = view!.phase, open = useBeat(opensAt - startsAt), late = useBeat(opensAt - startsAt + QUICK)
   return (
     <span className={css.hint}>
       {open && !late ? <><Snowflake size={30} melt /><b>+50 before the snowflake melts</b></>
-        : d.mine ? <b>{open ? 'Your world. No excuses.' : 'This one is from your world'}</b>
-          : open ? 'Not your world: +50 if you know it' : `From the ${d.world}' world`}
+        : d.topic}
     </span>
   )
 }
@@ -62,16 +61,16 @@ function Flake({ size, melt, spin, held }: { size: number; melt?: boolean; spin?
   )
 }
 
-/** How your sledge did, once the TV has shown it. The line keeps its place from the start, so nothing jumps. */
+/** How your team did, once the TV has shown it. The line keeps its place from the start, so nothing jumps. */
 function Sledge({ d }: { d: Data }) {
   const race = useBeat(BEATS.piste), done = useBeat(BEATS.star + 400), cup = useBeat(BEATS.winner + 500)
-  if (!d.sledge || !d.group) return null
+  if (!d.sledge || !d.team) return null
   const { star, pct } = d.sledge
   return (
     <p className={css.sledge} data-star={(done && star) || undefined}>
-      {cup && d.cup ? (d.cup.mine ? 'Your sledge wins the cup!' : `${d.cup.text} win the cup`)
-        : done ? (star ? `${d.group} win the star: ${pct}%` : pct ? `${d.group}: ${pct}% of the way` : `${d.group}: still at the start`)
-          : race ? 'Look up! The sledges are off.' : ' '}
+      {cup && d.cup ? (d.cup.mine ? 'Your team wins the cup!' : `${d.cup.text} win the cup`)
+        : done ? (star ? `Your team wins a star: ${pct}% right` : pct ? `Your team: ${pct}% right` : 'Your team: no right answers')
+          : race ? 'Look at the TV! The teams are racing.' : ' '}
     </p>
   )
 }

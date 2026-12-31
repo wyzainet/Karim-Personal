@@ -123,7 +123,7 @@ export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: 
         {step === 'name' && room && (
           <form className={`${s.stack} ${s.scroll}`} style={{ flex: 1, alignContent: 'start', gap: 14, padding: '4px 4px 8px', margin: '-4px -4px 0' }} onSubmit={e => { e.preventDefault(); if (name.trim() && gen) void enter('join', { name, gen, hostKey, ticket: draft.ticket }) }}>
             <label><span className={s.label}>{hostKey ? "You're the host. What's your name?" : 'What does the family call you?'}</span>
-              <input className={s.field} value={name} maxLength={14} autoComplete="off" autoCapitalize="words" enterKeyHint="done" placeholder="Teta Salma" disabled={busy} onChange={e => keep({ name: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && !gen) { e.preventDefault(); e.currentTarget.blur() } }} /></label>
+              <input className={s.field} value={name} maxLength={14} autoComplete="off" autoCapitalize="words" enterKeyHint="done" placeholder="Your first name" disabled={busy} onChange={e => keep({ name: e.target.value })} onKeyDown={e => { if (e.key === 'Enter' && !gen) { e.preventDefault(); e.currentTarget.blur() } }} /></label>
             <fieldset style={{ border: 0, padding: 0, minWidth: 0 }}>
               <legend className={s.label}>Your generation</legend>
               <div className={s.gens}>{GENS.map(g => <button key={g.id} type="button" className={s.gen} disabled={busy} aria-pressed={gen === g.id} onClick={() => { keep({ gen: g.id }); (document.activeElement as HTMLElement | null)?.blur?.() }}>{g.name}<small>{g.hint}</small></button>)}</div>

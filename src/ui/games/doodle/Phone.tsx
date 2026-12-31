@@ -97,7 +97,7 @@ function Own({ d, saved }: { d: Draft; saved: boolean }) {
   return <Drawing strokes={strokes} label="Your drawing" />
 }
 const lower = (t: string, name: boolean) => (name ? t : t.charAt(0).toLowerCase() + t.slice(1))
-const DONE = ['The museum will call you.', 'Teta would hang this on the fridge.', 'Beautiful. Or something like it.', 'We have never seen anything like it.']
+const DONE = ['The museum will call you.', 'This one belongs on the fridge.', 'Beautiful. Or something like it.', 'We have never seen anything like it.']
 
 /** The first seconds: what to draw, big, while the host is still talking. */
 function Mission({ paper, what, face }: { paper: Paper; what: string; face?: PublicPlayer }) {

@@ -2,9 +2,10 @@
 import { BEATS } from '@/engine/games/clash/beats'
 import { useBeat, useTv } from '../../live/useShow'
 import { sound } from '../../sound'
-import { Backdrop, Board, Fit, Puff, Sprite, type Art } from '../../snow'
+import { Backdrop, Board, Fit, Puff } from '../../snow'
 import snow from '../../snow/snow.module.css'
 import { Clock, CrowdStrip, music, Question, useCues, useStart } from '../../tv/parts'
+import { TopicIcon } from './Art'
 import { Boards } from './Boards'
 import { Cup, type CupRow } from './Cup'
 import { useHeld, whole } from './helpers'
@@ -14,7 +15,7 @@ import css from './clash.module.css'
 const QUICK = 7000
 
 interface Data {
-  i: number; n: number; step: 'ask' | 'reveal'; text: string; world: string; sled: number; choices: string[]
+  i: number; n: number; step: 'ask' | 'reveal'; text: string; topic: string; choices: string[]
   right: number; picked: string[][]; fact: string; knew: number; here: number; race: Runner[]; hero: string | null; remark: string
   cup: { rows: CupRow[]; text: string } | null
 }
@@ -36,7 +37,7 @@ function AskTv({ d, top }: { d: Data; top?: string }) {
     <>
       <Backdrop n="slope" dim={0.3} />
       <Question top={top ?? ''}>{whole(d.text)}</Question>
-      <World d={d} />
+      <Topic d={d} />
       <Boards choices={d.choices} from={opens - 550} />
       <Clock melt={QUICK} />
       <Todo at={opens} />
@@ -52,16 +53,16 @@ function Todo({ at: ms }: { at: number }) {
   return ((live.answered as string[] | undefined) ?? view!.answered).length ? null : <Board kind="tag" className={snow.pop} style={at(ms)} x={1500} y={730} w={380} h={148} size={42} pad={30} lines={2} tone="amber">Tap your answer on your phone</Board>
 }
 
-/** Whose world this question comes from, so everybody knows who should be able to answer it. */
-function World({ d, still }: { d: Data; still?: boolean }) {
+/** What this question is about. */
+function Topic({ d, still }: { d: Data; still?: boolean }) {
   const { view } = useTv()
   const at = useStart()
   const p = view!.phase, room = useBeat(p.opensAt - p.startsAt - 900)
   return (
     <div className={css.world} data-big={(!still && !room) || undefined}>
       <div className={still ? undefined : snow.slideL} style={{ ...at(500), display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <div className={css.ride} style={{ height: 206, marginTop: 10, marginBottom: -14 }}><Sprite n={`sled${d.sled}` as Art} w={268} /></div>
-        <Board kind="plank" w={410} h={140} size={48} pad={24} lines={2}>From the{d.world.length > 12 ? ' ' : <br />}{d.world}&apos; world</Board>
+        <div className={css.ride} style={{ height: 206, marginTop: 6, marginBottom: -8 }}><TopicIcon topic={d.topic} size={196} /></div>
+        <Board kind="plank" w={410} h={140} size={48} pad={24} lines={2}>{d.topic}</Board>
       </div>
     </div>
   )
@@ -85,7 +86,7 @@ function Reveal({ d, top }: { d: Data; top?: string }) {
         <div className={css.away} style={at(BEATS.piste)}>
           {/* its own clock: what hangs here was there before, and does not wait for the boards to leave */}
           <div style={{ ...at(-1000), display: 'contents' }}><Question top={top ?? ''} still>{whole(d.text)}</Question></div>
-          <World d={d} still />
+          <Topic d={d} still />
           <Boards choices={d.choices} picked={d.picked} right={d.right} />
           <div className={snow.drop} style={{ ...at(BEATS.right + 500), position: 'absolute', left: 1475, top: 96 }}><Knew d={d} /></div>
           <div className={snow.up} style={{ ...at(BEATS.fact), position: 'absolute', left: 60, top: 890 }}><Board kind="plank" w={1800} h={170} size={58}>{whole(d.fact)}</Board></div>

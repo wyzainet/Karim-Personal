@@ -1,6 +1,6 @@
 import css from './clash.module.css'
 
-/** The golden star of the Generation Cup. A number sits in its middle. */
+/** The golden star of the Trivia Cup. A number sits in its middle. */
 export const Star = ({ size, n, className }: { size: number; n?: number; className?: string }) => (
   <span className={`${css.star} ${className ?? ''}`} style={{ width: size, height: size }}>
     <svg viewBox="0 0 100 100" aria-hidden>

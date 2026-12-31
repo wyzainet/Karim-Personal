@@ -77,7 +77,7 @@ export interface PhaseSpec {
 /** One line in the score book. (key, player) is unique, so nobody can be paid twice for the same thing. */
 export interface Award { game: GameId | 'fix'; key: string; player: PlayerId; points: number; reason: Reason }
 export type Reason =
-  | 'match' | 'near' | 'correct' | 'quick' | 'travel' | 'author' | 'word' | 'actor' | 'referee' | 'bet'
+  | 'match' | 'near' | 'correct' | 'quick' | 'author' | 'word' | 'actor' | 'referee' | 'bet'
   | 'truth' | 'bestlie' | 'lie' | 'writer' | 'artist' | 'masterpiece' | 'disaster'
   | 'crowned' | 'fooled' | 'bitten' | 'wrotetruth' | 'fix'
 /** The score book added up by game, reason and player. */
@@ -97,7 +97,7 @@ export interface GameResult {
   /** marshmallows: with six teams the best earns 6, the next 5 … */
   teamPts: number[]
   topTeams: number[]
-  /** extra trophy text, e.g. the Generation Cup */
+  /** extra trophy text, e.g. the Trivia Cup */
   extra?: { title: string; text: string }
   /** a team game ranks its teams by this (words guessed), and the whole winning team takes the trophy */
   teamScore?: number[]

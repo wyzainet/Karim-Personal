@@ -14,31 +14,31 @@ import { HostSheet } from '@/ui/phone/Host'
 import { AnimalPicker, Selfie } from '@/ui/phone/Selfie'
 import { Ask, Choices, Field, Locked, LookUp, Result, Sheet, Waiting } from '@/ui/phone/parts'
 
-const NAMES = ['Nour', 'Teta Salma', 'Jeddo Fouad', 'Khalto Rima', 'Ammo Ziad', 'Nour + Adam', 'Karma', 'Jad', 'Tala', 'Sami', 'Yara', 'Omar', 'Lynn', 'Rami', 'Dana', 'Fares', 'Maya', 'Walid', 'Hala', 'Abdel Rahman', 'Rasha', 'Bassem', 'Joumana', 'Tarek', 'Lina', 'Kinan', 'Aya', 'Nabil', 'Sirine', 'Hadi', 'Rola', 'Majd', 'Zeina', 'Ghada', 'Tony', 'Mira', 'Anas', 'Layal', 'Khaled', 'Nadine']
+const NAMES = ['Nour', 'Grandma Salma', 'Grandpa Fouad', 'Aunt Rima', 'Uncle Ziad', 'Nour + Adam', 'Karma', 'Jad', 'Tala', 'Sami', 'Yara', 'Omar', 'Lynn', 'Rami', 'Dana', 'Fares', 'Maya', 'Walid', 'Hala', 'Abdel Rahman', 'Rasha', 'Bassem', 'Joumana', 'Tarek', 'Lina', 'Kinan', 'Aya', 'Nabil', 'Sirine', 'Hadi', 'Rola', 'Majd', 'Zeina', 'Ghada', 'Tony', 'Mira', 'Anas', 'Layal', 'Khaled', 'Nadine']
 const PEOPLE: PublicPlayer[] = NAMES.map((name, i) => ({ id: `p${i}`, name, look: { animal: ANIMALS[(i * 7 + 15) % 16]!, hat: HATS[(i * 3) % 8]!, tint: TINTS[(i * 5) % 8]! }, photo: null, gen: 'grownups', team: i % 6 }))
 const FOUR = [{ id: 'a', label: 'A little notebook by the phone' }, { id: 'b', label: 'She wrote them on the fridge' }, { id: 'c', label: 'She called the neighbour' }, { id: 'd', label: 'She never forgot one' }]
 const SEVEN = ['A POTATO WITH A HAT', "HIS MOTHER'S BEST SPOON", 'THE NEIGHBOUR', 'NINE GOATS', 'A VERY LONG LIE THAT JUST FITS', 'CHEESE', 'TWO LEFT SHOES'].map((label, i) => ({ id: 'abcdefg'[i]!, label }))
-const E = { right: { reason: 'correct', label: 'Right answer', points: 100, times: 1 }, quick: { reason: 'quick', label: 'Quick', points: 50, times: 1 }, travel: { reason: 'travel', label: 'Not even your generation', points: 50, times: 1 }, near: { reason: 'near', label: 'So close', points: 50, times: 1 }, author: { reason: 'author', label: 'You fooled the family', points: 100, times: 1 }, words: { reason: 'word', label: '6 words guessed', points: 300, times: 6 }, actor: { reason: 'actor', label: 'Great acting', points: 50, times: 1 } } as const
+const E = { right: { reason: 'correct', label: 'Right answer', points: 100, times: 1 }, quick: { reason: 'quick', label: 'Quick', points: 50, times: 1 }, near: { reason: 'near', label: 'So close', points: 50, times: 1 }, author: { reason: 'author', label: 'You fooled the family', points: 100, times: 1 }, words: { reason: 'word', label: '6 words guessed', points: 300, times: 6 }, actor: { reason: 'actor', label: 'Great acting', points: 50, times: 1 } } as const
 type Over = { kind?: string; data?: object; earned?: PhoneView['earned']; phase?: Partial<PhoneView['phase']>; team?: number | null; view?: Partial<PhoneView>; sent?: Record<string, unknown>; body?: () => ReactNode; secs?: number; paused?: boolean; host?: boolean; link?: string; join?: string }
 const res = (mood: string, title: string, line: string | undefined, earned: Over['earned'], more: Over = {}): Over => ({ kind: 'demo.reveal', data: { lookUp: true, result: { mood, title, line } }, earned, body: () => <Result />, ...more })
 const near = [[2, 'p9', 1300, 11], [3, 'p2', 1250, 10], [4, 'p0', 1200, 10], [5, 'p4', 1200, 9], [6, 'p11', 1050, 8]].map(([place, id, total, right]) => ({ place, id, total, right }))
 const PANEL: HostPanel = { pin: '4821', plan: (['likely', 'clash', 'who', 'act', 'bluff', 'doodle'] as const).map((game, i) => ({ game, short: i === 3, skip: i === 4, done: i < 1, lock: false })), eta: Date.now() + 2 * 3600e3, finishBy: Date.now() + 2.5 * 3600e3, undoUntil: null, canSkip: true, midnightOff: false, midnight: false, midnightAt: new Date().setHours(24, 0, 0, 0), tvDelay: 0, practiceOn: true, crew: PEOPLE.map((p, i) => ({ id: p.id, name: p.name, team: p.team, state: i % 7 === 3 ? 'asleep' as const : i % 11 === 5 ? 'gone' as const : 'here' as const, away: i === 16, host: i === 0, bot: false })) }
 
 const S: Record<string, Over> = {
-  ask: { secs: 20, body: () => <Ask q="Before phones had contacts, how did teta remember everyone's number?"><Choices options={FOUR} onPick={() => {}} /></Ask> },
-  picked: { secs: 20, sent: { a: 'a' }, body: () => <Ask q="Before phones had contacts, how did teta remember everyone's number?"><Choices options={FOUR} mine="a" onPick={() => {}} /></Ask> },
-  shown: { secs: 20, body: () => <Ask q="Before phones had contacts, how did teta remember everyone's number?"><Choices options={FOUR} mine="b" right="a" onPick={() => {}} /></Ask> },
+  ask: { secs: 20, body: () => <Ask q="Before phones had contacts, how did grandma remember everyone's number?"><Choices options={FOUR} onPick={() => {}} /></Ask> },
+  picked: { secs: 20, sent: { a: 'a' }, body: () => <Ask q="Before phones had contacts, how did grandma remember everyone's number?"><Choices options={FOUR} mine="a" onPick={() => {}} /></Ask> },
+  shown: { secs: 20, body: () => <Ask q="Before phones had contacts, how did grandma remember everyone's number?"><Choices options={FOUR} mine="b" right="a" onPick={() => {}} /></Ask> },
   seven: { secs: 25, body: () => <Ask q="In 1932 an Australian army lost a war against..." hint="One of these is true. The rest are lies."><Choices options={SEVEN} off={['d']} offNote="Your team's lie" onPick={() => {}} /></Ask> },
   two: { secs: 9, body: () => <Ask q="Is a tomato a fruit?"><Choices options={[{ id: 'y', label: 'Yes' }, { id: 'n', label: 'No' }]} onPick={() => {}} /></Ask> },
   people: { secs: 25, body: () => <Ask q="Who is most likely to fall asleep before midnight?"><PersonPicker people={PEOPLE} verb={n => `Vote for ${n}`} onPick={() => {}} /></Ask> },
   field: { secs: 45, body: () => <Ask q="The world's largest snowman was built in 2008. She was called..." hint="Write a lie your family will believe."><Field name="lie" max={30} placeholder="Your lie" onChange={() => {}} /><div style={{ height: 12 }} /><Btn kind="main">Send my lie</Btn></Ask> },
   locked: { secs: 20, body: () => <Locked title="Your lie is in!"><p>Now look innocent.</p></Locked> },
   look: { data: { lookUp: true }, body: () => <LookUp /> },
-  waiting: { body: () => <Waiting who={PEOPLE[1]} text="Teta Salma is thinking" sub="No help, please." /> },
+  waiting: { body: () => <Waiting who={PEOPLE[1]} text="Grandma Salma is thinking" sub="No help, please." /> },
   sheet: { body: () => <Sheet title="Swap the actor" onClose={() => {}}><div style={{ display: 'grid', gap: 12 }}><Btn kind="main">Choose Tala instead</Btn><Btn kind="soft">Keep Sami</Btn></div></Sheet> },
   right: res('right', 'You got it!', undefined, [E.right, E.quick]),
-  right3: res('right', 'You got it!', 'A little notebook by the phone', [E.right, E.quick, E.travel]),
-  close: res('close', 'So close', 'The family picked Ammo Ziad.', [E.near]),
+  right3: res('right', 'You got it!', 'A little notebook by the phone', [E.right, E.quick]),
+  close: res('close', 'So close', 'The family picked Uncle Ziad.', [E.near]),
   wrong: res('wrong', 'Not this time', 'It was: a little notebook by the phone', []),
   slow: res('wrong', 'Too slow!', 'It was: she called the neighbour', []),
   fooled: res('fooled', 'You fell for it!', "That lie was Sami's.", []),
@@ -81,7 +81,7 @@ function Screen({ o, freeze }: { o: Over; freeze: number | null }) {
     return {
       kind: 'phone', pass: '', get: () => snap, subscribe: (f: () => void) => { subs.add(f); return () => subs.delete(f) }, now: () => (stop ? startsAt + (view.phase.punch + 300) + freeze! : Date.now()), touch() {}, react: () => true,
       send: async (key: string, value: unknown) => { snap = { ...snap, sent: { ...snap.sent, [key]: value } }; subs.forEach(f => f()); return { result: 'ok' } }, host: async () => ({}), check: async () => {},
-      op: async (op: string) => (op === 'secrets' ? { questions: [{ id: '1', ask: 'What food would you eat in secret if nobody was looking?', example: 'Labneh with a spoon, from the tub' }, { id: '2', ask: 'x', example: 'y' }] } : {}),
+      op: async (op: string) => (op === 'secrets' ? { questions: [{ id: '1', ask: 'What food would you eat in secret if nobody was looking?', example: 'Ice cream with a spoon, from the tub' }, { id: '2', ask: 'x', example: 'y' }] } : {}),
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   if (!ok) return null

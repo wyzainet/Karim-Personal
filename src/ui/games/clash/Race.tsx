@@ -4,47 +4,52 @@ import { BEATS, slideMs } from '@/engine/games/clash/beats'
 import { sceneTime, useBeat, useClient, usePeople, useTv } from '../../live/useShow'
 import { Face } from '../../kit/Face'
 import { sound } from '../../sound'
-import { Board, calm, Puff, Rope, Sprite, usePuffs, type Art } from '../../snow'
+import { Board, calm, Puff, Rope, Sprite, usePuffs } from '../../snow'
 import snow from '../../snow/snow.module.css'
 import { useCues, useStart } from '../../tv/parts'
+import { TeamSled } from './Art'
 import { Star } from './Star'
 import css from './clash.module.css'
 
-export interface Runner { name: string; sled: number; pct: number; /** people of this sledge who are here; 0: the whole sledge is asleep */ of: number; star: boolean; /** stars so far, this one included */ stars: number }
+export interface Runner { team: number; pct: number; /** people of this team who are here; 0: all their phones are away */ of: number; star: boolean; /** stars so far, this one included */ stars: number }
 
 /** The four tracks of the picture, back to front: where the runners stand, where the finish line crosses, and how large things are there. */
 const LANE = [{ y: 712, line: 1492, k: 0.72 }, { y: 798, line: 1556, k: 0.8 }, { y: 893, line: 1632, k: 0.9 }, { y: 1012, line: 1716, k: 1 }] as const
-const USE: Record<number, number[]> = { 1: [2], 2: [1, 3], 3: [1, 2, 3], 4: [0, 1, 2, 3] }
-/** nose and tail of each sledge in its 600 x 500 picture, the runners at the bottom, the top of the hat, and its size (the snowboarder stands, so she would hide the kids) */
-const ART = [{ l: 124, r: 516, b: 445, t: 163, k: 1.06 }, { l: 75, r: 550, b: 444, t: 12, k: 0.82 }, { l: 74, r: 525, b: 446, t: 76, k: 0.96 }, { l: 100, r: 564, b: 456, t: 76, k: 0.96 }] as const
+interface Lane { y: number; line: number; k: number }
+/** A lane at any height between the first and the last track; the finish line leans, and things get smaller further back. */
+const between = (y: number, k: number): Lane => { const i = Math.min(2, LANE.findIndex((l, j) => j === 3 || y <= LANE[j + 1]!.y)), a = LANE[i]!, b = LANE[i + 1]!; return { y, line: a.line + ((y - a.y) / (b.y - a.y)) * (b.line - a.line), k } }
+/** Up to four teams have a track of their own; five or six stand closer together and are drawn smaller. */
+const lanesFor = (n: number): Lane[] => n > 4 ? Array.from({ length: n }, (_, i) => between(692 + (i * 324) / (n - 1), (n > 5 ? 0.58 : 0.64) + (0.1 * i) / (n - 1))) : ({ 1: [2], 2: [1, 3], 3: [1, 2, 3], 4: [0, 1, 2, 3] } as Record<number, number[]>)[n]!.map(i => LANE[i]!)
+/** nose and tail of the sledge in its 600 x 500 picture, the runners at the bottom, the top of the hat, and its size */
+const ART = { l: 62, r: 552, b: 450, t: 24, k: 0.86 }
 /** from 0% to 100% */
 const TRACK = 750
 
 /** Where a sledge stands at the start and at the end (its nose), how long it is, and its scale. */
-function track(r: Runner, lane: (typeof LANE)[number], big: number) {
-  const art = ART[r.sled]!, w = 352 * art.k * lane.k * big, k = w / 600, start = lane.line + 40 - TRACK, way = (TRACK * r.pct) / 100
+function track(r: Runner, lane: Lane, big: number) {
+  const art = ART, w = 352 * art.k * lane.k * big, k = w / 600, start = lane.line + 40 - TRACK, way = (TRACK * r.pct) / 100
   return { art, w, k, start, way, nose: start + way, long: (art.r - art.l) * k, font: 74 * lane.k }
 }
 type Box = [x: number, y: number, w: number, h: number, dear?: number]
 const shared = (a: Box, b: Box) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]))
 /** The number rides behind its sledge. If it would end up on somebody else or on a star there, and has more room in front, it rides ahead. Hiding a star is the worst. */
-function numberAhead(runners: Runner[], lanes: number[], i: number, big: number) {
-  const L = LANE[lanes[i]!]!, me = track(runners[i]!, L, big), w = 4.2 * me.font, y = L.y - 104 * L.k
+function numberAhead(runners: Runner[], lanes: Lane[], i: number, big: number) {
+  const L = lanes[i]!, me = track(runners[i]!, L, big), w = 4.2 * me.font, y = L.y - 104 * L.k
   const taken = runners.flatMap((r, j): Box[] => {
-    const l = LANE[lanes[j]!]!, { art, k, nose, long } = track(r, l, big), tall = (art.b - art.t) * k
+    const l = lanes[j]!, { art, k, nose, long } = track(r, l, big), tall = (art.b - art.t) * k
     return j === i ? [] : [...(j > i ? [[nose - long, l.y - tall, long, tall] as Box] : []), ...(r.star ? [[nose - ((art.r + art.l) / 2) * k - 62 * l.k, l.y - tall - 118 * l.k, 124 * l.k, 124 * l.k, 4] as Box] : [])]
   })
   const cost = (x: number) => taken.reduce((sum, b) => sum + (b[4] ?? 1) * shared([x, y, w, 100 * L.k], b), 0)
   return cost(Math.min(me.nose + 14, 1900 - w)) < cost(me.nose - me.long - 14 - w)
 }
 
-/** Every generation slides as far as its percentage; the finish line is 100%. */
+/** Every team slides as far as its percentage; the finish line is 100%. */
 export function Race({ runners, remark, hero, goat }: { runners: Runner[]; remark: string; hero: string | null; goat: boolean }) {
   const at = useStart()
   const who = usePeople()
   const { view } = useTv()
   const [powder, puff] = usePuffs()
-  const star = useBeat(BEATS.star), shame = useBeat(BEATS.remark) && runners.every(r => !r.pct), won = runners.some(r => r.star), lanes = USE[runners.length]!, big = runners.length < 3 ? 1.14 : 1, solo = hero ? who(hero) : undefined
+  const star = useBeat(BEATS.star), shame = useBeat(BEATS.remark) && runners.every(r => !r.pct), won = runners.some(r => r.star), lanes = lanesFor(runners.length), big = runners.length < 3 ? 1.14 : 1, solo = hero ? who(hero) : undefined
   useCues([
     [BEATS.go, () => { if (runners.some(r => r.pct)) sound.fx('sledge') }],
     ...runners.filter(r => !r.star && r.pct > 0).map(r => [BEATS.go + slideMs(r.pct) - 60, () => sound.fx('snowball', { gain: 0.6 })] as [number, () => void]),
@@ -58,12 +63,12 @@ export function Race({ runners, remark, hero, goat }: { runners: Runner[]; remar
     <>
       {/* the goat judges the finish; if nobody moved at all it would rather look the other way */}
       <div className={snow.slideR} style={{ ...at(BEATS.piste + 600), position: 'absolute', left: 1700, top: 520 }}><div className={css.goat} data-happy={(star && won) || undefined}><Sprite n="goat" w={178} flip={!shame} /></div></div>
-      {runners.map((r, i) => <Sledge key={r.name} r={r} lane={LANE[lanes[i]!]!} i={i} big={big} ahead={numberAhead(runners, lanes, i, big)} puff={puff} />)}
+      {runners.map((r, i) => <Sledge key={r.team} r={r} lane={lanes[i]!} i={i} big={big} ahead={numberAhead(runners, lanes, i, big)} puff={puff} />)}
       {runners.map((r, i) => {
-        const L = LANE[lanes[i]!]!, h = Math.round(114 * L.k), w = Math.round(410 * (0.5 + 0.5 * L.k)), old = r.stars - (r.star ? 1 : 0), n = star ? r.stars : old
+        const L = lanes[i]!, h = Math.round(114 * L.k), w = Math.round(410 * (0.5 + 0.5 * L.k)), old = r.stars - (r.star ? 1 : 0), n = star ? r.stars : old
         return (
-          <div key={r.name} className={snow.slideL} style={{ ...at(BEATS.piste + 500 + i * 90), position: 'absolute', left: 16, top: L.y - h + 4, width: w }}>
-            <Board kind="tag" w={w} h={h} size={56} pad={18} tone={star && r.star ? 'amber' : 'cream'}>{r.name}</Board>
+          <div key={r.team} className={snow.slideL} style={{ ...at(BEATS.piste + 500 + i * 90), position: 'absolute', left: 16, top: L.y - h + 4, width: w }}>
+            <Board kind="tag" w={w} h={h} size={56} pad={18} tone={star && r.star ? 'amber' : 'cream'}>{view!.teams[r.team]!.name}</Board>
             {n > 0 && runners.length > 1 && <div key={n} className={snow.pop} style={{ ...at(r.star && star ? BEATS.star + 500 : BEATS.piste + 900), position: 'absolute', left: w - 26, top: h / 2 - 40 * L.k }}><Star size={96 * L.k} n={n} /></div>}
           </div>
         )
@@ -79,7 +84,7 @@ export function Race({ runners, remark, hero, goat }: { runners: Runner[]; remar
 }
 
 /** One sledge. It is moved by hand, frame by frame, from the time since the screen began: a reload or a pause finds it in the right place. */
-function Sledge({ r, lane, i, big, ahead, puff }: { r: Runner; lane: (typeof LANE)[number]; i: number; big: number; ahead: boolean; puff: (x: number, y: number, power?: number, o?: { w?: number; n?: number }) => void }) {
+function Sledge({ r, lane, i, big, ahead, puff }: { r: Runner; lane: Lane; i: number; big: number; ahead: boolean; puff: (x: number, y: number, power?: number, o?: { w?: number; n?: number }) => void }) {
   const c = useClient()
   const { view } = useTv()
   const at = useStart()
@@ -108,7 +113,7 @@ function Sledge({ r, lane, i, big, ahead, puff }: { r: Runner; lane: (typeof LAN
       <div className={snow.fade} style={at(BEATS.piste + 450 + i * 90)}>
         <div ref={box} className={css.lane}>
           <i className={css.shadow} style={{ left: -long - 10, width: long + 20, top: -12 * lane.k, height: 30 * lane.k }} />
-          <div className={still && r.of ? css.tip : undefined} style={{ ...at(BEATS.go + 100), position: 'absolute', left: -art.r * k, top: -art.b * k, width: w, height: (w * 5) / 6 }}><Sprite n={`sled${r.sled}` as Art} w={w} /></div>
+          <div className={still && r.of ? css.tip : undefined} style={{ ...at(BEATS.go + 100), position: 'absolute', left: -art.r * k, top: -art.b * k, width: w, height: (w * 5) / 6 }}><TeamSled team={view!.teams[r.team]!} w={w} /></div>
           {star && r.star && <div className={snow.slam} style={{ ...at(BEATS.star), position: 'absolute', left: (-(art.r + art.l) / 2) * k - 62 * lane.k, top: (art.t - art.b) * k - 118 * lane.k }}><div className={css.twinkle}><Star size={124 * lane.k} /></div></div>}
         </div>
         {r.star && <Puff at={BEATS.star + 80} x={nose - 130 * lane.k} y={lane.y + 6} w={300 * lane.k} power={0.9} />}

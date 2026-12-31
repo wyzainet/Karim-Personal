@@ -56,14 +56,14 @@ const DrawIt = ({ play }: { play: boolean }) => (
   </Pic>
 )
 
-/** The drawing hangs in the window. One sees a cow, one sees teta, one gets it. */
+/** The drawing hangs in the window. One sees a cow, one sees grandma, one gets it. */
 const GuessIt = ({ play }: { play: boolean }) => (
   <Pic play={play}>
     <g data-m="pop"><Pane x={128} y={42} w={178}><Lines of={CAT} /></Pane></g>
     <g data-m="pop" style={wait(400)}><g data-m="tilt"><Who l={L.bear} x={38} y={206} s={96} mood="wow" /></g></g>
     <g data-m="pop" style={wait(500)}><g data-m="tilt" style={wait(-1100)}><Who l={L.fox} x={266} y={206} s={96} mood="wow" /></g></g>
     <g data-m="pop" style={wait(1000)}><Img n="board" x={20} y={146} w={112} h={56} /><Words x={76} y={186} s={27}>A cow?</Words></g>
-    <g data-m="pop" style={wait(1500)}><Img n="board" x={270} y={146} w={112} h={56} /><Words x={326} y={186} s={27}>Teta?</Words></g>
+    <g data-m="pop" style={wait(1500)}><Img n="board" x={270} y={146} w={112} h={56} /><Words x={326} y={186} s={27}>Mum?</Words></g>
     <g data-m="pop" style={wait(600)}><g data-m="cheer" style={wait(2500)}><Who l={L.chick} x={148} y={266} s={104} mood="love" /></g></g>
     <g data-m="pop" style={wait(2100)}><Img n="board" x={104} y={238} w={192} h={62} /><Words x={200} y={282} s={33}>A cat! <tspan fill="#ffc24d">+100</tspan></Words></g>
   </Pic>

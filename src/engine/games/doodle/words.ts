@@ -7,7 +7,7 @@ const pick = (list: string[], k: number) => list[k % list.length]!
 /** Under the answer on the TV. `share` = how much of the family got it. */
 export function guessLine(k: number, hits: number, all: number, kind: string): string {
   if (!all) return 'Nobody dared to guess.'
-  if (!hits) return pick(kind === 'portrait' ? ['Not one person saw it. Not even close.', 'Nobody. We are all a bit worried.'] : ['Nobody got it. The artist needs a hug.', 'Not one right answer. That is a talent too.'], k)
+  if (!hits) return pick(kind === 'portrait' ? ['Not one person saw it. Not even close.', 'Nobody. We are all a bit worried.'] : ['Nobody got it. What a mystery.', 'Not one right answer. That is a talent too.'], k)
   if (hits === all) return pick(['Everybody got it. Hang it in a museum.', 'Every single person got it. Show-off.'], k)
   if (hits * 2 >= all) return pick(['Most of you saw it straight away.', 'Not bad. Not bad at all.', 'Somebody has been practising.'], k)
   if (hits === 1) return 'One person got it. One hero.'

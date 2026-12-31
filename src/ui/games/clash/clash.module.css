@@ -1,7 +1,7 @@
 /* paused: everything stops where it is */
 .hold * { animation-play-state: paused !important; }
 
-/* whose world: large in the middle while the question is read, then it makes room for the answers */
+/* the topic: large in the middle while the question is read, then it makes room for the answers */
 .world { position: absolute; left: 1470px; top: 384px; width: 420px; height: 340px; display: flex; flex-direction: column; align-items: center; transition: transform 640ms cubic-bezier(.5, 0, .2, 1); }
 .world[data-big='true'] { transform: translate(-720px, 92px) scale(1.36); }
 .ride { animation: ride 1.3s ease-in-out infinite alternate; transform-origin: 50% 90%; }

@@ -30,7 +30,7 @@ Opened from Vercel, or without `/tv` at the end, you land on the page for the ph
 - Start at about **10:00 pm**. With 35 people and the food break, the whole show takes about an hour and forty minutes, so it ends around 11:40.
 - Starting later is fine: the show shortens its own games. Up to about **10:45 pm** all six games still fit before midnight. After that the show leaves out a game by itself, Bluff first, so the winners still come before midnight. Your phone says which one (Host, **Evening**), and you can put it back under **Games**.
 - Press **Start the show** on your phone. When everyone sits with their team, press **Everyone is sitting. Go!** After the food, press **Break's over**. Everything else moves by itself.
-- The order: Most Likely To, Generation Clash, Who Said That?, food, Act It Out, Bluff, Doodle Disaster, then the awards and the podium.
+- The order: Most Likely To, Trivia Race, Who Said That?, food, Act It Out, Bluff, Doodle Disaster, then the awards and the podium.
 
 ## The points
 

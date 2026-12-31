@@ -6,24 +6,24 @@ export const SUSPECTS: Suspect[] = [
   { id: 'goat', name: 'The goat', it: 'the goat' },
   { id: 'snowman', name: 'The snowman', it: 'the snowman' },
   { id: 'cat', name: "Neighbour's cat", it: "the neighbour's cat", look: { animal: 'cat', hat: 'bow', tint: 'tomato' } },
-  { id: 'slipper', name: "Teta's slipper", it: "teta's slipper" },
+  { id: 'slipper', name: 'The old slipper', it: 'the old slipper' },
 ]
 
 /** Made-up answers, so nobody's real one is wasted. The goat plays on the night; the others are for rehearsals. */
 export const PRACTICE: { author: string; q: string; text: string }[] = [
-  { author: 'goat', q: 'strange-snack', text: 'Scarves. The red ones are spicy.' },
-  { author: 'slipper', q: 'only-me', text: 'Flying. I never miss.' },
+  { author: 'goat', q: 'strange-snack', text: 'Scarves. The red ones are the best.' },
+  { author: 'slipper', q: 'no-talent', text: 'I can hide under any sofa for a year.' },
   { author: 'snowman', q: 'silly-fear', text: 'April.' },
-  { author: 'cat', q: 'guests-leave', text: 'Eat the chicken. It was never for the guests.' },
+  { author: 'cat', q: 'never-told', text: 'The chicken from the kitchen table. All of it.' },
 ]
 
 const LINES = {
-  nobody: ['The secret walks free.', 'Not even a small guess? Okay.', 'Fine. Keep your secrets.'],
-  zero: ['Not one of you. Do you even know each other?', 'The perfect crime. Not a single witness.', 'Zero. What else are they hiding?', 'And they were sitting right there the whole time.'],
-  few: ['Almost nobody saw that coming.', "Keep an eye on this one.", 'All these years together, and look at you.', 'Such an innocent face. Such a lie.'],
-  half: ['Some of you are shocked. The others always knew.', 'Some of you know far too much.', 'Look at the person next to you. Are you sure about them?', 'The family is divided. Again.'],
-  most: ['Deep down, you all knew.', 'Of course it was.', 'The mask was a waste of good wool.', 'That face hides nothing.'],
-  all: ['Everyone knew. Every single one of you.', 'Even the goat knew.', 'So much for the mask.', 'No secrets in this family. None.'],
+  nobody: ['The secret is safe.', 'No guesses this time.'],
+  zero: ['Nobody guessed it!', 'Fooled every one of you.', 'A perfect secret.', 'And they sat right there the whole time.'],
+  few: ['Almost nobody saw that coming.', 'Keep an eye on this one.', 'Such an innocent face.'],
+  half: ['Half of you knew. The other half is shocked.', 'Some of you know this person very well.', 'The family is divided.'],
+  most: ['Deep down, you all knew.', 'Of course it was.', 'Not much of a secret, then.'],
+  all: ['Everybody knew!', 'No secrets in this family.', 'So much for the mask.'],
 }
 /** One funny sentence under the unmasked face, by how many people knew. */
 export function revealLine(right: number, of: number, n: number): string {
@@ -32,8 +32,8 @@ export function revealLine(right: number, of: number, n: number): string {
 }
 
 /** What the phones say afterwards, a different one each time. */
-export const RIGHT = ['You know this family', 'Nothing gets past you', 'You saw through the mask', 'Good nose, detective', 'You had a feeling, and you were right']
-export const WRONG = ['Not this time', 'The mask fooled you', 'So sure, and so wrong', 'Good guess, wrong person', 'You looked at the wrong stocking']
+export const RIGHT = ['You know this family', 'Nothing gets past you', 'You saw through the mask', 'Well spotted', 'You were right']
+export const WRONG = ['Not this time', 'The mask fooled you', 'Good guess, wrong person', 'It was somebody else', 'A good secret, well kept']
 
 /**
  * The unmasking, in ms from the start of the reveal: the stockings shake, wrong faces drop out until two are left,

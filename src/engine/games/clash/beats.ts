@@ -11,11 +11,11 @@ export const BEATS = {
   /** the boards make way for the piste */
   piste: 7300,
   go: 8300,
-  /** the best sledges have arrived and get their star */
+  /** the best teams have arrived and get their star */
   star: 10500,
   remark: 11200,
   end: 14000,
-  /** after the last question: the Generation Cup */
+  /** after the last question: the Trivia Cup */
   cup: 14000,
   winner: 17000,
   cupEnd: 21800,

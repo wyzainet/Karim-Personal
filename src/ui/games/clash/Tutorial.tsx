@@ -2,13 +2,13 @@ import type { ReactNode } from 'react'
 import { Critter } from '../../critter/Critter'
 import type { Look, Mood } from '../../critter/looks'
 import type { GameTutorial } from '../types'
+import { TopicIcon } from './Art'
 
 const INK = '#12302D', S = { stroke: INK, strokeWidth: 5, strokeLinejoin: 'round', strokeLinecap: 'round' } as const
-const WHO: Record<'teta' | 'kid' | 'cousin' | 'uncle', Look> = { teta: { animal: 'cat', hat: 'flower', tint: 'pink' }, kid: { animal: 'chick', hat: 'propeller', tint: 'sky' }, cousin: { animal: 'fox', hat: 'beanie', tint: 'mint' }, uncle: { animal: 'bear', hat: 'tophat', tint: 'plum' } }
+const WHO: Record<'gran' | 'kid' | 'cousin' | 'uncle', Look> = { gran: { animal: 'cat', hat: 'flower', tint: 'pink' }, kid: { animal: 'chick', hat: 'propeller', tint: 'sky' }, cousin: { animal: 'fox', hat: 'beanie', tint: 'mint' }, uncle: { animal: 'bear', hat: 'tophat', tint: 'plum' } }
 
 const CSS = `
 .gc *{transform-box:fill-box}
-.gc-ring{animation:gcring 1.5s ease-in-out infinite;transform-origin:50% 100%}
 .gc-pop{animation:gcpop .5s cubic-bezier(.34,1.56,.64,1) both;transform-origin:50% 100%}
 .gc-nod{animation:gcnod 1.5s ease-in-out infinite;transform-origin:50% 100%}
 .gc-what{animation:gcwhat 1.5s ease-in-out infinite;transform-origin:50% 100%}
@@ -42,20 +42,15 @@ const Pic = ({ play, children }: { play: boolean; children: ReactNode }) => (
 const At = ({ x, y, s, l, mood, c }: { x: number; y: number; s: number; l: Look; mood?: Mood; c?: string }) => <g className={c}><svg x={x} y={y} width={s} height={s * 1.08} viewBox="-2 -12 124 134"><Critter look={l} mood={mood} size="100%" /></svg></g>
 const Snow = ({ y, c = '#f3f7ff', d = 0 }: { y: number; c?: string; d?: number }) => <><path d={`M0 ${y} Q100 ${y - 34 + d} 205 ${y - 8} T400 ${y - 12 - d} V400 H0Z`} fill={c} /><path d={`M0 ${y} Q100 ${y - 34 + d} 205 ${y - 8} T400 ${y - 12 - d}`} fill="none" stroke="#b9caec" strokeWidth="5" /></>
 
-/** The old telephone rings. Teta knows it well; the little one has never seen such a thing. */
+/** Six topics turn round a big question mark; two friends think hard. */
 const World = ({ play }: { play: boolean }) => (
   <Pic play={play}>
-    <Snow y={300} />
-    <g className="gc-ring">
-      <path d="M150 262 Q152 206 200 206 Q248 206 250 262 Z" fill="#c23a2e" {...S} /><rect x="140" y="256" width="120" height="20" rx="9" fill="#9c2b22" {...S} />
-      <circle cx="200" cy="240" r="25" fill="#fff6e4" {...S} />{Array.from({ length: 9 }, (_, i) => <circle key={i} cx={200 + 16 * Math.cos(i * 0.58 - 2.4)} cy={240 + 16 * Math.sin(i * 0.58 - 2.4)} r="3.4" fill={INK} />)}
-      <path d="M134 206 Q130 176 158 176 L162 188 H238 L242 176 Q270 176 266 206 Q252 214 238 204 Q200 194 162 204 Q148 214 134 206Z" fill="#d8493b" {...S} />
-      <path d="M116 150 L102 134 M146 138 L140 118 M254 138 L260 118 M284 150 L298 134" fill="none" stroke="#ffc24d" strokeWidth="8" strokeLinecap="round" />
-    </g>
-    <At x={46} y={190} s={118} l={WHO.teta} mood="smug" c="gc-nod" />
-    <At x={248} y={214} s={102} l={WHO.kid} mood="wow" />
-    <g className="gc-what"><text x="310" y="204" textAnchor="middle" fontFamily="var(--display)" fontSize="84" fill="#ffc24d" stroke={INK} strokeWidth="9" paintOrder="stroke" strokeLinejoin="round">?</text></g>
-    <path d="M0 320 Q90 296 190 310 T400 302 V400 H0Z" fill="#fff" />
+    <Snow y={306} />
+    {['Animals', 'Food', 'Around the World', 'Movies & Music', 'Science & Space', 'Everyday Things'].map((t, i) => <g key={t} className="gc-nod" style={{ animationDelay: `${-i * 0.25}s` }}><svg x={200 + 128 * Math.cos((i * Math.PI) / 5 + Math.PI) - 32} y={196 + 112 * Math.sin((i * Math.PI) / 5 + Math.PI) - 32} width="64" height="64"><TopicIcon topic={t} size={64} /></svg></g>)}
+    <g className="gc-what"><text x="200" y="230" textAnchor="middle" fontFamily="var(--display)" fontSize="128" fill="#ffc24d" stroke={INK} strokeWidth="11" paintOrder="stroke" strokeLinejoin="round">?</text></g>
+    <At x={76} y={232} s={104} l={WHO.gran} mood="smug" />
+    <At x={222} y={232} s={104} l={WHO.kid} mood="wow" />
+    <path d="M0 334 Q90 312 190 326 T400 318 V400 H0Z" fill="#fff" />
   </Pic>
 )
 
@@ -88,7 +83,7 @@ const Race = ({ play }: { play: boolean }) => (
     <g><path d="M318 96 V348" stroke={INK} strokeWidth="16" strokeLinecap="round" /><path d="M318 96 V348" stroke="#fff3da" strokeWidth="8" strokeLinecap="round" /><path d="M318 96 V348" stroke="#c23a2e" strokeWidth="8" strokeDasharray="22 22" /><path d="M318 98 h40 l-11 15 l11 15 h-40z" fill="#c23a2e" {...S} /></g>
     {[196, 268, 344].map(y => <path key={y} d={`M20 ${y} H380`} stroke="#b9caec" strokeWidth="7" strokeLinecap="round" />)}
     <Sled x={74} y={200} l={WHO.uncle} c="#23508c" mood="sad" k="gc-low" />
-    <Sled x={196} y={272} l={WHO.teta} c="#c23a2e" mood="love" k="gc-far" />
+    <Sled x={196} y={272} l={WHO.gran} c="#c23a2e" mood="love" k="gc-far" />
     <Sled x={122} y={348} l={WHO.kid} c="#2f8a62" mood="happy" k="gc-mid" />
     <g className="gc-star"><path transform="translate(190 64) scale(1.08)" d="M50 7 L62.5 34 L92 37.5 L70 57.5 L76 87 L50 72 L24 87 L30 57.5 L8 37.5 L37.5 34Z" fill="#ffc24d" {...S} strokeWidth={6} /></g>
   </Pic>
@@ -96,8 +91,8 @@ const Race = ({ play }: { play: boolean }) => (
 
 export const tutorial: GameTutorial = {
   steps: [
-    { text: "Every question comes from one generation's world. Know one that isn't yours? Bonus!", Scene: World },
-    { text: 'Tap the right answer before the snowflake melts for another bonus.', Scene: Quick },
-    { text: "Right answers push your generation's sledge. The one that gets furthest wins a star.", Scene: Race },
+    { text: 'Read the question on the TV and tap the right answer on your phone.', Scene: World },
+    { text: 'A right answer is worth 100 points, and 50 more if you are quick.', Scene: Quick },
+    { text: "Right answers move your team's sledge. The team that gets furthest wins a star.", Scene: Race },
   ],
 }

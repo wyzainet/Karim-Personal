@@ -11,7 +11,7 @@ const words = (x: unknown): string => JSON.stringify(x) ?? ''
 async function evening(n: number, o: { short?: boolean; leave?: boolean; join?: boolean; quiet?: boolean } = {}) {
   const night = Night.memory()
   const v = await night.open()
-  for (let i = 0; i < n; i++) await night.join(`${i} ${['Christopher Mou', 'Al', 'Teta Souad', 'Jean-Pierre', 'Rima'][i % 5]}`, undefined, i ? undefined : (v as TvView).hostKey!)
+  for (let i = 0; i < n; i++) await night.join(`${i} ${['Christopher Mou', 'Al', 'Grandma May', 'Jean-Pierre', 'Rima'][i % 5]}`, undefined, i ? undefined : (v as TvView).hostKey!)
   if (o.short) for (const game of Object.keys(GAMES) as GameId[]) await night.svc.host({ pass: night.tv, cmd: { c: 'plan', game, short: true } })
   const time: Record<string, number> = {}, screens: Record<string, number> = {}, biggest = { phone: 0, tv: 0, kind: '' }
   const views: string[] = []

@@ -21,7 +21,7 @@ About 30 relatives of all ages are together on New Year's Eve (December 31, 2026
 ## Assumptions
 - One TV or projector everyone can see, driven by a laptop in Chrome (HDMI or casting). Built-in TV browsers are not supported.
 - 20 to 40 players expected, and the number isn't known in advance. Everything adapts to whoever joins; it must work from 6 to 60.
-- Family-friendly English with Lebanese words in English letters (teta, jeddo, yalla). See "What the family chose".
+- Plain, family-friendly English everywhere. See "What the family chose".
 - Children who can't read or type yet share a phone with someone older, under a joint name.
 - Wi-Fi or mobile signal at the party that 30 phones can use at once.
 

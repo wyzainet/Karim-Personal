@@ -33,7 +33,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'garlic',
     accept: ['garlic and onions', 'onions and garlic', 'onions', 'onion', 'raw garlic', 'raw onions', 'leeks', 'toum', 'toom', 'garlic sauce', 'smelly food', 'anything smelly'],
     fakes: ['honey', 'watermelon', 'lentils', 'olives', 'dates', 'sesame seeds'],
-    fact: "The customer's nose is right there. Eight centuries later, the rule still stands after toum, our garlic sauce.",
+    fact: "The customer's nose is right there. A good haircut should not smell of garlic.",
     source: 'https://dokumen.pub/the-book-of-the-islamic-market-inspector-nihyat-al-rutba-f-talab-al-hisba-the-utmost-authority-in-the-pursuit-of-hisba-019922434x.html',
   },
   {
@@ -42,7 +42,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'insults',
     accept: ['insult', 'swear words', 'swearwords', 'bad words', 'rude words', 'curses', 'insults at each other', 'swearing', 'swears', 'cursing', 'bad language', 'profanities'],
     fakes: ['their wishes', 'compliments', 'apologies', 'jokes', 'their own names', 'weather forecasts'],
-    fact: "They leave the year's anger on the mountain and start January clean. The balcony is free, if anyone needs it.",
+    fact: "They leave the year's anger on the mountain and start January clean. It is meant to bring a happy new year.",
     source: 'https://ashikaga-kankou.jp/en/event/akutai_matsuri',
   },
   {
@@ -51,7 +51,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'grandmothers',
     accept: ['grandmother', 'grandma', 'grandmas', 'grannies', 'granny', 'a grandma', 'a grandmother', 'teta', 'tetas', 'old ladies', 'old women', 'an old lady', 'nana', 'nanas', 'grandparents', 'old people', 'elderly women', 'elderly ladies', 'older women'],
     fakes: ['robot butlers', 'opera singers', 'retired judges', 'taxi drivers', 'school principals', 'former pilots'],
-    fact: "They're aged 60 to 94, and they'll settle your family arguments too. Our tetas do it all for free.",
+    fact: "They are aged 60 to 94, and they will even help you settle a family argument.",
     source: 'https://soranews24.com/2025/07/08/rental-grandma-service-growing-in-japan-can-help-cook-or-break-up-with-boyfriends/',
   },
   {
@@ -69,7 +69,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'party crashers',
     accept: ['party-crashers', 'party crasher', 'party crashing', 'crashing parties', 'gatecrashers', 'gate crashers', 'gatecrashing', 'uninvited guests', 'guests nobody invited', 'people who come uninvited', 'wedding crashers', 'people who crash parties', 'uninvited people', 'freeloaders'],
     fakes: ['late guests', 'terrible cooks', 'noisy neighbours', 'talkative barbers', 'bad singers', 'lazy waiters'],
-    fact: "It's about guests who aren't invited but always reach the food first. If you're only here for the kibbeh, you're in it.",
+    fact: "It's about guests who aren't invited but always reach the food first. The book is full of funny stories about them.",
     source: 'https://press.syr.edu/supressbooks/679/selections-from-the-art-of-party-crashing-in-medieval-iraq',
   },
   {
@@ -78,7 +78,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'rats',
     accept: ['rat', 'lab rats', 'mice', 'mouse', 'lab mice', 'rats and mice'],
     fakes: ['parrots', 'squirrels', 'hedgehogs', 'pigeons', 'lizards', 'rabbits'],
-    fact: 'The rats were paid in breakfast cereal. Nobody has tested them in Beirut traffic yet.',
+    fact: 'The rats were paid in breakfast cereal. Some of them even chose to drive the long way round.',
     source: 'https://www.smithsonianmag.com/smart-news/rats-will-drive-tiny-cars-get-froot-loops-180973406/',
   },
   {
@@ -107,7 +107,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'hamster',
     accept: ['hamsters', 'golden hamster', 'syrian hamster', 'golden hamsters', 'syrian hamsters'],
     fakes: ['retriever', 'canary', 'rabbit', 'tortoise', 'parrot', 'spaniel'],
-    fact: 'They were dug up in a wheat field. So the golden hamster in a New York bedroom is really Halabi, from Aleppo.',
+    fact: 'They were dug up in a wheat field. That is why it is also called the Syrian hamster.',
     source: 'https://www.nationalgeographic.com/animals/article/hamsters-syria-aleppo-pets-animals',
   },
   {
@@ -116,7 +116,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'maple syrup',
     accept: ['syrup', 'maple', 'maple sirup', 'pancake syrup', 'maple sugar'],
     fakes: ['peanut butter', 'pickles', 'chicken soup', 'hot chocolate', 'cranberry sauce', 'melted butter'],
-    fact: "It's like teta's mouneh, her winter food store, but for pancakes. This year Canada's nearly ran out. Teta's never has.",
+    fact: "Thieves once stole about 3,000 tonnes of it, worth millions of dollars.",
     source: 'https://www.ctvnews.ca/canada/article/inside-the-worlds-maple-syrup-strategic-reserve/',
   },
   {
@@ -125,7 +125,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'broken plates',
     accept: ['broken plate', 'smashed plates', 'plates', 'broken dishes', 'smashed dishes', 'dishes', 'broken glass', 'broken crockery', 'broken china', 'broken pots', 'broken cups', 'shattered plates', 'cracked plates', 'smashed glass', 'broken porcelain'],
     fakes: ['old shoes', 'snowballs', 'candles', 'apples', 'boiled potatoes', 'fish heads'],
-    fact: "Friends saved their chipped plates all year, then smashed them at your door. Somebody please hide teta's good ones.",
+    fact: "Friends saved their chipped plates all year, then smashed them at your door. The bigger the mess, the better.",
     source: 'https://www.thenationalnews.com/uae/five-weird-and-wonderful-new-year-s-eve-traditions-from-around-the-world-1.1136787',
   },
   {
@@ -133,7 +133,7 @@ export const BLUFFS: BluffFact[] = [
     text: "In an 1,800-year-old letter from Egypt, a boy tells his father: send me a present, or I'll stop ____.",
     truth: 'eating',
     accept: ['eating food', 'eating and drinking', 'drinking', 'eating my food', 'eating dinner', 'talking to you', 'speaking to you', 'writing to you', 'talking', 'speaking', 'to eat', 'eating anything'],
-    fakes: ['washing', 'going to school', 'feeding the goats', 'smiling', 'helping at home', 'calling you Baba'],
+    fakes: ['washing', 'going to school', 'feeding the goats', 'smiling', 'helping at home', 'answering your letters'],
     fact: `Dad had gone to the big city without him. The letter ends: "I won't eat, I won't drink; there now!"`,
     source: 'https://en.wikipedia.org/wiki/Papyrus_Oxyrhynchus_119',
   },
@@ -152,7 +152,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'a random Swede',
     accept: ['random swede', 'a swede', 'any swede', 'a random person', 'random person', 'a random swedish person', 'a swedish person', 'a stranger', 'a random stranger', 'a swedish stranger', 'a random citizen', 'a normal person', 'a swedish citizen', 'a random swedish citizen', 'a real swede'],
     fakes: ['a Swedish joke', 'a bedtime story', 'a meatball recipe', 'an ABBA song', 'a weather report', 'a singing teacher'],
-    fact: 'Volunteers picked up at home or at work. One day it was the prime minister. Teta does the same with wrong numbers.',
+    fact: 'Volunteers picked up at home or at work. One day, a caller even got the prime minister.',
     source: 'https://time.com/4296280/swedish-number-prime-minister-call/',
   },
   {
@@ -161,7 +161,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'ate the whole thing',
     accept: ['ate it all', 'ate everything', 'ate all of it', 'ate it', 'ate too much', 'overate', 'ate all the food', 'finished the food', 'finished it all', 'ate the whole lot', 'kept eating'],
     fakes: ['told your secret', 'broke the plate', 'insulted the cook', 'stayed until morning', 'invited everyone', 'fell asleep'],
-    fact: 'The word is shemomechama: you were already full, but it was too delicious to stop. Sahtein!',
+    fact: 'The word is shemomechama: you were already full, but it was too delicious to stop.',
     source: 'https://georgia.travel/top-eleven-georgian-food',
   },
   {
@@ -179,7 +179,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'perfume',
     accept: ['perfumes', 'scent', 'scents', 'incense', 'bakhoor', 'bukhoor', 'bakhour', 'cologne', 'perfumed oil', 'fragrance', 'deodorant', 'soap'],
     fakes: ['love potions', 'hair dye', 'black ink', 'horse medicine', 'magic spells', 'shoe polish'],
-    fact: 'First smell wonderful, then feed everyone. Every aunt and khalto in this room still follows that order.',
+    fact: 'First you had to smell wonderful. Only then could you sit down to eat.',
     source: 'https://muse.jhu.edu/book/59434',
   },
   {
@@ -206,7 +206,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'Donald Duck',
     accept: ['donald', 'donald duck cartoons', 'battout', 'batout', 'batoot', 'battoot', 'mickey mouse', 'disney', 'disney cartoons', 'a disney cartoon', 'cartoons', 'a cartoon', 'old cartoons'],
     fakes: ['Mr Bean', 'Tom and Jerry', 'Home Alone', 'a reindeer race', 'the weather forecast', 'a baking contest'],
-    fact: "The same old cartoons for over 60 years. In Lebanon, we do it with the fortune tellers on New Year's Eve.",
+    fact: "They have shown the same old cartoons for more than 60 years.",
     source: 'https://www.atlasobscura.com/articles/sweden-christmas-donald-duck-television',
   },
   {
@@ -215,7 +215,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'cherries',
     accept: ['cherry', 'red cherries', 'a cherry', 'plums', 'plum'],
     fakes: ['figs', 'mint', 'grapes', 'mulberries', 'rose petals', 'green almonds'],
-    fact: 'The story says 600 pigeons did it, a thousand years ago. And not one of them called to ask which building.',
+    fact: 'The story says 600 pigeons did it, about a thousand years ago.',
     source: 'https://www.amusingplanet.com/2019/12/the-pigeon-breeders-of-cairo.html',
   },
   {
@@ -242,7 +242,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'an empty suitcase',
     accept: ['empty suitcase', 'a suitcase', 'suitcase', 'suitcases', 'empty suitcases', 'their suitcases', 'their suitcase', 'luggage', 'their luggage', 'empty luggage', 'a bag', 'an empty bag'],
     fakes: ['a paper plane', 'a world map', 'an open umbrella', 'one shoe off', 'a beach towel', 'a toy boat'],
-    fact: "They say the longer you walk, the farther you'll fly. This family won't have trouble finding a suitcase.",
+    fact: "They say the longer you walk, the farther you'll fly.",
     source: 'https://folklore.usc.edu/tag/empty-suitcase/',
   },
   {
@@ -251,7 +251,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'wizard',
     accept: ['wizzard', 'sorcerer', 'magician', 'city wizard', 'town wizard', 'warlock'],
     fakes: ['pirate', 'clown', 'ghost hunter', 'complainer', 'cloud watcher', 'hugger'],
-    fact: 'His contract asked for "acts of wizardry and other wizard-like services". In 2021, the magic ran out.',
+    fact: 'His contract asked for "acts of wizardry and other wizard-like services". In 2021, the city ended it.',
     source: 'https://www.irishtimes.com/news/world/asia-pacific/magic-while-it-lasted-official-wizard-of-new-zealand-loses-contract-after-23-year-spell-1.4701330',
   },
   {
@@ -287,7 +287,7 @@ export const BLUFFS: BluffFact[] = [
     truth: 'bad art',
     accept: ['ugly art', 'terrible art', 'awful art', 'horrible art', 'bad paintings', 'ugly paintings', 'terrible paintings', 'bad drawings', 'failed art', 'ugly pictures', 'bad pictures', 'worst art', 'really bad art'],
     fakes: ['lost umbrellas', 'left shoes', 'boring postcards', 'broken clocks', 'empty frames', 'fake noses'],
-    fact: 'It is for art "too bad to be ignored". Remember that if anyone hands you a pen tonight.',
+    fact: 'It is for art "too bad to be ignored". It began with one painting that somebody found in the rubbish.',
     source: 'https://museumofbadart.org/',
   },
 ]

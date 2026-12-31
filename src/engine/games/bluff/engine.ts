@@ -145,7 +145,7 @@ export const bluff: GameModule<BluffState> = {
     if (s.step === 'write' && key === 'a') {
       const text = tidy(value)
       if (!text || isBlank(text)) return { error: 'Write a word or two first.' }
-      if (isRude(text)) return { error: 'Keep it clean enough for teta to read out loud.' }
+      if (isRude(text)) return { error: 'Please keep it family-friendly.' }
       // the truth is taken like any other idea, without a hint
       return { store: { key: 'a', value: text, mode: 'last' } }
     }

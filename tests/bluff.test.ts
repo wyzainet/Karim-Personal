@@ -79,7 +79,7 @@ describe('is it the truth, is it the same lie', () => {
     expect(tidy('cold fries 🍟!!!')).toBe('cold fries')
     expect(tidy('(a lion)')).toBe('a lion')
     expect(tidy('a lion (big)')).toBe('a lion (big)')
-    expect(shout("teta's slippers…")).toBe("TETA'S SLIPPERS")
+    expect(shout("grandma's slippers…")).toBe("GRANDMA'S SLIPPERS")
     expect(shout('x'.repeat(80)).length).toBe(MAX)
     expect(isBlank(tidy('the')) && isBlank(tidy('?!')) && isBlank(tidy('🍟'))).toBe(true)
     expect(isBlank(tidy('ثوم'))).toBe(false)
@@ -266,7 +266,7 @@ describe('one round, step by step', () => {
 
   it('refuses rude and empty ideas kindly, and your own team\'s lie', async () => {
     const night = await toWrite(8)
-    expect(await say(night, night.ids[1]!, 'a', 'holy shit')).toMatchObject({ result: 'refused', message: expect.stringContaining('teta') })
+    expect(await say(night, night.ids[1]!, 'a', 'holy shit')).toMatchObject({ result: 'refused', message: expect.stringContaining('family-friendly') })
     expect((await say(night, night.ids[1]!, 'a', ' ... ')).result).toBe('refused')
     expect((await say(night, night.ids[1]!, 'a', 'the')).result).toBe('refused')
     await say(night, night.ids[1]!, 'a', 'a jealous camel')
@@ -282,7 +282,7 @@ describe('one round, step by step', () => {
 
   it('someone who sits out the writing is still waited for when it is time to pick', async () => {
     const night = await toWrite(12)
-    const quiet = night.ids[4]!
+    const before = (await night.state()).state.missed, quiet = night.ids.slice(1).find(id => !before[id])!
     for (const id of night.ids) if (id !== quiet) await say(night, id, 'a', `idea of ${id}`)
     expect(await timeUp(night)).toBe('bluff.vote')
     expect((await night.state()).state.missed[quiet]).toBe(1)

@@ -106,7 +106,7 @@ export function Welcome() {
     <>
       <Backdrop n="wide" />
       {hit && <Confetti y={420} />}
-      <Board kind="plank" className={w.slideL} style={at(200)} x={460} y={34} w={1000} h={136} size={66} lines={1}>Ladies, gentlemen, and Teta</Board>
+      <Board kind="plank" className={w.slideL} style={at(200)} x={460} y={34} w={1000} h={136} size={66} lines={1}>Meet the family</Board>
       <Knit {...SHOW} className={w.slam} style={at(2300)} x={340} y={180} />
       <Puff at={2520} x={960} y={520} power={1.5} w={1100} n={90} />
       <Choir people={view!.people} from={700} />

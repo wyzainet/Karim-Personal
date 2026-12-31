@@ -2,14 +2,13 @@ import type { Scene } from './types'
 
 /**
  * Game 1, Doodle Disaster, round 1. Each decoy is something a bad drawing of the prompt could really be.
- * Family and Lebanese words appear in decoys too, so they never give the answer away.
  */
 export const SCENES: Scene[] = [
   // Anywhere in the world.
   {
     id: 'camel-lift',
     prompt: 'A camel stuck in a lift',
-    decoys: ["A donkey in teta's wardrobe", 'A llama having a shower', 'A kangaroo in a phone box'],
+    decoys: ["A donkey in a wardrobe", 'A llama having a shower', 'A kangaroo in a phone box'],
     kids: true,
   },
   {
@@ -103,7 +102,7 @@ export const SCENES: Scene[] = [
   {
     id: 'egg-diving',
     prompt: 'A nervous egg on a diving board',
-    decoys: ['A potato learning to skateboard', 'An onion walking the plank', 'A kibbeh alone on a seesaw'],
+    decoys: ['A potato learning to skateboard', 'An onion walking the plank', 'A lemon alone on a seesaw'],
     kids: true,
   },
   {
@@ -166,7 +165,7 @@ export const SCENES: Scene[] = [
   {
     id: 'boat-tree',
     prompt: 'A boat stuck in a tree',
-    decoys: ['A banana too big for its nest', 'A hat thrown into a bush', 'A melon slice lost in the tabbouleh'],
+    decoys: ['A banana too big for its nest', 'A hat thrown into a bush', 'A slice of melon lost in the salad'],
     kids: true,
   },
   {
@@ -196,7 +195,7 @@ export const SCENES: Scene[] = [
   {
     id: 'clock-late',
     prompt: 'A clock that is running late',
-    decoys: ['A wheel looking for its car', 'A manoushe escaping from lunch', 'A biscuit running from a child'],
+    decoys: ['A wheel looking for its car', 'A pizza escaping from lunch', 'A biscuit running from a child'],
     kids: true,
   },
   {
@@ -234,8 +233,8 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'rain-cloud',
-    prompt: 'Ammo followed by a small rain cloud',
-    decoys: ['Ammo being chased by a sheep', 'Jeddo wearing a jellyfish as a hat', 'Khalto washing her hair outdoors'],
+    prompt: 'A man followed by a small rain cloud',
+    decoys: ['A man chased by a sheep', 'A sailor wearing a jellyfish as a hat', 'A lady washing her hair outdoors'],
     kids: true,
   },
   {
@@ -267,7 +266,7 @@ export const SCENES: Scene[] = [
   {
     id: 'goalie-asleep',
     prompt: 'A goalkeeper asleep in the goal',
-    decoys: ['A spider asleep in its web', 'Ammo caught in a fishing net', 'A boy hiding under a bed'],
+    decoys: ['A spider asleep in its web', 'A man caught in a fishing net', 'A boy hiding under a bed'],
     kids: true,
   },
   {
@@ -295,8 +294,8 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'moon-paint',
-    prompt: 'Jeddo painting the moon',
-    decoys: ['Ammo stealing a street lamp', 'Khalto washing a huge plate', 'A chef flipping a giant pancake'],
+    prompt: 'Grandpa painting the moon',
+    decoys: ['A thief stealing a street lamp', 'Grandma washing a huge plate', 'A chef flipping a giant pancake'],
   },
   {
     id: 'hedgehog-balloons',
@@ -317,7 +316,7 @@ export const SCENES: Scene[] = [
   {
     id: 'space-laundry',
     prompt: 'An astronaut hanging the laundry',
-    decoys: ['A goldfish selling flags', 'A snowman in a towel shop', 'Jeddo losing a fight with a curtain'],
+    decoys: ['A goldfish selling flags', 'A snowman in a towel shop', 'A man losing a fight with a curtain'],
   },
   {
     id: 'bed-escape',
@@ -353,166 +352,35 @@ export const SCENES: Scene[] = [
     kids: true,
   },
   {
-    id: 'suitcase-ammo',
-    prompt: 'Ammo squashed by his suitcase',
-    decoys: ['Jeddo wearing a cupboard', 'A turtle carrying a television', 'A mouse hiding under the fridge'],
+    id: 'suitcase-man',
+    prompt: 'A man squashed by his suitcase',
+    decoys: ['A man wearing a cupboard', 'A turtle carrying a television', 'A mouse hiding under the fridge'],
   },
-  // Closer to home.
-  {
-    id: 'teta-motorbike',
-    prompt: 'Teta riding a motorbike',
-    decoys: ['Jeddo pushing a lawnmower', 'Khalto in a bumper car', 'An onion on roller skates'],
-    kids: true,
-  },
-  {
-    id: 'shawarma-run',
-    prompt: 'A shawarma running away',
-    decoys: ['A kibbeh going for a jog', 'A beehive late for school', 'A vase with hairy legs'],
-    kids: true,
-  },
-  {
-    id: 'raouche-shades',
-    prompt: 'The Raouche rocks wearing sunglasses',
-    decoys: ['Two hippos sharing a bath in Batroun', 'An elephant swimming in Jounieh', 'A doorway standing in the sea'],
-  },
-  {
-    id: 'cedar-holiday',
-    prompt: 'A cedar tree going on holiday',
-    decoys: ['A green umbrella at the airport', 'Tabbouleh carrying a suitcase', 'A stack of hats moving house'],
-    kids: true,
-  },
-  {
-    id: 'goat-laundry',
-    prompt: "A goat eating teta's laundry",
-    decoys: ['A donkey hiding behind a curtain', 'A dog wearing a superhero cape', "A cow pulling jeddo's socks"],
-  },
-  {
-    id: 'ten-cousins',
-    prompt: 'Ten cousins in one small car',
-    decoys: ['A shoe full of potatoes', 'A bus just for meatballs', 'A box of eggs going to the beach'],
-    kids: true,
-  },
-  {
-    id: 'grape-jeddo',
-    prompt: 'Jeddo rolled up like a grape leaf',
-    decoys: ['Ammo asleep inside a carpet', 'A caterpillar with a moustache', "A sausage who hasn't shaved for a week"],
-  },
-  {
-    id: 'angry-coffee',
-    prompt: 'A coffee pot losing its temper',
-    decoys: ['A watering can on fire', 'A saucepan singing opera very badly', "Teta's teapot in a wig"],
-    kids: true,
-  },
-  {
-    id: 'hummus-swim',
-    prompt: 'Ammo swimming in the hummus',
-    decoys: ['Jeddo stuck in a satellite dish', 'A spoon on a beach holiday', 'A boy lost in a giant pillow'],
-    kids: true,
-  },
-  {
-    id: 'kaak-bike',
-    prompt: "A bicycle with ka'ak for wheels",
-    decoys: ['A pair of glasses with a seat', 'Two handbags going for a ride', 'Two snails holding hands'],
-  },
-  {
-    id: 'falafel-weights',
-    prompt: 'A falafel lifting weights',
-    decoys: ['A snowball carrying the shopping', 'An onion holding two lollipops', 'A meatball stuck between two cymbals'],
-    kids: true,
-  },
-  {
-    id: 'penguin-dabke',
-    prompt: 'Penguins dancing the dabke',
-    decoys: ['Waiters holding hands', 'Bowling pins at a party', 'Olives waiting for the school bus'],
-    kids: true,
-  },
-  {
-    id: 'cats-tawleh',
-    prompt: 'Two cats playing backgammon',
-    decoys: ['Two foxes packing a suitcase', 'Two owls ironing a shirt', 'Two dogs sharing a baklawa box'],
-  },
-  {
-    id: 'cat-basket',
-    prompt: "A cat going up in teta's basket",
-    decoys: ['A rabbit in a hot-air balloon', 'A fox falling down a well', "A teddy bear on jeddo's fishing rod"],
-  },
-  {
-    id: 'donkey-heels',
-    prompt: 'A donkey in high heels',
-    decoys: ['A table wearing cowboy boots', 'A wolf stuck in four teacups', 'A rabbit on two pairs of skis'],
-    kids: true,
-  },
-  {
-    id: 'melon-car',
-    prompt: 'A watermelon too big for the car',
-    decoys: ['A whale asleep on the roof of a taxi', 'A bus wearing a helmet', 'A snail carrying a balloon'],
-  },
-  {
-    id: 'teta-dino',
-    prompt: 'Teta feeding a dinosaur',
-    decoys: ['Khalto shouting at a crane', 'Jeddo measuring a giraffe', 'A chef arguing with a crocodile'],
-    kids: true,
-  },
-  {
-    id: 'jeddo-carpet',
-    prompt: 'Jeddo asleep on a flying carpet',
-    decoys: ['Ammo surfing on a door', "Teta ironing the world's longest shirt", 'A king lying on a pizza slice'],
-  },
-  {
-    id: 'baalbek-giant',
-    prompt: "A giant hiding behind Baalbek's columns",
-    decoys: ['A hippo behind a fence in Byblos', 'A dog lost in a box of pencils', 'Ammo and ninety birthday candles'],
-  },
-  {
-    id: 'manoushe-ufo',
-    prompt: 'A manoushe flying like a UFO',
-    decoys: ['A tarboush blown off in the wind', 'A ladybird as big as a house', 'An alien sitting on a frisbee'],
-    kids: true,
-  },
-  {
-    id: 'knefeh-jeddo',
-    prompt: 'Jeddo tangled in stretchy knefeh',
-    decoys: ['Teta playing the harp in the kitchen', 'A puppet with too many strings', 'A spider repairing its web'],
-  },
-  {
-    id: 'cable-chickens',
-    prompt: 'A cable car full of chickens',
-    decoys: ['A lamp full of pigeons', 'A fish tank on a washing line', "Khalto's handbag full of popcorn"],
-  },
-  {
-    id: 'hama-hamster',
-    prompt: 'A hamster on the water wheel of Hama',
-    decoys: ["A mouse riding a giant ka'ak", 'A spider stuck on a bicycle wheel', 'A cat chasing its tail in Damascus'],
-  },
-  {
-    id: 'tarboush-cat',
-    prompt: 'A tarboush with a cat inside',
-    decoys: ['A bucket with pointy ears', 'A flowerpot growing whiskers', 'A birthday cake that can see you'],
-    kids: true,
-  },
-  {
-    id: 'mosquito-bed',
-    prompt: 'A mosquito bigger than the bed',
-    decoys: ["An umbrella stuck to teta's ceiling", 'A dragonfly reading a story', 'A fork flying over a cake'],
-    kids: true,
-  },
-  {
-    id: 'alien-traffic',
-    prompt: 'An alien stuck in Beirut traffic',
-    decoys: ['A giant hat on the motorway', 'A jellyfish at a red light', 'A frying pan in the car park'],
-    kids: true,
-  },
-  {
-    id: 'ski-sea',
-    prompt: 'Ammo skiing into the sea',
-    decoys: ['A waiter slipping on soup', 'A fisherman with two rods', 'Khalto walking on two ladders'],
-  },
-  {
-    id: 'coffee-fish',
-    prompt: "A fish in teta's coffee cup",
-    decoys: ["A boat in jeddo's hat", 'A sock in a saucepan', 'A parrot asleep in a flowerpot'],
-    kids: true,
-  },
+  // People and everyday things.
+  { id: 'gran-motorbike', prompt: 'Grandma riding a motorbike', decoys: ['Grandpa pushing a lawnmower', 'A bear in a bumper car', 'An onion on roller skates'], kids: true },
+  { id: 'hotdog-run', prompt: 'A hot dog running away', decoys: ['A crocodile in a sleeping bag', 'A shoe late for school', 'A vase with hairy legs'], kids: true },
+  { id: 'tree-holiday', prompt: 'A Christmas tree going on holiday', decoys: ['A green umbrella at the airport', 'A stack of hats moving house', 'A pineapple with a backpack'], kids: true },
+  { id: 'goat-laundry', prompt: 'A goat eating the laundry', decoys: ['A donkey hiding behind a curtain', 'A dog wearing a superhero cape', "A cow pulling somebody's socks"], kids: true },
+  { id: 'ten-clowns', prompt: 'Ten clowns in one small car', decoys: ['A shoe full of potatoes', 'A bus just for meatballs', 'A box of eggs going to the beach'], kids: true },
+  { id: 'angry-coffee', prompt: 'A coffee pot losing its temper', decoys: ['A watering can on fire', 'A saucepan singing opera', 'A teapot wearing a wig'], kids: true },
+  { id: 'soup-swim', prompt: 'A chef swimming in the soup', decoys: ['A king stuck in a hat', 'A spoon on a beach holiday', 'A boy lost in a giant pillow'], kids: true },
+  { id: 'donut-bike', prompt: 'A bicycle with doughnuts for wheels', decoys: ['A pair of glasses with a seat', 'Two handbags going for a ride', 'Two snails holding hands'], kids: true },
+  { id: 'strong-burger', prompt: 'A hamburger lifting weights', decoys: ['A snowball carrying the shopping', 'An onion holding two lollipops', 'A cushion stuck between two wheels'], kids: true },
+  { id: 'penguin-dance', prompt: 'Penguins dancing in a line', decoys: ['Waiters holding hands', 'Bowling pins at a party', 'Olives waiting for the school bus'], kids: true },
+  { id: 'cats-chess', prompt: 'Two cats playing chess', decoys: ['Two foxes packing a suitcase', 'Two owls ironing a shirt', 'Two dogs sharing a pizza'] },
+  { id: 'donkey-heels', prompt: 'A donkey in high heels', decoys: ['A table wearing cowboy boots', 'A wolf stuck in four teacups', 'A rabbit on two pairs of skis'], kids: true },
+  { id: 'melon-car', prompt: 'A watermelon too big for the car', decoys: ['A whale asleep on the roof of a taxi', 'A bus wearing a helmet', 'A snail carrying a balloon'] },
+  { id: 'gran-dino', prompt: 'Grandma feeding a dinosaur', decoys: ['A builder shouting at a crane', 'Grandpa measuring a giraffe', 'A chef arguing with a crocodile'], kids: true },
+  { id: 'grandpa-carpet', prompt: 'Grandpa asleep on a flying carpet', decoys: ['A man surfing on a door', "Somebody ironing the world's longest shirt", 'A king lying on a pizza slice'], kids: true },
+  { id: 'pizza-ufo', prompt: 'A pizza flying like a UFO', decoys: ['A hat blown off in the wind', 'A ladybird as big as a house', 'An alien sitting on a frisbee'], kids: true },
+  { id: 'spaghetti-knot', prompt: 'A man tangled in spaghetti', decoys: ['Somebody playing the harp in the kitchen', 'A puppet with too many strings', 'A spider repairing its web'] },
+  { id: 'cable-chickens', prompt: 'A cable car full of chickens', decoys: ['A lamp full of pigeons', 'A fish tank on a washing line', 'A handbag full of popcorn'] },
+  { id: 'hamster-wheel', prompt: 'A hamster on a giant Ferris wheel', decoys: ['A mouse riding a doughnut', 'A spider stuck on a bicycle wheel', 'A cat chasing its own tail'] },
+  { id: 'cat-hat', prompt: 'A cat asleep in a top hat', decoys: ['A bucket with pointy ears', 'A flowerpot growing whiskers', 'A birthday cake that can see you'], kids: true },
+  { id: 'mosquito-bed', prompt: 'A mosquito bigger than the bed', decoys: ['An umbrella stuck to the ceiling', 'A dragonfly reading a story', 'A fork flying over a cake'], kids: true },
+  { id: 'alien-traffic', prompt: 'An alien stuck in traffic', decoys: ['A giant hat on the motorway', 'A jellyfish at a red light', 'A frying pan in the car park'], kids: true },
+  { id: 'ski-sea', prompt: 'A man skiing into the sea', decoys: ['A waiter slipping on soup', 'A fisherman with two rods', 'A clown walking on two ladders'] },
+  { id: 'coffee-fish', prompt: 'A fish in a coffee cup', decoys: ['A boat in a hat', 'A sock in a saucepan', 'A parrot asleep in a flowerpot'], kids: true },
 ]
 
 /** Round 2: added after a relative's name, "Draw them ...". Kind, and never about looks, body or age. */
@@ -525,13 +393,13 @@ export const PORTRAIT_TWISTS: string[] = [
   'as a pirate captain',
   'taking a tiger for a walk',
   'running from a chicken',
-  'hugging a giant falafel',
+  'hugging a giant teddy bear',
   'asleep on a rollercoaster',
   'playing two guitars',
   'in a lift with a goat',
   'juggling watermelons',
-  'leading the dabke line',
-  'surfing on a manoushe',
+  'winning a dance competition',
+  'surfing on a giant pizza',
   'hiding behind a tiny plant',
   'riding a very slow snail',
   'flying a tiny plane',

@@ -100,7 +100,7 @@ export class Service {
   }
 
   async addBots(code: string, n: number) {
-    const NAMES = ['Teta Salma', 'Jeddo Fouad', 'Khalto Rima', 'Ammo Ziad', 'Nour', 'Karma', 'Jad', 'Tala', 'Sami', 'Yara', 'Omar', 'Lynn', 'Rami', 'Dana', 'Fares', 'Maya', 'Walid', 'Hala', 'Ziad', 'Rasha', 'Bassem', 'Joumana', 'Tarek', 'Lina', 'Kinan', 'Aya', 'Nabil', 'Sirine', 'Hadi', 'Rola', 'Majd', 'Zeina', 'Adam', 'Leen', 'Samir', 'Ghada', 'Tony', 'Mira', 'Anas', 'Layal', 'Khaled', 'Nadine', 'Bilal', 'Sahar', 'Ramzi', 'Dima', 'Wael', 'Joelle', 'Faris', 'Rana', 'Elie', 'Salma', 'Mazen', 'Hiba', 'Issam', 'Reem', 'Nadim', 'Carla', 'Tamer', 'Lara']
+    const NAMES = ['Grandma Salma', 'Grandpa Fouad', 'Rima', 'Ziad G', 'Nour', 'Karma', 'Jad', 'Tala', 'Sami', 'Yara', 'Omar', 'Lynn', 'Rami', 'Dana', 'Fares', 'Maya', 'Walid', 'Hala', 'Ziad', 'Rasha', 'Bassem', 'Joumana', 'Tarek', 'Lina', 'Kinan', 'Aya', 'Nabil', 'Sirine', 'Hadi', 'Rola', 'Majd', 'Zeina', 'Adam', 'Leen', 'Samir', 'Ghada', 'Tony', 'Mira', 'Anas', 'Layal', 'Khaled', 'Nadine', 'Bilal', 'Sahar', 'Ramzi', 'Dima', 'Wael', 'Joelle', 'Faris', 'Rana', 'Elie', 'Salma', 'Mazen', 'Hiba', 'Issam', 'Reem', 'Nadim', 'Carla', 'Tamer', 'Lara']
     const l = await this.need(code)
     const rng = makeRng(l.state.seed, 'bots', l.players.length)
     for (let i = 0; i < n; i++) {
@@ -108,7 +108,7 @@ export class Service {
       const name = NAMES[k % NAMES.length]! + (k >= NAMES.length ? ` ${k}` : '')
       await this.store.addPlayer(code, {
         id: newId(), name, look: { animal: ANIMALS[k % 16]!, hat: HATS[(k * 3 + (k >> 4)) % 8]!, tint: TINTS[(k * 5 + (k >> 3)) % 8]! }, photo: null,
-        gen: name.startsWith('Teta') || name.startsWith('Jeddo') ? 'legends' : GENERATIONS[[2, 1, 2, 1, 0, 2, 3, 1][k % 8]!]!, team: l.state.teams.length ? k % l.state.teams.length : null,
+        gen: name.startsWith('Grand') ? 'legends' : GENERATIONS[[2, 1, 2, 1, 0, 2, 3, 1][k % 8]!]!, team: l.state.teams.length ? k % l.state.teams.length : null,
         secrets: rng.shuffle(SECRETS).slice(0, 3).map(q => ({ q: q.id, a: q.example })), host: false, bot: true, removed: false, joinedAt: l.now, seenAt: l.now, hidden: false,
       })
     }
@@ -141,7 +141,7 @@ export class Service {
     const l = await this.need(String(b.code).toUpperCase())
     const name = cleanName(b.name)
     if (!name) throw new Oops('Type your name first.')
-    if (isRude(name) && !/^nik$/i.test(name)) throw new Oops("Let's use a name teta can read out loud.")
+    if (isRude(name) && !/^nik$/i.test(name)) throw new Oops("Please choose a family-friendly name.")
     if (!GENERATIONS.includes(b.gen)) throw new Oops('Pick your generation.')
     const code = l.state.code
     const id = typeof b.ticket === 'string' && b.ticket.length >= 12 ? ticketId(this.secret, code, b.ticket.slice(0, 64)) : newId()
@@ -317,7 +317,7 @@ export class Service {
     if (b.gen && GENERATIONS.includes(b.gen)) patch.gen = b.gen
     if (b.secrets) {
       patch.secrets = b.secrets.slice(0, 5).filter(s => SECRETS.some(q => q.id === s.q)).map(s => ({ q: s.q, a: cleanText(s.a, 60) })).filter(s => s.a)
-      if (patch.secrets.some(s => isRude(s.a))) throw new Oops('Keep it clean enough for teta to read out loud.')
+      if (patch.secrets.some(s => isRude(s.a))) throw new Oops('Please keep it family-friendly.')
     }
     if ((await this.store.patchPlayer(code, who, patch)) === 'name') throw new Oops('Someone already has that name.', 409)
     const l = await this.refresh(code)
@@ -453,7 +453,7 @@ export class Service {
     if (b.text === undefined) return { now: l.now, text: (await this.store.getMedia(id))?.body ?? null }
     const text = cleanText(b.text, WISH_MAX)
     if (text.length < 2) throw new Oops('Write a few words first.')
-    if (isRude(text)) throw new Oops('Teta will read this next year. Try other words.')
+    if (isRude(text)) throw new Oops('Please keep it family-friendly.')
     await this.store.putMedia(code, { id, kind: 'wish', owner: who, body: text, meta: {} })
     return { now: l.now, text }
   }

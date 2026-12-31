@@ -11,8 +11,8 @@ import snow from '@/ui/snow/snow.module.css'
 import { Answers, Clock, Confetti, Crowd, CrowdStrip, Question, Tag, useStart } from '@/ui/tv/parts'
 import * as Frames from '@/ui/tv/Frames'
 
-const NAMES = ['Sami', 'Teta Salma', 'Rima', 'Nour', 'Ammo Ziad', 'Maya', 'Jeddo Fouad', 'Lynn', 'Nabil', 'Yara', 'Tarek', 'Khalto Hala', 'Omar', 'Dana', 'Walid', 'Tala', 'Rami', 'Joumana', 'Fares', 'Aya', 'Bassem', 'Nour', 'Hadi', 'Layal', 'Kinan', 'Mira', 'Adam', 'Rasha', 'Jad', 'Sirine']
-const LONG = ['Abdel Rahman M', 'Marie-Therese', 'Khalto Wadiaa', 'Jeddo Mohamad', 'WWWWWWWWWWWWWW', 'Ali']
+const NAMES = ['Sami', 'Grandma Salma', 'Rima', 'Nour', 'Uncle Ziad', 'Maya', 'Grandpa Fouad', 'Lynn', 'Nabil', 'Yara', 'Tarek', 'Aunt Hala', 'Omar', 'Dana', 'Walid', 'Tala', 'Rami', 'Joumana', 'Fares', 'Aya', 'Bassem', 'Nour', 'Hadi', 'Layal', 'Kinan', 'Mira', 'Adam', 'Rasha', 'Jad', 'Sirine']
+const LONG = ['Abdel Rahman M', 'Marie-Therese', 'Aunt Wadiaa', 'Grandpa Mohamad', 'WWWWWWWWWWWWWW', 'Ali']
 const people = (n: number, long: boolean, teams: number): PublicPlayer[] => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: long ? LONG[i % 6]! : NAMES[i % 30]! + (i >= 30 ? ` ${'BCD'[Math.floor(i / 30) - 1]}` : ''), look: { animal: ANIMALS[(i * 5) % 16]!, hat: PARTY[(i * 3) % 8]!, tint: TINTS[(i * 7) % 8]! }, photo: null, gen: 'grown', team: i % teams } as unknown as PublicPlayer))
 
 type Q = Record<string, string | undefined>
@@ -53,9 +53,9 @@ const VIEWS: Record<string, (p: { q: Q }) => ReactNode> = {
     const ps = people(12, false, 6)
     return (
       <Dark>
-        <Board kind="plank" x={20} y={20} w={620} h={130}>It has never looked better.</Board><Board kind="tag" x={660} y={20} w={260} h={96}>Teta Salma</Board><Board kind="arrow" x={20} y={160} w={620} h={120}>Point your camera here</Board>
+        <Board kind="plank" x={20} y={20} w={620} h={130}>It has never looked better.</Board><Board kind="tag" x={660} y={20} w={260} h={96}>Grandma Salma</Board><Board kind="arrow" x={20} y={160} w={620} h={120}>Point your camera here</Board>
         <Board kind="panel" x={20} y={300} w={620} h={250}>Who is most likely to water a plastic plant for two years?</Board><Board kind="slab" x={20} y={560} w={620} h={120} font="num">COFFEE POT</Board><Board kind="plank" font="display" tone="amber" x={660} y={130} w={360} h={150}>The Cool Cucumber</Board>
-        <Knit text="Snow Day" x={940} y={20} w={420} fringe={26} trim="#ffc24d" /><Knit lines={['Generation', 'Clash']} x={1040} y={150} w={420} fringe={26} trim="#ffc24d" bg="#23573f" />
+        <Knit text="Snow Day" x={940} y={20} w={420} fringe={26} trim="#ffc24d" /><Knit lines={['Trivia', 'Race']} x={1040} y={150} w={420} fringe={26} trim="#ffc24d" bg="#23573f" />
         {TEAMS.map((t, i) => <TeamScarf key={i} team={t} w={420} x={1480} y={20 + i * 84} />)}
         {GAME_ORDER.map((g, i) => <Patch key={g} game={g} size={130} x={660 + i * 136} y={400} />)}
         <Plus n={100} reason="Right answer" x={660} y={540} /><Plus n={50} x={940} y={550} w={180} /><Plus n={50} reason="Quick" x={1130} y={550} w={200} />
@@ -69,7 +69,7 @@ const VIEWS: Record<string, (p: { q: Q }) => ReactNode> = {
       </Dark>
     )
   },
-  parts: ({ q }) => <><Backdrop n={(q.n2 as Place) ?? 'slope'} dim={0.3} /><Question top="Question 1 of 12">{q.long ? "Before phones had contacts, how did teta remember everyone's number, birthday, blood type and favourite dessert?" : "Before phones had contacts, how did teta remember everyone's number?"}</Question><Clock melt={7000} /><Answers choices={q.long ? ['A little notebook by the phone in the kitchen drawer', 'She wrote them all on the fridge with a marker', 'Encyclopaedia Britannica', 'No'] : ['A little notebook by the phone', 'She wrote them on the fridge', 'She called the neighbour', 'She never forgot one']} {...(q.right ? { right: 0, at: 1500, picked: [['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13'], ['p14'], [], ['p15', 'p16']] } : {})} /><CrowdStrip /></>,
+  parts: ({ q }) => <><Backdrop n={(q.n2 as Place) ?? 'slope'} dim={0.3} /><Question top="Question 1 of 12">{q.long ? "Before phones had contacts, how did grandma remember everyone's number, birthday, blood type and favourite dessert?" : "Before phones had contacts, how did grandma remember everyone's number?"}</Question><Clock melt={7000} /><Answers choices={q.long ? ['A little notebook by the phone in the kitchen drawer', 'She wrote them all on the fridge with a marker', 'Encyclopaedia Britannica', 'No'] : ['A little notebook by the phone', 'She wrote them on the fridge', 'She called the neighbour', 'She never forgot one']} {...(q.right ? { right: 0, at: 1500, picked: [['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p11', 'p12', 'p13'], ['p14'], [], ['p15', 'p16']] } : {})} /><CrowdStrip /></>,
   drop: () => <Drop />,
   crowd: ({ q }) => <><Backdrop n="square" dim={0.4} /><Crowd people={people(Number(q.n ?? 30), !!q.long, 6)} w={1780} h={900} /></>,
   place: ({ q }) => <Backdrop n={(q.n2 as Place) ?? 'night'} blur={!!q.blur} dim={Number(q.dim ?? 0)} />,

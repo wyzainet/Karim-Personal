@@ -6,7 +6,7 @@ import type { Award, GameId, PlayerId, Reason, Sum } from './types'
  */
 export const POINTS: Record<Reason, number> = {
   match: 100, near: 50,
-  correct: 100, quick: 50, travel: 50,
+  correct: 100, quick: 50,
   author: 100,
   word: 50, actor: 50, referee: 50, bet: 50,
   truth: 100, bestlie: 100, lie: 50, writer: 50,
@@ -18,8 +18,8 @@ export const POINTS: Record<Reason, number> = {
 
 /** What the phone writes next to the points. */
 export const LABEL: Record<Reason, string> = {
-  match: 'You picked the winner', near: 'So close',
-  correct: 'Right answer', quick: 'Quick', travel: 'Not even your generation',
+  match: 'You picked the winner', near: 'Second place',
+  correct: 'Right answer', quick: 'Quick answer',
   author: 'You fooled the family',
   word: 'Words guessed', actor: 'Great acting', referee: 'Thank you, referee', bet: 'Perfect bet',
   truth: 'You found the truth', bestlie: 'Best lie of the round', lie: 'Your lie worked', writer: 'You wrote it',

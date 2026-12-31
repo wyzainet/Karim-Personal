@@ -10,13 +10,16 @@ export interface LikelyPrompt {
   crown: string
 }
 
-/** Game 5. `choices[0]` is always the right answer; the game shuffles them. */
-export interface ClashQuestion {
+/** Game 5. */
+export const TOPICS = ['animals', 'food', 'world', 'screen', 'science', 'things'] as const
+export type Topic = (typeof TOPICS)[number]
+/** `choices[0]` is always the right answer; the game shuffles them. */
+export interface TriviaQuestion {
   id: string
-  world: Generation
+  topic: Topic
   text: string
   choices: [string, string, string, string]
-  /** 1 easy, 2 medium, 3 starts arguments */
+  /** 1 easy, 2 medium, 3 surprising */
   level: 1 | 2 | 3
   /** one line worth repeating, shown after the answer */
   fact: string
@@ -48,10 +51,8 @@ export interface ActWord {
   kids: boolean
   /** works for a whole team acting together in round 3 */
   group: boolean
-  /** Lebanese word or custom */
-  local?: boolean
 }
-/** Three words that are funny to say while acting; at most one Lebanese word per set. */
+/** Three words that are funny to say while acting. */
 export type NonsenseSet = [string, string, string]
 
 /** Game 2. `text` contains one gap written as ____ . */

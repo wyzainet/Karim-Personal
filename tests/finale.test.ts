@@ -76,7 +76,7 @@ describe('the funny awards', () => {
   })
   it('nobody wins twice while somebody else could still win something', () => {
     const pace = { a: [20, 9, 6, 0], b: [20, 9, 5, 0], c: [20, 9, 0, 5], d: [3, 9, 0, 0] }
-    const sums = [['quick', 3], ['match', 5], ['near', 3], ['travel', 6], ['referee', 2]].map(([reason, n]) => ({ game: 'clash', reason, player: 'a', n, points: 0 })) as any
+    const sums = [['quick', 3], ['match', 5], ['near', 3], ['referee', 2]].map(([reason, n]) => ({ game: 'clash', reason, player: 'a', n, points: 0 })) as any
     const won = pickAwards(facts(['a', 'b', 'c', 'd'], { pace, sums }), [], rng())
     expect(new Set(won.slice().map(w => w.id))).toEqual(new Set(['a', 'b', 'c', 'd']))
     expect(new Set(won.map(w => w.award)).size).toBe(won.length)

@@ -14,11 +14,11 @@ import { After } from '@/ui/tv/Frames'
 import { useStageFit } from '@/ui/tv/stage'
 import tv from '@/ui/tv/tv.module.css'
 
-const NAMES = ['Nour', 'Teta Salma', 'Jeddo Fouad', 'Abdel Rahman K', 'Nour', 'Ziad', 'Karma', 'Jad', 'Tala', 'Sami', 'Yara', 'Omar', 'Lynn', 'Rami', 'Dana', 'Fares', 'Maya', 'Walid', 'Hala', 'Rasha']
+const NAMES = ['Nour', 'Grandma Salma', 'Grandpa Fouad', 'Abdel Rahman K', 'Nour', 'Ziad', 'Karma', 'Jad', 'Tala', 'Sami', 'Yara', 'Omar', 'Lynn', 'Rami', 'Dana', 'Fares', 'Maya', 'Walid', 'Hala', 'Rasha']
 const people = (n: number): PublicPlayer[] => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: NAMES[i % 20]! + (i >= 20 ? ` ${1 + Math.floor(i / 20)}` : ''), look: { animal: ANIMALS[(i * 7 + 15) % 16]!, hat: HATS[(i * 3) % 8]!, tint: TINTS[(i * 5) % 8]! }, photo: null, gen: 'grownups', team: i % Math.min(6, Math.max(2, Math.round(n / 5))) }))
 const WHY: Record<string, Partial<Won>> = {
   halo: { why: '7 people believed this', quote: 'A VERY ANGRY GOAT' }, palette: { why: '5 votes for the best drawing', quote: 'A nervous egg on a diving board', art: 'demo' }, melted: { why: '4 votes for the worst drawing. It was meant to be', quote: 'A camel who is late for a wedding', art: 'demo' },
-  poker: { why: '15 people never guessed whose secret this was', quote: 'My famous kibbeh? From the shop on the corner, every single time.' }, crown: { why: '11 votes for', quote: 'Most likely to send you home with food in a labneh tub, then ask for the tub back' },
+  poker: { why: '15 people never guessed whose secret this was', quote: 'My famous cake? From the shop on the corner, every single time.' }, crown: { why: '11 votes for', quote: 'Most likely to send you home with food in a labneh tub, then ask for the tub back' },
 }
 
 function make(q: URLSearchParams, t: number) {
