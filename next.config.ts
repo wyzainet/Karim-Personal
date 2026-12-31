@@ -9,8 +9,12 @@ const config: NextConfig = {
   headers: async () => process.env.NODE_ENV === 'production'
     ? [{ source: '/:dir(snow|sound|voice)/:file*', headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=172800' }] }]
     : [],
-  // The builders' demo pages would spoil the questions
-  redirects: async () => process.env.VERCEL ? [{ source: '/dev/:path*', destination: '/', permanent: false }] : [],
+  redirects: async () => process.env.VERCEL ? [
+    // The builders' demo pages would spoil the questions
+    { source: '/dev/:path*', destination: '/', permanent: false },
+    // Opened from Vercel's own pages, the show has a long address that asks guests to log in, and the code on the TV would send them there.
+    { source: '/:path((?!api/|_next/).*)', has: [{ type: 'host', value: 'countdown-show-.+\\.vercel\\.app' }], destination: 'https://countdown-show.vercel.app/:path', permanent: false },
+  ] : [],
 }
 
 export default config

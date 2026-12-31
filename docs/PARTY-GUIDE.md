@@ -1,6 +1,9 @@
 # The Countdown Show: party guide
 
 **On the TV:** https://countdown-show.vercel.app/tv
+
+Opened from Vercel, or without `/tv` at the end, you land on the page for the phones. On a laptop press **Open the TV page** there.
+
 **On every phone:** https://countdown-show.vercel.app (or scan the code on the TV)
 
 ## In the afternoon (about 20 minutes)
