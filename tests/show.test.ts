@@ -33,6 +33,36 @@ describe('a whole night', () => {
   })
 })
 
+describe('a rehearsal', () => {
+  const start = (n: Night) => n.svc.host({ pass: n.tv, cmd: { c: 'next' } })
+  const rehearse = async (people: number, bots = 0) => {
+    const n = Night.memory(), v = await n.open(true)
+    for (let i = 0; i < people; i++) await n.join(`P${i}`, 'grownups', i ? undefined : v.hostKey!)
+    if (bots) await n.svc.host({ pass: n.tv, cmd: { c: 'bots', n: bots } })
+    n.t += 5000
+    return n
+  }
+  const count = async (n: Night) => { const l = await n.state(); return [l.players.filter(p => !p.bot).length, l.players.filter(p => p.bot).length, l.state.phase.kind] }
+
+  it('starts with one person, and pretend guests take the empty chairs', async () => {
+    const n = await rehearse(1); await start(n)
+    expect(await count(n)).toEqual([1, 11, 'welcome'])
+  })
+  it('leaves the guests the host called in, and a real crowd, as they are', async () => {
+    for (const [people, bots, want] of [[1, 5, 5], [8, 0, 0], [3, 0, 9], [1, 1, 11]] as const) { const n = await rehearse(people, bots); await start(n); expect(await count(n)).toEqual([people, want, 'welcome']) }
+  })
+  it('two taps at once do not fill the house twice', async () => {
+    const n = await rehearse(1); await Promise.allSettled([start(n), start(n), start(n)])
+    expect((await count(n)).slice(0, 2)).toEqual([1, 11])
+  })
+  it('does not start without a real person, and tonight never gets pretend guests', async () => {
+    await expect(start(await rehearse(0))).rejects.toThrow(/at least 3/)
+    const n = await party(2); n.t += 5000
+    await expect(start(n)).rejects.toThrow(/at least 3/)
+    expect((await n.state()).players.length).toBe(2)
+  })
+})
+
 describe('things that go wrong at parties', () => {
   it('two devices asking for the next screen only move it once', async () => {
     const night = await party(8)

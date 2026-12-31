@@ -11,3 +11,6 @@ export const GAME_INFO: Record<GameId, { number: number; title: string; rule: st
 }
 /** "likely.vote" belongs to a game; "board" does not. */
 export const gameOf = (kind: string): GameId | null => { const g = kind.split('.')[0] as GameId; return kind.includes('.') && g in GAME_INFO ? g : null }
+
+/** One person is enough to try the show out: this many pretend guests take the empty chairs when a rehearsal starts. Guests the host already called in stay as they are. */
+export const fillers = (players: { bot: boolean }[]): number => (players.some(p => !p.bot) && (players.length < 3 || (players.length < 8 && !players.some(p => p.bot))) ? 12 - players.length : 0)

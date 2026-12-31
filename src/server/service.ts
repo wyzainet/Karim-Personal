@@ -5,6 +5,7 @@ import { makeRng } from '@/engine/rng'
 import {
   active, advance, allAnswered, createRoom, ctx, host, lateTeam, mayAdvance, midnightDue, midnightStart, moduleOf, phoneView, tvView, type Change, type Env, type HostCmd, type TvView, type PhoneView,
 } from '@/engine/show'
+import { fillers } from '@/engine/info'
 import { pause, resume } from '@/engine/phase'
 import { plus } from '@/engine/points'
 import { recompute } from '@/engine/score'
@@ -391,7 +392,12 @@ export class Service {
           for (const p of l.players) if (p.photo) await this.store.patchPlayer(code, p.id, { photo: null })
           const f = await this.need(code); n = await this.save(f, { state: f.state, awards: [] }); break
         }
-        case 'next': case 'skip': case 'endgame': case 'finale': { const c = host(this.env(l), cmd); if ('error' in c) throw new Oops(c.error, 409) } n = await this.moveOn(code, s.phase.id, e => host(e, cmd)); break
+        case 'next': case 'skip': case 'endgame': case 'finale': {
+          if (cmd.c === 'next' && s.rehearsal && s.phase.kind === 'lobby' && !s.midnight) { const k = fillers(active(l.players)); if (k) { await this.addBots(code, k); l.players = (await this.need(code)).players } }
+          const c = host(this.env(l), cmd)
+          if ('error' in c) throw new Oops(c.error, 409)
+          n = await this.moveOn(code, s.phase.id, e => host(e, cmd)); break
+        }
         default: {
           const c = host(this.env(l), cmd)
           if ('error' in c) throw new Oops(c.error, 409)

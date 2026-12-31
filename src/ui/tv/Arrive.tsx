@@ -72,7 +72,7 @@ export function LobbyTv() {
       <Board kind="panel" className={w.drop} x={110} y={150} w={740} h={780} fit={false}><div className={s.paper}><Qr url={`${origin}/?c=${code}&h=${hostKey}`} size={620} /></div></Board>
       <Board kind="plank" className={w.swing} x={930} y={110} w={880} h={190} font="display" tone="amber">Host first!</Board>
       <Board kind="panel" className={w.fade} x={930} y={330} w={880} h={410} size={50}>Scan this with the phone you will play on. It gives that phone the buttons that run the show, so nobody else should scan it.</Board>
-      <Board kind="plank" className={w.fade} x={930} y={765} w={880} h={165} size={42}>The family's code comes when you're in.{rehearsal && ' This is a rehearsal: add pretend guests from your phone.'}</Board>
+      <Board kind="plank" className={w.fade} x={930} y={765} w={880} h={165} size={42}>The family's code comes when you're in.{rehearsal && ' Then press Start: pretend guests take the empty chairs.'}</Board>
       <button type="button" className={s.quiet} style={{ left: 930, top: 960 }} onClick={() => setSkip(true)}>Show the family's code now</button>
     </>
   )

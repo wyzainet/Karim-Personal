@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState, type ReactNode } from 'react'
-import { gameOf, GAME_INFO } from '@/engine/info'
+import { fillers, gameOf, GAME_INFO } from '@/engine/info'
 import type { HostPanel, PhoneView } from '@/engine/show'
 import { useClient, usePeople, usePhone } from '../live/useShow'
 import { Btn, Face } from '../kit'
@@ -12,13 +12,14 @@ export const nextLabel = (kind: string): string =>
   kind === 'lobby' ? 'Start the show' : kind === 'seats' ? 'Everyone is sitting. Go!' : kind === 'break' ? "Break's over" : 'Next'
 /** A second tap within a moment of the first: nothing to tell. */
 export const isBusy = (e: unknown) => (e as Error).message === 'busy'
-/** The show needs at least three people. (`view.people` only holds who this screen needs; the host's own list has everybody.) */
-export const enough = (v: PhoneView) => (v.host?.crew.length ?? 0) >= 3
+/** The show needs at least three people; in a rehearsal pretend guests take the empty chairs. (`view.people` only holds who this screen needs; the host's own list has everybody.) */
+export const enough = (v: PhoneView) => v.rehearsal || (v.host?.crew.length ?? 0) >= 3
 /** For the host before the start: how many are in. */
 export function Joined() {
   const { view } = usePhone()
-  const n = view!.host?.crew.length ?? 0
-  return <p style={{ textAlign: 'center' }}><b className={f.num}>{n}</b> {n === 1 ? 'guest is' : 'guests are'} in{enough(view!) ? '.' : ', 3 needed to start.'}</p>
+  const crew = view!.host?.crew ?? [], n = crew.length
+  if (view!.rehearsal && fillers(crew)) return <p style={{ textAlign: 'center' }}>{n === 1 ? 'Alone? No problem.' : <><b className={f.num}>{n}</b> of you are in.</>} Pretend guests take the empty chairs when you start.</p>
+  return <p style={{ textAlign: 'center' }}><b className={f.num}>{n}</b> {n === 1 ? 'guest is' : 'guests are'} in{enough(view!) ? '.' : ', 3 needed to start. To try it alone, open a rehearsal on the TV page.'}</p>
 }
 const clock = (ms: number) => new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Beirut' })
 

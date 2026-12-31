@@ -14,7 +14,7 @@ Opened from Vercel, or without `/tv` at the end, you land on the page for the ph
    - Windows: Settings, System, Power. Set screen and sleep to Never.
 3. Turn on "Do not disturb" on the laptop, and close every other program.
 4. Open https://countdown-show.vercel.app/check in Chrome, on the wifi you will use tonight. Press **Start the check**. It pretends to be 40 phones for about a minute, then tells you how good the internet is. Try the sound and the corners there too.
-5. Open the TV page, press **Rehearse with pretend guests**, and scan the big code with your own phone. Type your name, answer the first questions, then press **Host**, then **Evening**, and add some pretend guests at the bottom. Press **Start the show** and play a few minutes so you know the buttons. The rehearsal uses other questions, so nothing is spoiled for you. When you are done, move the mouse on the TV page and press **End the rehearsal** twice.
+5. Open the TV page, press **Rehearse with pretend guests**, and scan the big code with your own phone. Type your name, answer the first questions and press **Start the show**. You can do this alone: pretend guests take the empty chairs by themselves. (Want a full house? Press **Host**, then **Evening**, and add 20 at the bottom first.) Play a few minutes so you know the buttons. The rehearsal uses other questions, so nothing is spoiled for you. When you are done, move the mouse on the TV page and press **End the rehearsal** twice.
 6. Turn the volume of the laptop and the TV up, and walk to the far side of the room to listen.
 
 ## When the guests arrive
