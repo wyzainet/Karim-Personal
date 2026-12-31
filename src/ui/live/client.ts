@@ -22,9 +22,39 @@ export class ApiError extends Error { constructor(message: string, public status
 
 export async function api<T = any>(op: string, body: object = {}, timeout = 6000, path = '/api/r'): Promise<T> {
   const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op, ...body }), signal: AbortSignal.timeout(timeout) })
-  const j = await r.json().catch(() => ({ error: 'No connection. Trying again…' }))
+  const j = await r.json().catch(() => null)
+  // The show always answers in JSON. Anything else comes from the network in between, so it counts as no connection: whoever asked tries again.
+  if (!j) { if (r.status === 403 || r.status === 429) checkpoint(); throw new ApiError('No connection. Trying again…', 503) }
   if (!r.ok) throw new ApiError(j.error ?? 'Something went wrong.', r.status)
+  stoppedAt = 0
   return j
+}
+
+/**
+ * With a whole family on one Wi-Fi, the hosting's own protection sometimes wants to see a real browser before it lets a phone through.
+ * Only a page that loads can show that, not a request in the background. A small hidden page does it without anybody noticing.
+ * If that doesn't help, the page loads again, once a minute at most: everybody keeps their seat.
+ */
+let stoppedAt = 0, triedAt = -Infinity
+function checkpoint() {
+  if (typeof document === 'undefined') return
+  const t = performance.now()
+  if (!stoppedAt) stoppedAt = t
+  if (t - triedAt > 20_000) {
+    triedAt = t
+    const f = document.createElement('iframe')
+    f.src = `/ok.txt?${Date.now()}`; f.tabIndex = -1; f.ariaHidden = 'true'
+    f.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none'
+    document.body.append(f)
+    setTimeout(() => f.remove(), 18_000)
+  }
+  // the TV gets its screens from the live channel meanwhile and would lose its sound, so it waits longer
+  if (t - stoppedAt < (location.pathname.startsWith('/tv') ? 45_000 : 9000)) return
+  try {
+    if (Date.now() - Number(sessionStorage.getItem('checkpoint') ?? 0) < 60_000) return
+    sessionStorage.setItem('checkpoint', String(Date.now()))
+  } catch { return }
+  location.reload()
 }
 
 /**

@@ -45,7 +45,8 @@ export function useSelfieUpload() {
         try {
           const r = await fetch('/api/photo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pass: c.pass, ...p }), signal: AbortSignal.timeout(20_000) })
           if (r.ok) { if (pending.get() === p || pending.get()?.small === p.small) pending.set(null); void c.check(); void c.op('hello', {}).catch(() => {}); break }
-          if (r.status >= 400 && r.status < 500) { pending.set(null); break }
+          // only the show itself can turn a photo down; a page from the network in between can't
+          if (r.status >= 400 && r.status < 500 && r.headers.get('content-type')?.includes('json')) { pending.set(null); break }
         } catch (e) { if (e instanceof ApiError) break }
         await new Promise(r => setTimeout(r, Math.min(15_000, 1000 * 2 ** i)))
       }
