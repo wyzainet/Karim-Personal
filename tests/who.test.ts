@@ -20,7 +20,7 @@ async function party(n: number, wrote: (i: number) => { q: string; a: string }[]
     const id = await night.join(i ? `P${i}` : 'Host', undefined, i ? undefined : v.hostKey!)
     await night.svc.profile({ pass: night.pass[id]!, secrets: wrote(i) })
   }
-  for (const game of ['likely', 'clash', 'act', 'bluff', 'doodle'] as const) await night.svc.host({ pass: night.tv, cmd: { c: 'plan', game, skip: true } })
+  for (const game of ['likely', 'imposter', 'clash', 'act', 'bluff', 'doodle'] as const) await night.svc.host({ pass: night.tv, cmd: { c: 'plan', game, skip: true } })
   return night
 }
 const until = async (night: Night, ok: (p: { kind: string; practice: boolean }) => boolean) => { for (let i = 0; i < 40; i++) { const p = await night.step([]); if (ok(p)) return (await night.state()) } throw new Error('never came') }

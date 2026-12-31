@@ -42,7 +42,7 @@ async function insist<T>(f: () => Promise<T>, onWait: () => void): Promise<T> {
 }
 type Lost = Pick<PublicPlayer, 'id' | 'name' | 'look' | 'photo'>
 
-export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: string | null }) {
+export function Join({ onIn, notice, host: known }: { onIn: (pass: string) => void; notice?: string | null; /** from the host's private link: the show on the TV, and the key that makes this phone the host's */ host?: { code: string; hostKey: string } }) {
   const [code, setCode] = useState('')
   const [room, setRoom] = useState<{ code: string; started: boolean; lost: Lost[] } | null>(null)
   const [step, setStep] = useState<'code' | 'you' | 'name'>('code')
@@ -70,8 +70,8 @@ export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: 
     keep(readDraft())
     setHere({ laptop: matchMedia('(min-width: 900px) and (pointer: fine)').matches, host: location.host })
     const q = new URLSearchParams(location.search)
-    const c = q.get('c')?.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4)
-    setHostKey(q.get('h') ?? undefined)
+    const c = known?.code ?? q.get('c')?.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4)
+    setHostKey(known?.hostKey ?? q.get('h') ?? undefined)
     if (c?.length === 4) { setCode(c); void find(c) }
   }, [])
 
@@ -116,7 +116,7 @@ export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: 
             {weak && <div className={s.note} role="status">Weak connection, still trying…</div>}
             <div className={s.big} style={{ textAlign: 'center' }}>Already playing?</div>
             <p style={{ textAlign: 'center', margin: '4px 0 12px' }}>Tap your picture.</p>
-            <div className={`${f.lost} ${s.scroll} ${s.more}`} data-list>{lost.map(p => <button key={p.id} type="button" disabled={busy} onClick={() => void enter('reclaim', { id: p.id })}><PhoneFace p={p} size={66} /><span>{p.name}</span></button>)}</div>
+            <div className={`${f.lost} ${s.scroll} ${s.more}`} data-list>{lost.map(p => <button key={p.id} type="button" disabled={busy} onClick={() => void enter('reclaim', { id: p.id, hostKey })}><PhoneFace p={p} size={66} /><span>{p.name}</span></button>)}</div>
             <div style={{ paddingTop: 12 }}><Btn kind="main" disabled={busy} onClick={() => setStep('name')}>No, I'm new</Btn></div>
           </>
         )}
@@ -129,7 +129,7 @@ export function Join({ onIn, notice }: { onIn: (pass: string) => void; notice?: 
               <div className={s.gens}>{GENS.map(g => <button key={g.id} type="button" className={s.gen} disabled={busy} aria-pressed={gen === g.id} onClick={() => { keep({ gen: g.id }); (document.activeElement as HTMLElement | null)?.blur?.() }}>{g.name}<small>{g.hint}</small></button>)}</div>
             </fieldset>
             <p className={s.small}>Sharing one phone? Use both names, like "Nour + Adam".</p>
-            {twin && <Btn disabled={busy} onClick={() => void enter('reclaim', { id: twin.id })}><PhoneFace p={twin} size={44} />That's me, I'm {twin.name}</Btn>}
+            {twin && <Btn disabled={busy} onClick={() => void enter('reclaim', { id: twin.id, hostKey })}><PhoneFace p={twin} size={44} />That's me, I'm {twin.name}</Btn>}
             <Btn kind="main" type="submit" disabled={busy || !name.trim() || !gen}>{busy ? weak ? 'Weak connection, still trying…' : 'Coming in…' : failed ? 'Try again' : 'Join the party'}</Btn>
           </form>
         )}

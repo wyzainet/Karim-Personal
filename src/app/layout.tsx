@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 
 export const metadata: Metadata = {
   title: 'The Countdown Show',
-  description: 'Six games to midnight, for the whole family.',
+  description: 'Seven games to midnight, for the whole family.',
   robots: { index: false, follow: false },
 }
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#13204a' }

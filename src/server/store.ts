@@ -15,6 +15,8 @@ export interface Store {
   submit(code: string, s: { phaseId: string; player: PlayerId; key: string; value: unknown; mode: 'first' | 'last'; at: number }): Promise<'ok' | 'closed' | 'paused' | 'moved'>
   addPlayer(code: string, p: Player): Promise<'ok' | 'name'>
   patchPlayer(code: string, id: PlayerId, patch: Partial<Pick<Player, 'name' | 'look' | 'photo' | 'gen' | 'team' | 'secrets' | 'host' | 'removed'>>): Promise<'ok' | 'name'>
+  /** shows with an open TV page, heard from in the last `ms`: the one with the most real guests first, then the newest */
+  onTv(ms: number): Promise<string[]>
   /** note a sign of life and return the room's version, cheaply */
   seen(code: string, who: PlayerId | 'tv', hidden: boolean): Promise<{ now: number; v: number } | null>
   putMedia(code: string, m: Media, rev?: number): Promise<void>

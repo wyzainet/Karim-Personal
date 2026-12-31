@@ -11,7 +11,7 @@ async function open(n: number, o: { practice?: boolean; short?: boolean; rehears
   await night.join('Host', 'grownups', v.hostKey!)
   for (let i = 1; i < n; i++) await night.join(`P${i}`)
   const host = (cmd: object) => night.svc.host({ pass: night.tv, cmd: cmd as any })
-  for (const game of ['likely', 'clash', 'who', 'bluff', 'doodle']) await host({ c: 'plan', game, skip: true })
+  for (const game of ['likely', 'imposter', 'clash', 'who', 'bluff', 'doodle']) await host({ c: 'plan', game, skip: true })
   if (o.short) await host({ c: 'plan', game: 'act', short: true })
   if (!o.practice) await host({ c: 'practice', on: false })
   for (let i = 0; i < 12; i++) if ((await night.step()).kind.startsWith('act.')) return night

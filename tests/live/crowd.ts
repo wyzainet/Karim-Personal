@@ -87,7 +87,7 @@ const results: Record<string, number> = {}
 const sendT: number[] = []
 let done = '', kinds: string[] = []
 const end = Date.now() + MINUTES * 60_000
-if (SHORT) for (const game of ['likely', 'clash', 'who', 'act', 'bluff', 'doodle']) await tv.host({ c: 'plan', game, short: true } as any).catch(e => console.log(e.message))
+if (SHORT) for (const game of ['likely', 'imposter', 'clash', 'who', 'act', 'bluff', 'doodle']) await tv.host({ c: 'plan', game, short: true } as any).catch(e => console.log(e.message))
 await tv.host({ c: 'next' }).catch(e => console.log('start', e.message))
 while (Date.now() < end) {
   await wait(100)

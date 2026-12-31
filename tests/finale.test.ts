@@ -230,7 +230,7 @@ describe('the keepsake page', () => {
     expect(k.podium[0]!.place).toBe(1)
     expect(k.podium[0]!.total).toBeGreaterThan(0)
     expect(k.awards.length).toBe(8)
-    expect(k.games.length).toBe(6)
+    expect(k.games.length).toBe(7)
     expect(k.drawings.length).toBeGreaterThan(3)
     expect(k.capsule).toMatchObject({ n: 1, wishes: null })
     const all = JSON.stringify(k), l = await night.state()

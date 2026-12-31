@@ -9,7 +9,7 @@ import s from './phone.module.css'
 import f from './frames.module.css'
 
 export const nextLabel = (kind: string): string =>
-  kind === 'lobby' ? 'Start the show' : kind === 'seats' ? 'Everyone is sitting. Go!' : kind === 'break' ? "Break's over" : 'Next'
+  kind === 'lobby' ? 'Start the show' : kind === 'seats' ? 'Everyone is sitting. Go!' : kind === 'break' ? "Break's over" : kind === 'board' ? 'Next game' : 'Next'
 /** A second tap within a moment of the first: nothing to tell. */
 export const isBusy = (e: unknown) => (e as Error).message === 'busy'
 /** The show needs at least three people; in a rehearsal pretend guests take the empty chairs. (`view.people` only holds who this screen needs; the host's own list has everybody.) */
@@ -64,7 +64,7 @@ export function HostSheet({ onClose, tab: first = 'show' }: { onClose: () => voi
       </div>
       <div key={tab} className={`${s.scroll} ${s.stack}`} style={{ flex: 1, minHeight: 0, alignContent: 'start', padding: '14px 0 60px' }}>
         {tab === 'show' && <ShowTab h={h} run={run} />}
-        {tab === 'games' && <GamesTab h={h} run={run} />}
+        {tab === 'games' && <><PickGame h={h} run={run} onDone={onClose} /><GamesTab h={h} run={run} /></>}
         {tab === 'people' && <PeopleTab h={h} run={run} />}
       </div>
       {note}
@@ -124,6 +124,25 @@ function Switch({ at, onPick, options }: { at: string; onPick: (id: string) => v
   return <div className={s.row}>{options.map(([id, label]) => <Btn key={id} kind="soft" on={at === id} aria-pressed={at === id} onClick={() => onPick(id)}>{label}</Btn>)}</div>
 }
 
+/** Any game that hasn't been played yet, in any order. It starts at once; before the first game it moves to the front. */
+function PickGame({ h, run, onDone }: { h: HostPanel; run: Run; onDone: () => void }) {
+  const { view } = usePhone(), kind = view!.phase.kind
+  const early = ['lobby', 'welcome', 'teams'].includes(kind), playing = gameOf(kind) ?? (['title', 'tutorial', 'ready'].includes(kind) ? (view!.data as { game?: string }).game : null)
+  const left = h.plan.filter(p => !p.done && p.game !== playing), first = h.plan.find(p => !p.skip)?.game
+  if (!left.length || kind === 'after' || kind.startsWith('finale.')) return null
+  const real = !!gameOf(kind) && !view!.phase.practice
+  const go = (game: string, title: string) => void run({ c: 'play', game }, early ? `${title} comes first` : undefined).then(() => { if (!early) onDone() })
+  return (
+    <div className={s.card}>
+      <h3>{early ? 'Which game comes first?' : 'Play this game now'}</h3>
+      {!early && <p className={s.small}>{real ? `This ends ${GAME_INFO[playing as keyof typeof GAME_INFO].title}. The points so far count.` : 'It starts on the TV as soon as you tap.'}</p>}
+      <div className={s.stack} style={{ gap: 11 }}>
+        {left.map(p => { const t = GAME_INFO[p.game].title; return real ? <Sure key={p.game} ask={`Stop and play ${t}?`} onYes={() => go(p.game, t)}>{t}</Sure> : <Btn key={p.game} kind="soft" on={early && p.game === first} onClick={() => go(p.game, t)}>{t}</Btn> })}
+      </div>
+    </div>
+  )
+}
+
 function GamesTab({ h, run }: { h: HostPanel; run: Run }) {
   const { view } = usePhone()
   return (
@@ -136,7 +155,7 @@ function GamesTab({ h, run }: { h: HostPanel; run: Run }) {
         const g = GAME_INFO[p.game], now = gameOf(view!.phase.kind) === p.game
         return (
           <div key={p.game} className={s.card} style={{ opacity: p.done ? 0.6 : 1 }}>
-            <h3><span className={f.num}>{g.number}</span> {g.title}</h3>
+            <h3>{g.title}</h3>
             {p.done ? <p>Played</p> : now ? <p>On the TV now</p>
               : <Switch at={p.skip ? 'skip' : p.short ? 'short' : 'full'} onPick={x => void run({ c: 'plan', game: p.game, short: x === 'short', skip: x === 'skip' })} options={[['full', 'Full'], ['short', 'Short'], ['skip', 'Skip']]} />}
           </div>

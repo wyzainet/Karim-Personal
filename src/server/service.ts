@@ -15,6 +15,7 @@ import { makePass, newCode, newId, newPin, readPass, ticketId, topicFor } from '
 import { withPhoto } from '@/engine/finale'
 import { keepsakeOf, keepToken, readKeepToken, WISH_MAX, wishId } from './keepsake'
 import { cleanName, cleanText, isRude } from './text'
+import { HOST_LINK, opensHost } from './hostlink'
 import type { Live, LiveInfo, LiveMessage } from './live'
 import type { Loaded, Store } from './store'
 
@@ -25,9 +26,11 @@ export interface Reply { now: number; v?: number; view?: View; live?: Record<str
 const TV_LOST_MS = 9_000
 /** A show whose TV page was closed (the laptop opened a newer one) must not be started from a phone that is still in it. */
 const TV_GONE_MS = 25_000
+/** The host's link looks for a show whose TV page said something this recently. */
+const TV_ON_MS = 30_000
 
 export class Service {
-  constructor(private store: Store, private live: Live, private secret: string, private build = 'dev') {}
+  constructor(private store: Store, private live: Live, private secret: string, private build = 'dev', private hostLink = HOST_LINK) {}
 
   // ---------- small helpers ----------
   private env = (l: Loaded): Env => ({ now: l.now, state: l.state, players: l.players, subs: l.subs, sums: l.sums })
@@ -167,11 +170,12 @@ export class Service {
   }
 
   /** "Is this you?": take a quiet player back on a new phone. */
-  async reclaim(b: { code: string; id: string }) {
+  async reclaim(b: { code: string; id: string; hostKey?: string }) {
     const l = await this.need(String(b.code).toUpperCase())
     const p = l.players.find(q => q.id === b.id && !q.removed && !q.bot)
     if (!p) throw new Oops('That player has left.', 404)
     if (l.now - p.seenAt < 15_000) throw new Oops(`${p.name} is playing on another phone right now.`, 409)
+    if (b.hostKey && b.hostKey === l.state.hostKey && !p.host) { await this.store.patchPlayer(l.state.code, p.id, { host: true }); await this.refresh(l.state.code) }
     const pass = makePass(this.secret, l.state.code, p.id)
     return { ...(await this.hello(pass)), pass }
   }
@@ -347,6 +351,21 @@ export class Service {
   async media(id: string) { const m = await this.store.getMedia(id); return m?.kind === 'wish' ? null : m }
 
   // ---------- the host ----------
+  /**
+   * The host's private link. It has no code in it: whichever show is on the TV right now is the one. A phone that already has a seat
+   * there keeps it and gets the buttons; a new phone is told the code and the key it joins with. No TV yet: the phone asks again.
+   */
+  async crown(b: { word: string; pass?: string }) {
+    if (!opensHost(b.word, this.hostLink)) throw new Oops("This host link isn't right. Scan the code on the TV to join as a player.", 403)
+    const mine = readPass(this.secret, b.pass), on = await this.store.onTv(TV_ON_MS)
+    const code = mine && on.includes(mine.code) ? mine.code : on[0]
+    if (!code) return { now: await this.store.now(), wait: true }
+    const l = await this.need(code), me = mine?.code === code && l.players.find(p => p.id === mine.who && !p.removed)
+    if (!me) return { now: l.now, code, hostKey: l.state.hostKey }
+    if (!me.host) { await this.store.patchPlayer(code, me.id, { host: true }); await this.refresh(code) }
+    return { now: l.now, code, pass: b.pass }
+  }
+
   async pin(b: { pass: string; pin: string }): Promise<Reply> {
     const { code, who } = this.who(b.pass)
     const l = await this.need(code)
@@ -365,7 +384,7 @@ export class Service {
       const { cmd } = b
       const s = l.state
       // a double tap, or a tap that crossed with the timer, must not skip a screen
-      if (['next', 'skip', 'endgame', 'finale', 'break'].includes(cmd.c) && b.phaseId && b.phaseId !== s.phase.id) return { now: l.now, v: l.v, view: this.viewFor(l, who) }
+      if (['next', 'skip', 'endgame', 'finale', 'break', 'play'].includes(cmd.c) && b.phaseId && b.phaseId !== s.phase.id) return { now: l.now, v: l.v, view: this.viewFor(l, who) }
       const done = (n: Loaded): Reply => ({ now: n.now, v: n.v, result: 'ok', view: this.viewFor(n, who) })
       const commit = (state: Loaded['state'], extra: Partial<Change> = {}) => this.save(l, { state, awards: [], ...extra })
       let n: Loaded | null = null
@@ -394,7 +413,7 @@ export class Service {
           for (const p of l.players) if (p.photo) await this.store.patchPlayer(code, p.id, { photo: null })
           const f = await this.need(code); n = await this.save(f, { state: f.state, awards: [] }); break
         }
-        case 'next': case 'skip': case 'endgame': case 'finale': {
+        case 'next': case 'skip': case 'endgame': case 'finale': case 'play': {
           if (cmd.c === 'next' && s.phase.kind === 'lobby' && !s.midnight && who !== 'tv' && l.now - l.tvSeen > TV_GONE_MS) throw new Oops('This show is not on the TV right now. Look at the laptop, and scan the code you see there.', 409)
           if (cmd.c === 'next' && s.rehearsal && s.phase.kind === 'lobby' && !s.midnight) { const k = fillers(active(l.players)); if (k) { await this.addBots(code, k); l.players = (await this.need(code)).players } }
           const c = host(this.env(l), cmd)

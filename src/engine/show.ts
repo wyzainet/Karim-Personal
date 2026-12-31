@@ -221,11 +221,15 @@ function step(e0: Env): Change {
     case 'ready': return applyStep(e, GAMES[currentGame(s)!]!.start(ctx(e)), false)
     // the board after the last game would give the podium away
     case 'winners': if (nextIndex(s) < 0) return { state: startFinale(e), awards: [] }
-      return { state: go(fitClock(s, active(e.players).length, e.now), { kind: 'board', secs: 24, say: [`board-${1 + (s.results.length % 4)}`] }, e.now), awards: [] }
+      // somebody is there to choose the next game: the leaderboard stays up long enough for that
+      return { state: go(fitClock(s, active(e.players).length, e.now), { kind: 'board', secs: ctx(e).here.some(p => p.host && !p.bot) ? BOARD_HOST_SECS : 24, say: [`board-${1 + (s.results.length % 4)}`] }, e.now), awards: [] }
     case 'board': return { state: afterBoard(e), awards: [] }
     default: return { state: s, awards: [] }
   }
 }
+
+/** How long the leaderboard waits for the host to choose. Then the evening goes on with the next game on the list. */
+export const BOARD_HOST_SECS = 90
 
 /** After the leaderboard: the food break, the next game, or the finale. */
 function afterBoard(e: Env): RoomState {
@@ -264,7 +268,7 @@ export function etaMs(s: RoomState, n: number, now: number, whole = false): numb
 const breakEnd = (e: Env, s: RoomState) =>
   e.now + Math.max(5 * 60_000, Math.min(BREAK_MS, Math.floor((s.finishBy - etaMs({ ...s, breakTaken: true }, active(e.players).length, e.now)) / 60_000) * 60_000))
 
-const SHORTEN: GameId[] = ['bluff', 'doodle', 'act', 'clash', 'who', 'likely']
+const SHORTEN: GameId[] = ['bluff', 'doodle', 'act', 'clash', 'who', 'likely', 'imposter']
 /** Shorten what's left, least painful first, until the finale lands before the finish time. Never touches a choice the host made. With five or six teams Act It Out takes nearly half an hour, and two turns for each team are plenty: then it goes first. */
 export function fitClock(s: RoomState, n: number, now: number): RoomState {
   // once it is the new year there is nothing left to be in time for: what was left out stays out, and nothing else goes
@@ -292,11 +296,11 @@ export type HostCmd =
   | { c: 'next' } | { c: 'pause' } | { c: 'resume' } | { c: 'skip' } | { c: 'undo' } | { c: 'endgame' } | { c: 'break' } | { c: 'finale' }
   | { c: 'midnight'; on: boolean } | { c: 'midnightOff'; off: boolean }
   | { c: 'plan'; game: GameId; short?: boolean; skip?: boolean } | { c: 'finishBy'; at: number } | { c: 'tvDelay'; ms: number }
-  | { c: 'breakMore' } | { c: 'toLobby' } | { c: 'practice'; on: boolean }
+  | { c: 'play'; game: GameId } | { c: 'breakMore' } | { c: 'toLobby' } | { c: 'practice'; on: boolean }
 
 export function host(e: Env, cmd: HostCmd): Change | { error: string } {
   // whoever sends the show somewhere else also wants to see it: the countdown leaves the TV
-  if (e.state.midnight && ['skip', 'endgame', 'break', 'finale'].includes(cmd.c)) e = { ...e, state: { ...e.state, midnight: null, midnightDone: e.state.midnightDone || e.now >= e.state.midnightAt } }
+  if (e.state.midnight && ['skip', 'endgame', 'break', 'finale', 'play'].includes(cmd.c)) e = { ...e, state: { ...e.state, midnight: null, midnightDone: e.state.midnightDone || e.now >= e.state.midnightAt } }
   const s = e.state
   const same = (state: RoomState): Change => ({ state, awards: [] })
   switch (cmd.c) {
@@ -344,6 +348,22 @@ export function host(e: Env, cmd: HostCmd): Change | { error: string } {
       const r = isGame(s.phase.kind) && !s.practice ? applyStep(e, ending(e), false) : same(s), t = r.state
       return { state: go(t, { kind: 'break', secs: null, say: ['break'] }, e.now, { breakTaken: true, game: null, practice: false, gi: t.plan[t.gi] && !t.plan[t.gi]!.done ? t.gi - 1 : t.gi, frame: { until: breakEnd(e, t) } }), awards: r.awards }
     }
+    case 'play': {
+      const p = s.plan.find(x => x.game === cmd.game), kind = s.phase.kind
+      if (!p || p.done) return { error: 'That game has already been played.' }
+      if (kind === 'after' || kind.startsWith('finale.')) return { error: 'The games are over for tonight.' }
+      if (GAMES[p.game]?.able?.(ctx(e)) === false) return { error: 'Not enough people have answered their secret questions for that game yet.' }
+      if (p.game === currentGame(s) && (isGame(kind) || kind === 'title' || kind === 'tutorial' || kind === 'ready')) return { error: 'That game is on the TV right now.' }
+      // before the first game: it only moves to the front
+      if (['lobby', 'welcome', 'teams'].includes(kind)) return same({ ...s, plan: [{ ...p, skip: false, late: false, lock: true }, ...s.plan.filter(x => x !== p)] })
+      // a real game that has begun is counted as it stands; one that hasn't comes back later
+      const r = isGame(kind) && !s.practice ? applyStep(e, ending(e), false) : same(s), t = r.state
+      const gi = t.plan[t.gi] && !t.plan[t.gi]!.done ? t.gi - 1 : t.gi, is = (x: { game: GameId }) => x.game === p.game
+      const before = t.plan.slice(0, gi + 1).filter(x => !is(x)), after = t.plan.slice(gi + 1).filter(x => !is(x))
+      const plan = [...before, { ...p, skip: false, late: false }, ...after]
+      const f = fitClock({ ...t, plan, gi: before.length, frame: { until: e.now } }, active(e.players).length, e.now)
+      return { state: go(f, { kind: 'title', secs: 6, say: [`title-${p.game}`] }, e.now, { gi: before.length, game: null, frame: null, practice: false }), awards: r.awards }
+    }
     case 'breakMore': return s.phase.kind === 'break' ? same({ ...s, frame: { until: Math.max(e.now, (s.frame as { until: number }).until) + 5 * 60_000 } }) : { error: 'Not on a break.' }
     case 'finale': {
       const r = isGame(s.phase.kind) ? applyStep(e, ending(e), false) : same(s)
@@ -387,7 +407,7 @@ function frameData(e: Env): Record<string, unknown> {
   const s = e.state
   const game = currentGame(s)
   switch (s.phase.kind) {
-    case 'title': case 'tutorial': case 'ready': return { game, info: game && GAME_INFO[game], ready: e.subs.filter(x => x.key === 'a').map(x => x.player), short: s.plan[s.gi]?.short }
+    case 'title': case 'tutorial': case 'ready': return { game, info: game && { ...GAME_INFO[game], number: gamesLeft(s) }, ready: e.subs.filter(x => x.key === 'a').map(x => x.player), short: s.plan[s.gi]?.short }
     case 'winners': {
       const r = s.results.at(-1)
       // only what this screen shows: the full result would give totals away before the podium
@@ -410,10 +430,13 @@ function frameData(e: Env): Record<string, unknown> {
   }
 }
 
+/** The countdown of the evening: how many games are still to come, the one on the TV included. The host may play them in any order. */
+export const gamesLeft = (s: RoomState) => Math.max(1, s.plan.filter((p, i) => !p.done && (i === s.gi || !p.skip)).length)
+
 export function levelOf(s: RoomState): number {
   if (s.phase.kind.startsWith('finale.') || s.phase.kind === 'after') return 0
   const g = currentGame(s)
-  return g ? GAME_INFO[g].number : 6
+  return g ? gamesLeft(s) : s.plan.filter(p => !p.skip).length
 }
 
 /** From the start of the last game until the winner stands on the podium, nobody sees totals or places. */

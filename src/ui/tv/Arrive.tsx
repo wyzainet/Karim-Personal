@@ -54,26 +54,26 @@ function useHello(people: PublicPlayer[]) {
   return name
 }
 
-/** First the host's private code, then the family's. */
+/** The code the family scans. Everybody who scans it is a player; the host comes in with a private link. */
 export function LobbyTv() {
   const { view } = useTv()
   const origin = useOrigin()
   const { code, hostKey, people, rehearsal } = view!
-  const [skip, setSkip] = useState(false), [fresh] = useState(() => new Set(people.map(p => p.id)))
+  const [asHost, setAsHost] = useState(false), [fresh] = useState(() => new Set(people.map(p => p.id)))
   const hello = useHello(people)
   const lit = useArt('facade_lit')
   useEffect(() => { music('lobby') }, [])
   const rooms = useMemo(() => { const r = new Map<number, PublicPlayer[]>(); people.forEach((p, i) => { const k = ORDER[i % 24]!; r.set(k, [...(r.get(k) ?? []), p]) }); return [...r] }, [people])
   if (!origin) return <Backdrop n="facade_dark" />
   const site = origin.replace(/^https?:\/\//, ''), n = people.length
-  if (hostKey && !skip) return (
+  if (hostKey && asHost) return (
     <>
       <Backdrop n="facade_dark" dim={0.35} />
       <Board kind="panel" className={w.drop} x={110} y={150} w={740} h={780} fit={false}><div className={s.paper}><Qr url={`${origin}/?c=${code}&h=${hostKey}`} size={620} /></div></Board>
-      <Board kind="plank" className={w.swing} x={930} y={110} w={880} h={190} font="display" tone="amber">Host first!</Board>
+      <Board kind="plank" className={w.swing} x={930} y={110} w={880} h={190} font="display" tone="amber">Only for the host</Board>
       <Board kind="panel" className={w.fade} x={930} y={330} w={880} h={410} size={50}>Scan this with the phone you will play on. It gives that phone the buttons that run the show, so nobody else should scan it.</Board>
-      <Board kind="plank" className={w.fade} x={930} y={765} w={880} h={165} size={42}>The family's code comes when you're in.{rehearsal && ' Then press Start: pretend guests take the empty chairs.'}</Board>
-      <button type="button" className={s.quiet} style={{ left: 930, top: 960 }} onClick={() => setSkip(true)}>Show the family's code now</button>
+      <Board kind="plank" className={w.fade} x={930} y={765} w={880} h={165} size={42}>The family's code comes back when you're in.{rehearsal && ' Then press Start: pretend guests take the empty chairs.'}</Board>
+      <button type="button" className={s.quiet} style={{ left: 930, top: 960 }} onClick={() => setAsHost(false)}>Back to the family's code</button>
     </>
   )
   return (
@@ -89,6 +89,8 @@ export function LobbyTv() {
       <Board kind="tag" className={w.up} x={40} y={990} w={672} h={86} size={44} style={{ ['--d' as string]: '700ms' }}>or open {site}</Board>
       <div aria-label={`Code ${code}`}>{[...code].map((ch, i) => <Knit key={i} text={ch} w={104} h={132} cap={19} bg={['#23573f', '#22497e', '#b8322a', '#a8701c'][i % 4]} className={w.pop} style={{ ['--d' as string]: `${900 + i * 130}ms` }} x={728} y={392 + i * 146} />)}</div>
       {lit && rooms.map(([k, ps]) => <Window key={k} at={WIN[k]!} people={ps} delay={fresh.has(ps[0]!.id) ? 300 + ORDER.indexOf(k) * 70 : 0} />)}
+      {/* a way in for the host without the private link, only for whoever has the laptop's mouse */}
+      {hostKey && <button type="button" className={s.quiet} style={{ left: 1560, top: 14 }} onClick={() => setAsHost(true)}>Host code</button>}
       <Board kind="plank" x={1010} y={968} w={760} h={104} size={56} lines={1}>{hello ? <span key={hello} className={s.inline}>Welcome, {hello}!</span> : n === 0 ? 'Nobody home yet. Be the first!' : n === 1 ? 'One person is here' : `${n} people are here`}</Board>
     </>
   )
@@ -110,7 +112,7 @@ export function Welcome() {
       <Knit {...SHOW} className={w.slam} style={at(2300)} x={340} y={180} />
       <Puff at={2520} x={960} y={520} power={1.5} w={1100} n={90} />
       <Choir people={view!.people} from={700} />
-      <Board kind="plank" className={w.up} style={{ ...at(3700), zIndex: 20 }} x={360} y={934} w={1200} h={130} size={58} lines={1}>Six games. One winner. One new year.</Board>
+      <Board kind="plank" className={w.up} style={{ ...at(3700), zIndex: 20 }} x={360} y={934} w={1200} h={130} size={58} lines={1}>Seven games. One winner. One new year.</Board>
     </>
   )
 }

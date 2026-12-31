@@ -5,11 +5,11 @@
  */
 export const SCRIPT: Record<string, string> = {
   // ---------- The start of the evening ----------
-  welcome: "Good evening, everyone, and welcome to The Countdown Show! Six games, one leaderboard, and one winner. Phones ready? Let's begin.",
+  welcome: "Good evening, everyone, and welcome to The Countdown Show! Phones ready? Let's begin.",
   teams: 'Time to make the teams. The computer mixes everybody up, so nobody gets picked last.',
   seats: 'Find your team and sit together. You are going to need each other.',
   // ---------- Game 6, Most Likely To ----------
-  'title-likely': 'Game six: Most Likely To! How well do we really know each other?',
+  'title-likely': 'Most Likely To! How well do we really know each other?',
   'how-likely-1': 'Read the question and think: who in this room would do that?',
   'how-likely-2': 'Vote for that person on your phone, and yes, you can pick yourself.',
   'how-likely-3': 'If your person gets the most votes, they win the hat and you win one hundred points. Second place is worth fifty.',
@@ -105,8 +105,13 @@ export const SCRIPT: Record<string, string> = {
   'likely-speech-2': 'The family has spoken. Your defence, please.',
   'likely-speech-3': 'This is your chance to explain.',
   'likely-speech-4': 'No hiding now. Any last words?',
+  // ---------- The Imposter (not recorded yet: the words are on the screen) ----------
+  'title-imposter': 'The Imposter! Everybody gets the same secret word, except for a few people.',
+  'how-imposter-1': 'Look at your phone, and show nobody. Everybody gets the same secret word, but the imposters only learn that they are the imposter.',
+  'how-imposter-2': 'When the TV calls your name, say one word about it, out loud. Not too easy, or the imposters find out what it is.',
+  'how-imposter-3': 'Then vote for the imposter. Every good vote is one hundred points. But a caught imposter who guesses the word wins it all.',
   // ---------- Game 5, Generation Clash ----------
-  'title-clash': "Game five: Trivia Race! Six topics, one race. Let's find out which team knows the most.",
+  'title-clash': "Trivia Race! Six topics, one race. Let's find out which team knows the most.",
   'how-clash-1': 'Read the question on the TV and tap the right answer on your phone.',
   'how-clash-2': 'A right answer is worth one hundred points, and fifty more if you are quick.',
   'how-clash-3': "Right answers move your team's sledge. The team that gets furthest wins a star.",
@@ -166,7 +171,7 @@ export const SCRIPT: Record<string, string> = {
   'clash-most-tyres': 'Which company makes the largest number of tyres in the world?',
   'clash-practice-legs': 'How many legs does a spider have?',
   // ---------- Game 4, Who Said That? ----------
-  'title-who': 'Game four: Who Said That? Remember the questions you answered when you arrived? Here come the answers.',
+  'title-who': 'Who Said That? Remember the questions you answered when you arrived? Here come the answers.',
   'how-who-1': 'Somebody in this room wrote this, and now everyone can read it.',
   'how-who-2': 'Tap the person who wrote it, and if it was you, keep a straight face.',
   'how-who-3': 'A right guess wins one hundred points. And if at least half of you guess wrong, the person who wrote it wins one hundred.',
@@ -187,7 +192,7 @@ export const SCRIPT: Record<string, string> = {
   'who-not-for-me': 'Everybody loves this, except one person here.',
   'who-means-home': 'For one of us, this feels like home.',
   // ---------- Game 3, Act It Out ----------
-  'title-act': 'Game three: Act It Out! Everybody up. It is time to move.',
+  'title-act': 'Act It Out! Everybody up. It is time to move.',
   'how-act-1': 'One person sees a secret word on their phone, and acts it out for their team.',
   'how-act-2': 'The team shouts guesses, as many as they like. Wrong guesses cost nothing.',
   'how-act-3': 'Only the secret word counts. When somebody says it, the referee taps the button. Everyone in the team wins fifty points, and the next word comes.',
@@ -205,7 +210,7 @@ export const SCRIPT: Record<string, string> = {
   'act-wow-2': 'Wow. Have you been practising at home?',
   'act-total': "The stage is closed. Let's count the words.",
   // ---------- Game 2, Bluff ----------
-  'title-bluff': 'Game two: Bluff! Tonight, you win points for telling a good lie.',
+  'title-bluff': 'Bluff! Tonight, you win points for telling a good lie.',
   'how-bluff-1': 'A true story has a word missing. Write a lie that sounds real. Then each team picks its best one.',
   'how-bluff-2': 'The true answer hides among the lies. Find it, and win one hundred points.',
   'how-bluff-3': "If anyone believes your team's lie, they fall in the water, and your whole team wins fifty. The best lie wins one hundred.",
@@ -246,7 +251,7 @@ export const SCRIPT: Record<string, string> = {
   'bluff-pick-2': 'Somebody in this room is lying to you. Where is the truth?',
   'bluff-pick-3': 'Choose where you stand. And dress warm.',
   // ---------- Game 1, Doodle Disaster ----------
-  'title-doodle': 'Game one, the last game of the year: Doodle Disaster! You do not need to be good at drawing. It is more fun if you are not.',
+  'title-doodle': 'Doodle Disaster! You do not need to be good at drawing. It is more fun if you are not.',
   'how-doodle-1': 'Draw what your phone tells you, with one finger.',
   'how-doodle-2': 'Everyone guesses what it is. A right guess is one hundred points, and if at least half of you get it, the artist wins one hundred too.',
   'how-doodle-3': 'Then we vote for the biggest disaster and the best portrait. Each of them wins one hundred points.',

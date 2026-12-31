@@ -104,13 +104,14 @@ export const bar = (col: string, w: number, h: number) => keep(`bar|${col}|${w}|
   return c
 })
 
-// ---------- the six knitted patches ----------
+// ---------- the seven knitted patches ----------
 type G = CanvasRenderingContext2D
 const dot = (g: G, x: number, y: number, r: number) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }
 const oval = (g: G, x: number, y: number, a: number, b: number, t = 0) => { g.beginPath(); g.ellipse(x, y, a, b, t, 0, 7); g.fill() }
 const W = '#fff6e6', R = '#c23a2e', A = '#ffc24d', N = '#17223f', O = '#e8842e', S = '#dcebf7'
 const EMBLEM: Record<GameId, [string, (g: G) => void]> = {
   likely: ['#2f5f9e', g => { g.fillStyle = W; dot(g, 50, 74, 21); dot(g, 50, 45, 14.5); g.fillStyle = R; g.fillRect(35, 27, 30, 6.5); g.beginPath(); g.moveTo(37, 28); g.quadraticCurveTo(50, 6, 63, 28); g.fill(); g.fillStyle = A; dot(g, 50, 13, 5); g.fillStyle = O; g.fillRect(50, 45, 13, 4.5); g.fillStyle = N; g.fillRect(43, 39, 4, 4); g.fillRect(53, 39, 4, 4); g.fillRect(48, 64, 4, 4); g.fillRect(48, 74, 4, 4); g.fillStyle = R; g.fillRect(36, 56, 28, 5); g.fillRect(56, 60, 6, 12) }],
+  imposter: ['#4a3578', g => { g.fillStyle = N; oval(g, 50, 88, 32, 22); g.fillStyle = W; dot(g, 50, 52, 21); g.fillStyle = N; g.fillRect(22, 32, 56, 8); g.fillRect(33, 10, 34, 24); g.fillStyle = R; g.fillRect(33, 26, 34, 6); g.fillStyle = N; g.fillRect(29, 45, 42, 12); g.fillStyle = W; g.fillRect(37, 48, 7, 6); g.fillRect(56, 48, 7, 6); g.fillStyle = R; g.beginPath(); g.moveTo(50, 76); g.lineTo(42, 88); g.lineTo(58, 88); g.fill() }],
   clash: ['#23573f', g => { g.strokeStyle = A; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath(); g.moveTo(14, 72); g.lineTo(70, 72); g.quadraticCurveTo(88, 70, 84, 50); g.stroke(); g.fillStyle = R; g.fillRect(18, 50, 54, 8); g.fillStyle = W; g.fillRect(24, 58, 5, 13); g.fillRect(46, 58, 5, 13); g.fillRect(64, 58, 5, 13); dot(g, 46, 27, 9); g.fillStyle = O; g.fillRect(34, 35, 22, 16); g.fillRect(14, 33, 22, 5); g.fillRect(50, 44, 16, 6) }],
   who: ['#d99a2b', g => { g.fillStyle = R; g.beginPath(); g.moveTo(22, 86); g.lineTo(25, 45); g.quadraticCurveTo(28, 15, 50, 15); g.quadraticCurveTo(72, 15, 75, 45); g.lineTo(78, 86); g.fill(); g.fillStyle = W; oval(g, 50, 45, 22, 12); g.fillStyle = N; g.fillRect(37, 41, 7, 8); g.fillRect(55, 41, 7, 8); g.fillStyle = W; for (let i = 0; i < 6; i++) g.fillRect(26 + i * 8.6, 70, 4.5, 4.5) }],
   act: ['#1f6f78', g => { for (const [x, s] of [[28, 1], [72, -1]] as const) { g.save(); g.translate(x, 52); g.scale(s, 1); g.rotate(0.16); g.fillStyle = A; oval(g, 0, -8, 13, 22); oval(g, 14, 2, 5.5, 12, 0.5); g.fillStyle = R; g.fillRect(-11, 14, 22, 13); g.restore() } g.fillStyle = W; g.fillRect(48, 12, 4, 12); g.fillRect(36, 15, 4, 8); g.fillRect(60, 15, 4, 8) }],

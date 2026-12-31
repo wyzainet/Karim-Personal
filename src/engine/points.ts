@@ -11,6 +11,7 @@ export const POINTS: Record<Reason, number> = {
   word: 50, actor: 50, referee: 50, bet: 50,
   truth: 100, bestlie: 100, lie: 50, writer: 50,
   artist: 100, masterpiece: 100, disaster: 100,
+  spotted: 100, hidden: 100, guessed: 100, side: 50,
   // worth nothing, but counted for the funny awards at the end
   crowned: 0, fooled: 0, bitten: 0, wrotetruth: 0,
   fix: 0,
@@ -24,12 +25,13 @@ export const LABEL: Record<Reason, string> = {
   word: 'Words guessed', actor: 'Great acting', referee: 'Thank you, referee', bet: 'Perfect bet',
   truth: 'You found the truth', bestlie: 'Best lie of the round', lie: 'Your lie worked', writer: 'You wrote it',
   artist: 'They got your drawing', masterpiece: 'Masterpiece', disaster: 'Biggest Disaster',
+  spotted: 'You spotted an imposter', hidden: 'You stayed hidden', guessed: 'You guessed the word', side: 'Your side won',
   crowned: '', fooled: '', bitten: '', wrotetruth: '',
   fix: 'From the host',
 }
 
 /** The answers that count as "right" when two people have the same points. */
-export const RIGHT: Reason[] = ['match', 'correct', 'truth']
+export const RIGHT: Reason[] = ['match', 'correct', 'truth', 'spotted']
 
 export const give = (game: GameId, key: string, player: PlayerId, reason: Reason): Award => ({ game, key, player, reason, points: POINTS[reason] })
 

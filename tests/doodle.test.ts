@@ -12,7 +12,7 @@ const party = async (n: number, only = true) => {
   const v = await night.open()
   await night.join('Host', 'grownups', v.hostKey!)
   for (let i = 1; i < n; i++) await night.join(`P${i}`)
-  if (only) for (const game of ['likely', 'clash', 'who', 'act', 'bluff']) await night.svc.host({ pass: night.tv, cmd: { c: 'plan', game: game as any, skip: true } })
+  if (only) for (const game of ['likely', 'imposter', 'clash', 'who', 'act', 'bluff']) await night.svc.host({ pass: night.tv, cmd: { c: 'plan', game: game as any, skip: true } })
   return night
 }
 const game = async (night: Night) => (await night.state()).state.game as DoodleState
@@ -393,7 +393,7 @@ describe('Doodle Disaster', () => {
     const night = Night.memory()
     await night.open(true)
     const host = await night.join('Host', 'grownups', (await tv(night)).hostKey!)
-    for (const g of ['likely', 'clash', 'who', 'act', 'bluff']) await night.svc.host({ pass: night.tv, cmd: { c: 'plan', game: g as any, skip: true } })
+    for (const g of ['likely', 'imposter', 'clash', 'who', 'act', 'bluff']) await night.svc.host({ pass: night.tv, cmd: { c: 'plan', game: g as any, skip: true } })
     await night.svc.host({ pass: night.tv, cmd: { c: 'bots', n: 40 } })
     await until(night, 'doodle.draw')
     const { phase } = (await night.state()).state

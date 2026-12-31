@@ -19,8 +19,8 @@ interface Info { number: number; title: string; rule: string }
 type D = { game: GameId; info: Info }
 
 // ---------- the mountain ----------
-/** The six stations, first game at the bottom left, last one at the top. */
-const STOPS = [[190, 690], [570, 745], [960, 700], [1350, 640], [1690, 440], [1175, 232]] as const
+/** The seven stations, first game at the bottom left, last one at the top. */
+const STOPS = [[175, 690], [500, 748], [825, 705], [1150, 690], [1475, 640], [1720, 420], [1230, 225]] as const
 const CABLE: [number, number][] = [[-60, STOPS[0][1] - 150], ...STOPS.map(p => [p[0], p[1] - 170] as [number, number])]
 /** The chairs ride by themselves: seven animations made once, no work per frame. */
 function Chairs() {
@@ -51,7 +51,7 @@ export function Title() {
   const { info, game } = view!.data as unknown as D, beat = useBeats([1500, 1750, 2350])
   useCues([[0, () => { music(null, { fadeMs: 400 }); sound.fx('whoosh') }], [1500, () => sound.fx('ding')], [1750, () => sound.fx('whoosh')], [2750, () => sound.fx('slam')], [3150, () => sound.fx('gong')], [3500, () => sound.fx('sparkle')]])
   // the tune and the spoken steps of this game are fetched while its name is on the screen
-  useEffect(() => { void sound.ready(game); void sound.preload([1, 2, 3].map(i => `/voice/how-${game}-${i}.mp3`)) }, [game])
+  useEffect(() => { void sound.ready(game === 'imposter' ? 'who' : game); void sound.preload([1, 2, 3].map(i => `/voice/how-${game}-${i}.mp3`)) }, [game])
   if (!info) return null
   const pick = GAME_ORDER.indexOf(game), [sx, sy] = STOPS[pick]!, wool = titleWool(info.title, info.number), two = wool.name.lines.length > 1
   // the picture gets 2.5 times as large around the stop, and its edges must never come into view
@@ -66,7 +66,7 @@ export function Title() {
         {GAME_ORDER.map((g, i) => (
           <div key={g} className={s.stop} style={{ left: STOPS[i]![0] - 150, top: STOPS[i]![1] - 175, opacity: beat >= 3 ? 0 : beat >= 1 && i !== pick ? 0.35 : 1 }}>
             <div className={w.drop} style={{ ...at(100 + i * 90), position: 'absolute', inset: 0 }}><div className={s.stopIn} style={{ transform: beat >= 1 && i === pick ? 'translateY(-14px) scale(1.14)' : 'none' }}>
-              <i className={s.pole} /><Patch game={g} size={STOP_PATCH} x={47} y={0} /><b className={s.disc}>{GAME_INFO[g].number}</b><Board kind="tag" x={-14} y={196} w={328} h={104} size={42} pad={12}>{GAME_INFO[g].title}</Board>
+              <i className={s.pole} /><Patch game={g} size={STOP_PATCH} x={47} y={0} /><Board kind="tag" x={-14} y={196} w={328} h={104} size={42} pad={12}>{GAME_INFO[g].title}</Board>
             </div></div>
           </div>
         ))}
@@ -113,7 +113,7 @@ export function Tutorial() {
 }
 
 // ---------- the practice is over ----------
-const COUNTS: Partial<Record<GameId, string>> = { likely: 'Pick the winner for 100. The second place is 50.', act: 'Each secret word is 50 points for the whole team.', bluff: 'Find the truth for 100. A lie that works is 50.', who: 'Guess right for 100. Fool the family for 100.', doodle: 'Guess right for 100. A good drawing is 100 too.' }
+const COUNTS: Partial<Record<GameId, string>> = { imposter: 'Spot an imposter for 100. Stay hidden for 100.', likely: 'Pick the winner for 100. The second place is 50.', act: 'Each secret word is 50 points for the whole team.', bluff: 'Find the truth for 100. A lie that works is 50.', who: 'Guess right for 100. Fool the family for 100.', doodle: 'Guess right for 100. A good drawing is 100 too.' }
 export function Ready() {
   const { view } = useTv()
   const at = useStart()

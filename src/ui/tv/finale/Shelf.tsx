@@ -13,11 +13,11 @@ import s from './finale.module.css'
 
 const names = (l: PublicPlayer[], k: number) => { const n = l.slice(0, l.length > k ? k - 1 : k).map(p => p.name.replaceAll(' ', '\u00a0')), more = l.length - n.length; return more ? `${n.join(', ')} and ${more} more` : n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0] ?? 'Nobody' }
 
-/** Six games, six trophies, one shelf after the other. */
+/** Seven games, seven trophies, one shelf after the other. With more than six they stand a little closer. */
 export function Cabinet() {
   const { view } = useTv(), at = useStart(), who = usePeople()
   const games = (view!.data as unknown as { games: Trophy[] }).games, n = games.length
-  const cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), W = 600, H = 428, x0 = 960 - (cols * W + (cols - 1) * 26) / 2, y0 = rows === 1 ? 400 : 204
+  const cols = n <= 3 ? n : n === 4 ? 2 : n > 6 ? 4 : 3, rows = Math.ceil(n / cols), W = 600, H = 428, small = n > 6 ? 0.75 : 1, x0 = 960 - (cols * W + (cols - 1) * 26) / 2, y0 = rows === 1 ? 400 : 204
   const cup = games.find(g => g.extra)
   const beat = (i: number) => 1300 + i * 2050
   useCues([[0, () => { music('awards'); sound.fx('whoosh') }], [420, () => sound.fx('slam', { gain: 0.6 })], ...games.flatMap((_, i): [number, () => void][] => [[beat(i) + 440, () => sound.fx('slam', { gain: 0.7 })], [beat(i) + 800, () => sound.fx('ding', { pitch: tone(i) })]]), [beat(n) + 200, () => sound.fx('cheer')]])
@@ -26,6 +26,7 @@ export function Cabinet() {
       <Backdrop n="barn" />
       <Leave>
       <Knit text="The Trophy Cabinet" w={1180} h={164} fringe={40} trim="#ffc24d" x={cup ? 90 : 370} y={16} className={snow.slam} style={at(200)} />
+      <div style={small < 1 ? { position: 'absolute', inset: 0, transformOrigin: '960px 204px', transform: `translateY(56px) scale(${small})` } : undefined}>
       {games.map((g, i) => {
         const x = x0 + (i % cols) * (W + 26), y = y0 + Math.floor(i / cols) * H, won = g.players.map(who).filter((p): p is PublicPlayer => !!p), teams = g.teams.map(t => view!.teams[t]).filter(t => !!t)
         const f = won.length === 1 ? 156 : won.length === 2 ? 138 : 104
@@ -41,6 +42,7 @@ export function Cabinet() {
           </div>
         )
       })}
+      </div>
       {cup && <Board kind="plank" className={snow.slideR} style={at(beat(n) + 700)} x={1350} y={16} w={520} h={164} size={50} lines={2}>{cup.extra!.title}: {cup.extra!.text}</Board>}
       </Leave>
     </>

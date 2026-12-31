@@ -129,7 +129,7 @@ it('equally full mugs share the first place', () => {
 // Bluff pays a team's lie to everybody in the team, so there they count
 it.each([['likely', 16], ['bluff', 18]] as const)('a lit phone on a table does not pull its team down: %s', async (game, counted) => {
   const n = await party(18)
-  for (const g of ['likely', 'clash', 'who', 'act', 'bluff', 'doodle']) if (g !== game) await host(n, { c: 'plan', game: g, short: false, skip: true })
+  for (const g of ['likely', 'imposter', 'clash', 'who', 'act', 'bluff', 'doodle']) if (g !== game) await host(n, { c: 'plan', game: g, short: false, skip: true })
   await host(n, { c: 'next' })
   const away = (await n.state()).players.filter(p => p.team === 0).slice(0, 2).map(p => p.id), rest = n.ids.filter(i => !away.includes(i))
   for (const id of away) await host(n, { c: 'away', id })
@@ -147,7 +147,7 @@ describe('running late', () => {
     expect(out(at(s, 120))).toEqual([])
     const late = at(s, 60)
     expect(late.plan.filter(p => p.skip).every(p => p.late)).toBe(true)
-    expect(out(late)[0]).toBe('bluff')
+    expect(out(late)).toContain('bluff'); expect(out(late)).not.toContain('imposter')
     expect(etaMs(late, 35, s.midnightAt - 60 * 60_000)).toBeLessThanOrEqual(s.midnightAt - 4 * 60_000)
     // time again after all: everything comes back
     expect(out(at(late, 120))).toEqual([])

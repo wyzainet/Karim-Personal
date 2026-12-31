@@ -6,6 +6,7 @@ export type Rpc = (op: string, args: Record<string, unknown>) => Promise<unknown
 /** The real store. All rules about who may write what, and when, are inside the database function. */
 export class PostgresStore implements Store {
   constructor(private rpc: Rpc) {}
+  async onTv(ms: number) { return (await this.rpc('live', { ms })) as string[] }
   async now() { return ((await this.rpc('now', {})) as { now: number }).now }
   async create(state: RoomState) { return ((await this.rpc('create', { code: state.code, state })) as { ok: boolean }).ok }
   async load(code: string) { return (await this.rpc('load', { code })) as Loaded | null }
@@ -23,9 +24,11 @@ export class PostgresStore implements Store {
 
 /** Calls the database function over HTTPS. One quick retry for a dropped connection; reads and writes are all safe to repeat. */
 export function supabaseRpc(url: string, key: string, secret: string): Rpc {
-  const once = async (op: string, a: object, ms: number) => {
-    const res = await fetch(`${url}/rest/v1/rpc/show_rpc`, {
-      method: 'POST', headers: { apikey: key, 'content-type': 'application/json' }, body: JSON.stringify({ p_secret: secret, p_op: op, a }), signal: AbortSignal.timeout(ms), cache: 'no-store',
+  const once = async (op: string, a: Record<string, unknown>, ms: number) => {
+    // which shows are on a TV right now is a function of its own (0002_host_link.sql)
+    const [fn, body] = op === 'live' ? ['show_live', { p_secret: secret, p_ms: a.ms }] : ['show_rpc', { p_secret: secret, p_op: op, a }]
+    const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+      method: 'POST', headers: { apikey: key, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms), cache: 'no-store',
     })
     if (!res.ok) throw new Error(`database ${op} ${res.status}: ${(await res.text()).slice(0, 200)}`)
     return res.json()

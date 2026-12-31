@@ -7,6 +7,7 @@ import { gameOf } from '@/engine/info'
 import { PHONES } from '../games/phones'
 import { ShowProvider, useBeat, useClient, usePhone } from '../live/useShow'
 import { Btn, Face } from '../kit'
+import { HostLink } from './HostLink'
 import { Join } from './Join'
 import { enough, HostSheet, isBusy, Joined, nextLabel, PinSheet } from './Host'
 import { Lobby } from './Lobby'
@@ -23,13 +24,16 @@ import s from './phone.module.css'
 export function PhoneApp() {
   const [pass, setPass] = useState<string | null | undefined>(undefined)
   const [notice, setNotice] = useState<string | null>(null)
+  const [word, setWord] = useState<string | null>(null)
   useEffect(() => {
     const q = new URLSearchParams(location.search), p = loadPass()
     // scanning a new show's code always wins over an old pass
     const fresh = q.get('c')?.toUpperCase()
+    if (q.get('host')) setWord(q.get('host'))
     setPass(p && (!fresh || p.startsWith(`${fresh}.`)) ? p : null)
   }, [])
   if (pass === undefined) return <Shell />
+  if (word) return <HostLink word={word} pass={pass} onIn={p => { setWord(null); setPass(p) }} onBad={why => { setWord(null); setNotice(why) }} />
   if (!pass) return <Join onIn={setPass} notice={notice} />
   return <ShowProvider key={pass} pass={pass} kind="phone"><Frame onEnded={why => { clearPass(); setNotice(why); setPass(null) }} /></ShowProvider>
 }
@@ -80,7 +84,7 @@ export function Stage({ children, demo }: { children?: ReactNode; /** picture pa
   const { view } = usePhone()
   const v = view!, { phase, me, host } = v
   const c = useClient()
-  const [sheet, setSheet] = useState<'host' | 'pin' | null>(null)
+  const [sheet, setSheet] = useState<'host' | 'games' | 'pin' | null>(null)
   const [note, say] = useNote()
   const shown = useBeat(shownAt(phase))
   const part = phase.kind.split('.')[0] + phase.n, body = useRef<HTMLDivElement>(null)
@@ -97,7 +101,9 @@ export function Stage({ children, demo }: { children?: ReactNode; /** picture pa
   // dark until the TV has said it, then the phone lights up with what it means for you
   const dark = !!v.data.lookUp && !halted && !v.midnight && !(shown && (['winners', 'board'].includes(phase.kind) || (v.data.result && (v.data.result.mood !== 'watch' || paid(v) > 0))))
   // act.ready has its own Start button, locked for a moment
-  const waits = phase.endsAt === null && !['lobby', 'after', 'act.ready'].includes(phase.kind)
+  // the leaderboard waits a while for the host to choose the next game
+  const chooses = ['seats', 'break', 'board'].includes(phase.kind)
+  const waits = (phase.endsAt === null || phase.kind === 'board') && !['lobby', 'after', 'act.ready'].includes(phase.kind)
   const next = async () => { try { await c.host({ c: halted ? 'resume' : 'next' }) } catch (e) { if (!isBusy(e)) say(plain(e)) } }
   const lobby = phase.kind === 'lobby'
   const hostBar = (
@@ -105,6 +111,7 @@ export function Stage({ children, demo }: { children?: ReactNode; /** picture pa
       {lobby && <Joined />}
       <div className={s.row}>
         <Btn kind="main" disabled={lobby && !enough(v)} onClick={next}>{halted ? 'Carry on' : nextLabel(phase.kind)}</Btn>
+        {chooses && !halted && <Btn kind="soft" onClick={() => setSheet('games')}>Choose a game</Btn>}
         {lobby && <Btn kind="soft" style={{ flex: '0 0 88px', minHeight: 62 }} onClick={() => setSheet('host')}>Host</Btn>}
       </div>
     </div>
@@ -114,7 +121,7 @@ export function Stage({ children, demo }: { children?: ReactNode; /** picture pa
       {(phase.kind !== 'lobby' || v.midnight) && <Head v={v} team={team} shown={shown} onHost={() => setSheet('host')} />}
       <div key={part} ref={body} className={s.body} onClickCapture={e => { if (performance.now() - fresh.current < 350) { e.preventDefault(); e.stopPropagation() } }}>{demo ?? <Body lobby={host && hostBar} onHelper={host ? undefined : () => setSheet('pin')} />}</div>
       {host && phase.kind !== 'lobby' && !v.midnight && (waits || halted) && hostBar}
-      {sheet === 'host' && host && <HostSheet onClose={() => setSheet(null)} />}
+      {(sheet === 'host' || sheet === 'games') && host && <HostSheet tab={sheet === 'games' ? 'games' : 'show'} onClose={() => setSheet(null)} />}
       {sheet === 'pin' && <PinSheet onClose={() => setSheet(null)} />}
       {children}{note}
     </Shell>

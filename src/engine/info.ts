@@ -2,7 +2,8 @@ import type { GameId } from './types'
 
 /** Names and colours only, so phones don't have to download the rules or the questions. */
 export const GAME_INFO: Record<GameId, { number: number; title: string; rule: string; color: string }> = {
-  likely: { number: 6, title: 'Most Likely To', rule: 'Pick the person it fits best', color: '#FFC93C' },
+  likely: { number: 7, title: 'Most Likely To', rule: 'Pick the person it fits best', color: '#FFC93C' },
+  imposter: { number: 6, title: 'The Imposter', rule: 'Who does not know the secret word?', color: '#C9A2FF' },
   clash: { number: 5, title: 'Trivia Race', rule: 'Which team knows the most?', color: '#6FC3FF' },
   who: { number: 4, title: 'Who Said That?', rule: 'Your secrets are about to come out', color: '#FF86B3' },
   act: { number: 3, title: 'Act It Out', rule: 'Can your team guess the secret word?', color: '#FF8A45' },

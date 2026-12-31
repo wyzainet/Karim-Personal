@@ -31,6 +31,10 @@ export class MemoryStore implements Store {
       subs: [...r.subs.values()].filter(s => s.phaseId === state.phase.id).map(({ phaseId: _, ...s }) => structuredClone(s)).sort((a, b) => a.at - b.at), sums: this.sums(r), now: this.clock(), tvSeen: r.tvSeen,
     }
   }
+  async onTv(ms: number) {
+    const guests = (r: Room) => [...r.players.values()].filter(p => !p.removed && !p.bot).length
+    return [...this.rooms].reverse().filter(([, r]) => r.tvSeen > this.clock() - ms).sort((a, b) => guests(b[1]) - guests(a[1])).map(([code]) => code)
+  }
   async load(code: string) { const r = this.rooms.get(code); return r ? this.read(r) : null }
   async close(code: string, phaseId: string) {
     const r = this.rooms.get(code)

@@ -8,7 +8,7 @@ import { cleanName, isRude } from '@/server/text'
 import { Night } from './night'
 
 /** Things that go wrong in a room full of relatives. Every one of these once spoiled a pretend evening. */
-const ALL: GameId[] = ['likely', 'clash', 'who', 'act', 'bluff', 'doodle']
+const ALL: GameId[] = ['likely', 'imposter', 'clash', 'who', 'act', 'bluff', 'doodle']
 const party = async (n: number, gen?: (i: number) => any, answers = true) => {
   const night = Night.memory(), v = await night.open()
   const orig = night.svc.profile.bind(night.svc)
@@ -37,7 +37,7 @@ const tv = async (n: Night) => (await n.svc.hello(n.tv)).view as TvView
 
 describe('the host taps something at a bad moment', () => {
   it.each(['title', 'tutorial', 'who.ask*', 'ready'])('a food break during "%s" brings the same game back', async at => {
-    const n = await party(8); await until(n, (k, s) => s.gi === 2 && k === at)
+    const n = await party(8); await until(n, (k, s) => s.gi === 3 && k === at)
     n.t += 2000; await n.keepAlive(); await host(n, { c: 'break' }); expect((await st(n)).phase.kind).toBe('break')
     n.t += 60_000; await n.keepAlive(); await host(n, { c: 'next' })
     const s = await st(n); expect([s.phase.kind, s.plan[s.gi]!.game, s.practice]).toEqual(['title', 'who', false])
@@ -45,7 +45,7 @@ describe('the host taps something at a bad moment', () => {
   it('a food break in the middle of a game counts that game as it stands', async () => {
     const n = await party(8); await until(n, (k, s) => k === 'who.reveal' && s.game.i === 1)
     n.t += 2000; await n.keepAlive(); await host(n, { c: 'break' })
-    expect((await st(n)).results.map(r => r.game)).toEqual(['likely', 'clash', 'who'])
+    expect((await st(n)).results.map(r => r.game)).toEqual(['likely', 'imposter', 'clash', 'who'])
     n.t += 60_000; await n.keepAlive(); await host(n, { c: 'next' }); expect((await st(n)).phase.kind).toBe('title')
     await until(n, k => k === 'board'); const rows = (await tv(n)).data.rows as { id: string; total: number }[]
     for (const id of n.ids) expect((await phone(n, id)).total).toBe(rows.find(r => r.id === id)!.total)
@@ -77,7 +77,7 @@ describe('the host taps something at a bad moment', () => {
   })
   it('ending a game in its practice round leaves the game out', async () => {
     const n = await party(8); await until(n, k => k === 'clash.ask*'); n.t += 2000; await n.keepAlive(); await host(n, { c: 'endgame' })
-    const s = await st(n); expect([s.phase.kind, s.plan[s.gi]!.game]).toEqual(['title', 'who']); expect(s.results.map(r => r.game)).toEqual(['likely'])
+    const s = await st(n); expect([s.phase.kind, s.plan[s.gi]!.game]).toEqual(['title', 'who']); expect(s.results.map(r => r.game)).toEqual(['likely', 'imposter'])
   })
   it('a pause does not make a slow answer quick', async () => {
     const n = await party(8); await only(n, 'clash'); const s = await until(n, k => k === 'clash.ask'), me = n.ids[3]!

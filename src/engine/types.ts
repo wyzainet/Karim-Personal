@@ -3,9 +3,9 @@ import type { Look } from '@/ui/critter/looks'
 import type { Rng } from './rng'
 
 export type PlayerId = string
-export type GameId = 'likely' | 'clash' | 'who' | 'act' | 'bluff' | 'doodle'
-/** Games in playing order; they count down 6, 5, 4, 3, 2, 1. */
-export const GAME_ORDER: GameId[] = ['likely', 'clash', 'who', 'act', 'bluff', 'doodle']
+export type GameId = 'likely' | 'imposter' | 'clash' | 'who' | 'act' | 'bluff' | 'doodle'
+/** Games in playing order, unless the host chooses another one. They count down to the last game. */
+export const GAME_ORDER: GameId[] = ['likely', 'imposter', 'clash', 'who', 'act', 'bluff', 'doodle']
 
 export interface Player {
   id: PlayerId
@@ -79,6 +79,7 @@ export interface Award { game: GameId | 'fix'; key: string; player: PlayerId; po
 export type Reason =
   | 'match' | 'near' | 'correct' | 'quick' | 'author' | 'word' | 'actor' | 'referee' | 'bet'
   | 'truth' | 'bestlie' | 'lie' | 'writer' | 'artist' | 'masterpiece' | 'disaster'
+  | 'spotted' | 'hidden' | 'guessed' | 'side'
   | 'crowned' | 'fooled' | 'bitten' | 'wrotetruth' | 'fix'
 /** The score book added up by game, reason and player. */
 export interface Sum { game: GameId | 'fix'; reason: Reason; player: PlayerId; n: number; points: number }
