@@ -5,7 +5,7 @@ export const GAME_INFO: Record<GameId, { number: number; title: string; rule: st
   likely: { number: 6, title: 'Most Likely To', rule: 'Pick the person it fits best', color: '#FFC93C' },
   clash: { number: 5, title: 'Trivia Race', rule: 'Which team knows the most?', color: '#6FC3FF' },
   who: { number: 4, title: 'Who Said That?', rule: 'Your secrets are about to come out', color: '#FF86B3' },
-  act: { number: 3, title: 'Act It Out', rule: 'Teams, stand up!', color: '#FF8A45' },
+  act: { number: 3, title: 'Act It Out', rule: 'Can your team guess the secret word?', color: '#FF8A45' },
   bluff: { number: 2, title: 'Bluff', rule: 'Invent a lie they will believe', color: '#2EE6A8' },
   doodle: { number: 1, title: 'Doodle Disaster', rule: 'The worse the drawing, the better.', color: '#B79CFF' },
 }

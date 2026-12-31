@@ -101,13 +101,14 @@ const Pays = ({ play }: { play: boolean }) => (
       )
     })}
     <path d="M20 372 Q120 340 210 360 T390 350 V400 H20Z" fill="#fff" />
+    <rect x="122" y="318" width="156" height="46" rx="15" fill="#2f8a62" {...S} /><text x="200" y="350" textAnchor="middle" fontFamily="var(--display)" fontSize="28" fill="#fffaf0">Got it</text>
   </Pic>
 )
 
 export const tutorial: GameTutorial = {
   steps: [
-    { text: 'One person acts out the secret word.', Scene: Acts },
-    { text: 'Their team shouts guesses.', Scene: Shouts },
-    { text: 'Every word they get is 50 points for the whole team.', Scene: Pays },
+    { text: 'One person sees a secret word on their phone and acts it out.', Scene: Acts },
+    { text: 'Their team shouts as many guesses as they like. Wrong guesses cost nothing.', Scene: Shouts },
+    { text: 'Only the secret word counts! The referee taps "Got it", and everyone in the team wins 50.', Scene: Pays },
   ],
 }

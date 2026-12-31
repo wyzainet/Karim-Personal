@@ -35,7 +35,7 @@ Opened from Vercel, or without `/tv` at the end, you land on the page for the ph
 ## The points
 
 - A right answer is **100**. Every bonus is **50**. Nothing else exists.
-- In Act It Out every word the team gets is **50** for everybody in the team.
+- In Act It Out only the **secret word** counts, not every word they shout. When the team says it, the referee (somebody from another team) taps "Got it": **50** for everybody in the team, and the next word comes. Wrong guesses cost nothing. After the turn you can correct the list on your phone.
 - Practice rounds never count.
 - The scores go secret during the last game, so the podium is a surprise.
 

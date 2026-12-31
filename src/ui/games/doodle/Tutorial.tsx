@@ -86,7 +86,7 @@ const VoteIt = ({ play }: { play: boolean }) => (
 export const tutorial: GameTutorial = {
   steps: [
     { text: 'Draw what your phone tells you, with one finger.', Scene: DrawIt },
-    { text: 'The family guesses what it is, and a right guess wins 100 points.', Scene: GuessIt },
-    { text: 'Then we vote for the biggest disaster and the best portrait.', Scene: VoteIt },
+    { text: 'Everyone guesses. Right is 100 points. If at least half get it, the artist wins 100 too.', Scene: GuessIt },
+    { text: 'Then we vote for the biggest disaster and the best portrait. Each wins 100 points.', Scene: VoteIt },
   ],
 }

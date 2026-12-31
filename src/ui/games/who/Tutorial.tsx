@@ -85,6 +85,6 @@ export const tutorial: GameTutorial = {
   steps: [
     { text: 'Somebody in this room wrote this secret, and now everyone can read it.', Scene: Read },
     { text: 'Tap the person who wrote it, and if it was you, keep a straight face.', Scene: Tap },
-    { text: 'When the mask comes off, a right guess wins 100 points, and so does fooling the family.', Scene: Off },
+    { text: 'A right guess wins 100 points. If at least half guess wrong, the writer wins 100.', Scene: Off },
   ],
 }

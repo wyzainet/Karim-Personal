@@ -59,9 +59,9 @@ function Ready({ d }: { d: Data }) {
     <>
       {d.role === 'actor' ? <Mine title="You act!" lines={[d.kind === 2 ? 'Take your phone to the stage. The secret word comes here. You may only say:' : 'Take your phone to the stage. The secret word comes here. No talking, no sounds.']} d={d} />
         : d.role === 'guesser' ? <Mine title="You guess!" lines={['Stand with your back to the TV. Your team acts the word for you.']} />
-          : d.role === 'ref' ? <Mine title="You are the referee" lines={[`Stand near ${name}. You get the word and three buttons.`, 'The words in CAPITALS must be said. Arabic counts. You decide.']} />
+          : d.role === 'ref' ? <Mine title="You are the referee" lines={[`Stand near ${name}. When the team says the secret word, tap "Got it".`, 'They must say the words in CAPITALS. Any language counts. You decide.']} />
             : d.role === 'team' ? (d.kind === 3 ? <Mine title="You all act!" lines={[`Stand up. The word will be on the TV. Act it out for ${name}.`]} />
-              : <Mine who={actor} title={`${name} acts`} lines={['Shout everything you see. Every word is 50 points for each of you.']} d={d} />)
+              : <Mine who={actor} title={`${name} acts`} lines={['Shout your guesses! Wrong ones cost nothing.', 'Each secret word you guess is 50 points for each of you.']} d={d} />)
               : d.canBet ? <Bets d={d} team={team} send={send} /> : <Mine who={actor} title={`${name} acts`} lines={[d.alone ? 'Everybody guesses this one. Shout!' : `${team} guess. Everyone else keeps the secret.`]} d={d} />}
       {host ? (
         <div className={css.hostRow}>

@@ -7,7 +7,7 @@ import { phone, tv } from './views'
 import { COUNT_IN, DONE, gotIn, MAX_BET, POINTS_AT, PRACTICE_SECS, recapSecs, skipsLeft, turnSecs, UNLOCK, WAITING, wordsBy, type ActState, type Cast, type Hit, type Round } from './state'
 
 /**
- * Game 3. One person acts out the secret word. Their team shouts guesses. Every word they get is 50 points for the whole team.
+ * Game 3. One person acts out the secret word. Their team shouts guesses. Every secret word they get is 50 points for the whole team.
  *
  * A turn is four screens: ready (who acts, bets), turn, recap (the host may correct a word) and points.
  * Points are given on the way from recap to points, so a correction is always in them and phones show them exactly once.

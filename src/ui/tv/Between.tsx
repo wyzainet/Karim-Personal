@@ -113,7 +113,7 @@ export function Tutorial() {
 }
 
 // ---------- the practice is over ----------
-const COUNTS: Partial<Record<GameId, string>> = { likely: 'Pick the winner for 100. The second place is 50.', act: 'Every word is 50 points for the whole team.', bluff: 'Find the truth for 100. A lie that works is 50.', who: 'Guess right for 100. Fool the family for 100.', doodle: 'Guess right for 100. A good drawing is 100 too.' }
+const COUNTS: Partial<Record<GameId, string>> = { likely: 'Pick the winner for 100. The second place is 50.', act: 'Each secret word is 50 points for the whole team.', bluff: 'Find the truth for 100. A lie that works is 50.', who: 'Guess right for 100. Fool the family for 100.', doodle: 'Guess right for 100. A good drawing is 100 too.' }
 export function Ready() {
   const { view } = useTv()
   const at = useStart()

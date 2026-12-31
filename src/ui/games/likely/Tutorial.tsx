@@ -81,6 +81,6 @@ export const tutorial: GameTutorial = {
   steps: [
     { text: 'Read the question and think: who in this room would do that?', Scene: Think },
     { text: 'Vote for that person on your phone, and yes, you can pick yourself.', Scene: Tap },
-    { text: 'If your person gets the most votes, they win the hat and you win 100 points.', Scene: Win },
+    { text: 'If your person gets the most votes, you win 100 points. Second place is worth 50.', Scene: Win },
   ],
 }

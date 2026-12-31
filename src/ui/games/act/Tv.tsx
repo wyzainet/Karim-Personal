@@ -103,10 +103,10 @@ function ReadyTv({ d }: { d: Base }) {
       <div className={snow.up} style={{ ...at(1900), position: 'absolute', left: 460, top: 940 }}><Board kind="plank" w={1000} h={118} size={50} lines={1}>{status}</Board></div>
 
       <div className={snow.slideL} style={{ ...at(1700), position: 'absolute', left: 40, top: 284 }}>
-        {d.silly ? <SillyBig list={d.silly} /> : <Board kind="panel" w={600} h={400} size={60}>{d.kind === 3 ? 'The word is on the TV. Everybody acts, one person shouts.' : `No talking, no sounds. ${d.alone ? 'Everybody' : 'Their team'} shouts guesses!`}</Board>}
+        {d.silly ? <SillyBig list={d.silly} /> : <Board kind="panel" w={600} h={400} size={60}>{d.kind === 3 ? 'The word is on the TV. Everybody acts, one person shouts.' : `No talking, no sounds. ${d.alone ? 'Everybody' : 'Their team'} guesses the secret word!`}</Board>}
       </div>
       <div className={snow.slideR} style={{ ...at(2100), position: 'absolute', left: 1290, top: 130, width: 590 }}>
-        {practice || d.alone ? <Board kind="panel" w={590} h={360} size={62}>{d.alone ? `Everybody, shout for ${actor.name}!` : 'Every word they get is 50 points for the whole team.'}</Board>
+        {practice || d.alone ? <Board kind="panel" w={590} h={360} size={62}>{d.alone ? `Everybody, shout for ${actor.name}!` : 'Each secret word they guess is 50 points for everyone in the team.'}</Board>
           : <Board kind="panel" w={590} h={360} fit={false}><div style={{ textAlign: 'center', lineHeight: 1.12 }}><div style={{ fontSize: 54 }}>How many words will they get?</div><div style={{ fontSize: 44, color: 'var(--amber)', marginTop: 14 }}>{bets ? `${bets} ${bets === 1 ? 'bet' : 'bets'} on the phones` : 'Bet on your phone'}</div></div></Board>}
       </div>
       {ref && <Role key={ref.id} p={ref} label="Referee" teams={view!.teams} x={1330} y={790} w={560} face={150} className={snow.up} style={drop(d.ref === first.current.ref, 2300)} />}

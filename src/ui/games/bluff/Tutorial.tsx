@@ -90,8 +90,8 @@ const Splash = ({ play }: { play: boolean }) => (
 
 export const tutorial: GameTutorial = {
   steps: [
-    { text: 'Fill the hole in a true story with a good lie.', Scene: Fill },
-    { text: 'Then find the truth between all the lies and win 100 points.', Scene: Find },
-    { text: 'Whoever believes your lie falls in the water, and your team gets points.', Scene: Splash },
+    { text: 'A true story has a missing word. Write a lie that sounds real. Each team picks its best one.', Scene: Fill },
+    { text: 'The true answer hides among the lies. Find it and win 100 points.', Scene: Find },
+    { text: "If anyone believes your team's lie, your whole team wins 50. The best lie wins 100.", Scene: Splash },
   ],
 }
